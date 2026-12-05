@@ -13,11 +13,11 @@ git checkout main && git pull
 ```
 
 ```bash
-git tag v1.3.0 && git push origin v1.3.0
+git tag v1.3.1 && git push origin v1.3.1
 ```
 
 ```bash
-git rev-parse v1.3.0
+git rev-parse v1.3.1^{commit}
 ```
 
 Keep that 40-character commit SHA; Grok and Copilot listings need it.
@@ -43,7 +43,7 @@ Keep that 40-character commit SHA; Grok and Copilot listings need it.
 | Host | Blocks before write | After-edit check | End-of-turn check | Skills |
 |---|---|---|---|---|
 | Claude Code | Yes | Yes | Yes | Yes |
-| GitHub Copilot CLI / VS Code | Yes* | Yes* | Yes* | Yes (verified) |
+| GitHub Copilot CLI (Bash and jq) | Structured file tools | Yes | Yes | Yes |
 | Cursor | Yes* | No | No | Yes |
 | Grok Build | Yes* | Not documented | Not documented | Yes |
 | Devin (Windsurf), JetBrains Junie | Yes* | Yes* | Yes* | Yes |
@@ -72,13 +72,12 @@ Keep that 40-character commit SHA; Grok and Copilot listings need it.
 
 ## 3. GitHub Copilot: `awesome-copilot` marketplace
 
-- **Verified:** Copilot CLI 1.0.112 installs this repo as a plugin and as a marketplace (`copilot plugin marketplace add tahmidbintaslim/HatchLock`).
-- **You:** open the "external plugin" issue form at https://github.com/github/awesome-copilot/issues/new/choose with:
-  - repository `tahmidbintaslim/HatchLock`
-  - release tag `v1.3.0`
-  - the commit SHA
-- Plugins with hooks need extra maintainer approvals and are re-reviewed about every 6 months.
-- Users can install today: `copilot plugin marketplace add tahmidbintaslim/HatchLock`, then `copilot plugin install hatchlock@hatchlock-marketplace`.
+HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks under `com.github.copilot/`. The Claude Code manifest and hooks remain in their original locations.
+
+- Run `./tests/test-suite.sh` and the Claude validator above. Install from an isolated Copilot CLI profile, verify that the plugin reports five skills, and run `copilot lsp list` to verify the six language server configurations.
+- Open a new [external plugin submission](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml) after the patched commit is publicly reachable. Reference the closed [submission #6569](https://github.com/github/awesome-copilot/issues/6569).
+- Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.3.1`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.3.1` must resolve to that same commit.
+- Users can install via `copilot plugin marketplace add tahmidbintaslim/HatchLock` and `copilot plugin install hatchlock@hatchlock-marketplace` once the patch is available on GitHub.
 
 ## 4. Cursor Marketplace
 

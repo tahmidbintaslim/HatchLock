@@ -1,0 +1,60 @@
+{
+  "lspServers": {
+    "zig": {
+      "command": "zls",
+      "fileExtensions": {
+        ".zig": "zig"
+      }
+    },
+    "elixir": {
+      "command": "elixir-ls",
+      "fileExtensions": {
+        ".ex": "elixir",
+        ".exs": "elixir"
+      }
+    },
+    "dart": {
+      "command": "dart",
+      "args": [
+        "language-server",
+        "--protocol=lsp"
+      ],
+      "fileExtensions": {
+        ".dart": "dart"
+      }
+    },
+    "bash": {
+      "command": "bash-language-server",
+      "args": [
+        "start"
+      ],
+      "fileExtensions": {
+        ".sh": "shellscript",
+        ".bash": "shellscript",
+        ".zsh": "shellscript"
+      }
+    },
+    "terraform": {
+      "command": "terraform-ls",
+      "args": [
+        "serve"
+      ],
+      "fileExtensions": {
+        ".tf": "terraform",
+        ".tfvars": "terraform"
+      }
+    },
+    "r": {
+      "command": "R",
+      "args": [
+        "--slave",
+        "-e",
+        "languageserver::run()"
+      ],
+      "fileExtensions": {
+        ".r": "r",
+        ".R": "r"
+      }
+    }
+  }
+}

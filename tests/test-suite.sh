@@ -8,7 +8,10 @@ echo "Running HatchLock automated verification suite..."
 fail() { echo "  [FAIL] $*"; exit 1; }
 
 # 1. JSON syntax
-for json_file in .claude-plugin/plugin.json .claude-plugin/marketplace.json .lsp.json hooks/hooks.json; do
+COPILOT_HOOKS=com.github.copilot/hooks/hooks.json
+COPILOT_LSP=com.github.copilot/lsp.json
+for json_file in plugin.json "$COPILOT_HOOKS" "$COPILOT_LSP" \
+    .claude-plugin/plugin.json .claude-plugin/marketplace.json .lsp.json hooks/hooks.json; do
   jq . "$json_file" >/dev/null || fail "Invalid JSON: $json_file"
   echo "  [PASS] Valid JSON: $json_file"
 done
@@ -26,9 +29,16 @@ BAD=$(jq -r 'to_entries[] | .key as $k | .value | keys[]
       "extensionToLanguage") | not) | "\($k).\(.)"' .lsp.json)
 [[ -z "$BAD" ]] || fail "unknown .lsp.json keys: $BAD"
 for skill in tight-diff optimize architect clean doctor; do
-  head -n 1 "skills/$skill/SKILL.md" | grep -qx -- '---' || fail "skills/$skill/SKILL.md missing frontmatter"
+  [[ "$(head -n 1 "skills/$skill/SKILL.md")" == '---' ]] || fail "skills/$skill/SKILL.md missing frontmatter"
   grep -q "^name: $skill$" "skills/$skill/SKILL.md" || fail "skills/$skill/SKILL.md name mismatch"
 done
+jq -e '.["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+  and .name == "hatchlock" and (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$"))' plugin.json >/dev/null \
+  || fail "Expected a root Agent Plugins 1.0.0 manifest"
+jq -e --slurpfile claude .lsp.json '
+  .lspServers | with_entries(.value |= (.extensionToLanguage = .fileExtensions | del(.fileExtensions)))
+  | . == $claude[0]
+' "$COPILOT_LSP" >/dev/null || fail "Copilot LSP definitions differ from Claude"
 echo "  [PASS] Plugin manifest, 6 LSP servers, and 5 skills are well-formed"
 # Skills must follow the open Agent Skills spec so every host (and claude.ai uploads) accepts them.
 if python3 -c 'import skills_ref' 2>/dev/null; then
@@ -158,6 +168,40 @@ CLAUDE_PROJECT_DIR="$REPO" stop 0 "stop_hook_active: no loop"         '{"stop_ho
 CLAUDE_PROJECT_DIR="$REPO" stop 0 "stopHookActive (camelCase): no loop" '{"stopHookActive":true}'
 CLAUDE_PROJECT_DIR='' GROK_WORKSPACE_ROOT="$REPO" stop 2 "Grok workspace root for project check" '{}'
 
+# Run the command entries Copilot loads, from outside both the repo and plugin.
+COPILOT_PLUGIN="$TMP_DIR/plugin with spaces"
+mkdir -p "$COPILOT_PLUGIN"
+cp -R scripts "$COPILOT_PLUGIN/"
+copilot_hook() {
+  local event=$1 payload=$2 command
+  command=$(jq -er --arg event "$event" '.hooks[$event][0].bash' "$COPILOT_HOOKS")
+  (cd "$OUT_DIR" && PLUGIN_ROOT="$COPILOT_PLUGIN" bash -c "$command" <<<"$payload")
+}
+copilot_args() {
+  jq -nc --arg cwd "$REPO" --arg name "$1" --argjson args "$2" \
+    '{cwd:$cwd,toolName:$name,toolArgs:$args}'
+}
+copilot_hook preToolUse "$(copilot_args create '{"path":"new.ts","file_text":"// @ts-ignore"}')" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("@ts-ignore"))' >/dev/null \
+  || fail "Copilot create must deny a new suppression"
+COPILOT_EDIT='"{\"path\":\"a.ts\",\"old_str\":\"const a = 1;\",\"new_str\":\"const a = x as any;\"}"'
+copilot_hook preToolUse "$(copilot_args edit "$COPILOT_EDIT")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("as any"))' >/dev/null \
+  || fail "Copilot edit must deny a suppression with JSON-encoded arguments"
+[[ -z "$(copilot_hook preToolUse "$(copilot_args create '{"path":"new.ts","file_text":"const x = 1;"}')")" ]] \
+  || fail "Copilot clean create must use the default permission flow"
+printf 'if true; then\n' > "$REPO/broken.sh"
+copilot_hook postToolUse "$(copilot_args create '{"path":"broken.sh"}')" \
+  | jq -e '.additionalContext | contains("Check failed after editing")' >/dev/null \
+  || fail "Copilot post-tool check must return compiler feedback"
+COPILOT_STOP=$(jq -nc --arg cwd "$REPO" '{cwd:$cwd,stop_hook_active:false}')
+copilot_hook agentStop "$COPILOT_STOP" \
+  | jq -e '.decision == "block" and (.reason | contains("TS2322"))' >/dev/null \
+  || fail "Copilot stop check must return the project error"
+[[ -z "$(copilot_hook agentStop "$(jq -c '.stop_hook_active = true' <<<"$COPILOT_STOP")")" ]] \
+  || fail "Copilot stop check must allow the next stop"
+echo "  [PASS] Copilot hooks deny suppressions, report edit errors, and continue once on project errors"
+
 # Monorepo: project dir is a subdirectory of the git repo
 MONO="$TMP_DIR/mono"; mkdir -p "$MONO/infra/app/.terraform" "$MONO/infra/svc" "$TMP_DIR/bin2"
 git -C "$MONO" init -q && git -C "$MONO" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
@@ -202,7 +246,7 @@ jq -e '.hatchlock.PreToolUse[0].matcher | test("write_to_file")' "$a/hooks.json"
 echo "  [PASS] Antigravity package builds"
 
 # Host manifests stay in sync
-for m in .grok-plugin/plugin.json .cursor-plugin/plugin.json; do
+for m in plugin.json .grok-plugin/plugin.json .cursor-plugin/plugin.json; do
   [[ "$(jq -r .version "$m")" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "$m version out of sync"
 done
 jq -e '.hooks.preToolUse[0].matcher=="Write"' hooks/cursor-hooks.json >/dev/null || fail "Cursor hooks must guard Write"
@@ -211,7 +255,7 @@ for v in "$(jq -r .version mcp/package.json)" "$(jq -r .version mcp/server.json)
 done
 [[ "$(jq -r .mcpName mcp/package.json)" == "$(jq -r .name mcp/server.json)" ]] || fail "mcpName must match server.json name"
 grep -q "hatchlock-mcp@$(jq -r .version mcp/package.json)" mcp/README.md || fail "MCP README pins a stale version"
-echo "  [PASS] Grok, Cursor and MCP manifests in sync"
+echo "  [PASS] Copilot, Grok, Cursor and MCP manifests in sync"
 
 # Branding & policy
 ! grep -rniIE 'karpathy|andrej' --exclude=README.md --exclude=test-suite.sh --exclude-dir=docs --exclude-dir=.git --exclude-dir=.superpowers --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.astro --exclude-dir=.impeccable --exclude=PRODUCT.md . || fail "Karpathy branding outside README attribution"

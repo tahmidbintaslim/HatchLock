@@ -433,7 +433,7 @@ const ribbon = Array.from({ length: 90 }, (_, i) => {
         const box = term.querySelector('.cast'), btn = term.querySelector('.replay');
         // Phones: scaling 92 columns to fit gives ~5px text, so keep it readable and scroll sideways.
         const narrow = matchMedia('(max-width: 600px)').matches;
-        if (narrow) { box.classList.add('scroll'); box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Terminal recording, scroll sideways'); }
+        if (narrow) { box.classList.add('scroll'); box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', `Terminal recording: ${term.dataset.cast.split('/').pop().replace('.cast', '')}, scroll sideways`); } // unique label per region (axe landmark-unique)
         const p = AsciinemaPlayer.create(term.dataset.cast, box, {
           cols: 92, rows: Number(term.dataset.rows || 26), fit: narrow ? false : 'width', terminalFontSize: narrow ? '10px' : undefined, controls: false, theme: 'hatchlock', idleTimeLimit: 1.2,
           terminalFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace", poster: term.dataset.poster, // resting frame: the moment HatchLock steps in

@@ -1,0 +1,47 @@
+name: Publish HatchLock 1.3.2 to the MCP Registry
+on:
+  push:
+    branches: [mcp-registry-hosted-1.3.2]
+    paths: [mcp/hosted/server.json, .github/workflows/publish-registry.yml]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+      - name: Verify publisher release
+        shell: bash
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base=https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$archive"
+          tar -xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Verify hosted MCP is reachable
+        working-directory: mcp/hosted
+        shell: bash
+        run: |
+          endpoint=$(jq -er '.remotes[0].url' server.json)
+          test "$endpoint" = https://hatchlock.tahmid.space/mcp
+          curl --fail --silent --show-error --max-time 20 "$endpoint" \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
+            | jq -e '[.result.tools[].name] == ["check_suppressions"]'
+      - name: Publish registry metadata
+        working-directory: mcp/hosted
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish

@@ -2,7 +2,10 @@
   "version": 1,
   "hooks": {
     "preToolUse": [
-      { "command": "./scripts/guard-escape-hatches.sh", "matcher": "Write" }
+      {
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/scripts/guard-escape-hatches.sh\"",
+        "matcher": "Write"
+      }
     ]
   }
 }

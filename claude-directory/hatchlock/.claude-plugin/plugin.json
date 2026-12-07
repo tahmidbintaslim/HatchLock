@@ -1,0 +1,33 @@
+{
+  "name": "hatchlock",
+  "version": "1.3.1",
+  "description": "Five coding skills, local type-check and linter hooks, and six language-server configurations for Claude Code.",
+  "author": {
+    "name": "Tahmid Bin Taslim Rafi",
+    "url": "https://tahmid.space"
+  },
+  "repository": "https://github.com/tahmidbintaslim/HatchLock",
+  "license": "MIT",
+  "keywords": [
+    "type-safety",
+    "escape-hatch",
+    "quality-gate",
+    "lsp",
+    "clean-code",
+    "optimization",
+    "architecture",
+    "guardrails",
+    "typescript",
+    "python",
+    "rust",
+    "go",
+    "cpp",
+    "zig",
+    "java",
+    "csharp",
+    "php",
+    "ruby",
+    "swift"
+  ],
+  "homepage": "https://github.com/tahmidbintaslim/HatchLock"
+}

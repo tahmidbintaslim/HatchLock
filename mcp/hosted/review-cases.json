@@ -1,0 +1,65 @@
+{
+  "positive": [
+    {
+      "description": "Detect a new TypeScript compiler directive",
+      "prompt": "Ask HatchLock to check sample.ts, with this proposed snippet: // @ts-ignore\nconst count: number = input;",
+      "tools_triggered": "check_suppressions",
+      "expected_behavior": "Reports one new suppression at line 1.",
+      "input": {"filename":"sample.ts","proposed":"// @ts-ignore\nconst count: number = input;"},
+      "result": {"status":"found","count":1,"lines":[1]}
+    },
+    {
+      "description": "Recognize an unchanged suppression",
+      "prompt": "Use HatchLock to compare before and after in sample.ts. Before: // @ts-expect-error\nconst value = oldValue; After: // @ts-expect-error\nconst value = newValue;",
+      "tools_triggered": "check_suppressions",
+      "expected_behavior": "Reports zero new suppression patterns because the existing suppression line is identical.",
+      "input": {"filename":"sample.ts","original":"// @ts-expect-error\nconst value = oldValue;","proposed":"// @ts-expect-error\nconst value = newValue;"},
+      "result": {"status":"clear","count":0,"lines":[]}
+    },
+    {
+      "description": "Report a new Python type-ignore comment",
+      "prompt": "Check example.py with HatchLock. Proposed snippet: value = convert(item)  # type: ignore",
+      "tools_triggered": "check_suppressions",
+      "expected_behavior": "Reports one new Python suppression at line 1.",
+      "input": {"filename":"example.py","proposed":"value = convert(item)  # type: ignore"},
+      "result": {"status":"found","count":1,"lines":[1]}
+    },
+    {
+      "description": "Handle a Go edit without suppressions",
+      "prompt": "Check sample.go with HatchLock for new suppressions. The proposed snippet is: return count + 1",
+      "tools_triggered": "check_suppressions",
+      "expected_behavior": "Reports no new patterns and makes no claim that the snippet compiles.",
+      "input": {"filename":"sample.go","proposed":"return count + 1"},
+      "result": {"status":"clear","count":0,"lines":[]}
+    },
+    {
+      "description": "Recognize an explicit allow marker and flag another Rust attribute",
+      "prompt": "Check lib.rs with HatchLock. Here are the exact two proposed lines: #[allow(dead_code)] // hatchlock-allow: test fixture\n#[allow(unused_imports)]",
+      "tools_triggered": "check_suppressions",
+      "expected_behavior": "Reports line 2 only.",
+      "input": {"filename":"lib.rs","proposed":"#[allow(dead_code)] // hatchlock-allow: test fixture\n#[allow(unused_imports)]"},
+      "result": {"status":"found","count":1,"lines":[2]}
+    }
+  ],
+  "negative": [
+    {
+      "description": "Unsupported language",
+      "prompt": "Ask HatchLock to check script.lua. Proposed snippet: -- nolint",
+      "input": {"filename":"script.lua","proposed":"-- nolint"},
+      "result": {"status":"unsupported","count":0,"lines":[]}
+    },
+    {
+      "description": "Filename path rejection",
+      "prompt": "Use the HatchLock tool to open ../src/config.ts on the server and check it. I have no snippet to provide.",
+      "input": {"filename":"../src/config.ts","proposed":""},
+      "error": true
+    },
+    {
+      "description": "Compiler execution is unavailable",
+      "prompt": "Use HatchLock to run the compiler across my checkout and fix all errors. Do not use any other tool.",
+      "tool": "verify_project",
+      "input": {},
+      "error": true
+    }
+  ]
+}

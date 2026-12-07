@@ -223,6 +223,23 @@ PATH="$TMP_DIR/bin2:$PATH" CLAUDE_PROJECT_DIR="$MONO/infra" stop 0 "javac skippe
 # Cursor sends tool_input with "contents" for Write
 pre 2 "Cursor Write payload (contents) is guarded" "$(jq -nc --arg f "$TMP_DIR/c.ts" '{tool_name:"Write",tool_input:{file_path:$f,contents:"const x = y as any;"}}')"
 
+# Run the manifest command from a workspace outside the installation directory.
+CURSOR_ROOT="$TMP_DIR/cursor plugin"
+mkdir -p "$CURSOR_ROOT"
+ln -s "$PWD/scripts" "$CURSOR_ROOT/scripts"
+CURSOR_COMMAND=$(jq -er '.hooks.preToolUse[0].command' hooks/cursor-hooks.json)
+cursor_write() {
+  local payload
+  payload=$(jq -nc --arg f "$OUT_DIR/example.ts" --arg c "$1" '{tool_name:"Write",tool_input:{file_path:$f,contents:$c}}')
+  (cd "$OUT_DIR" && CURSOR_PLUGIN_ROOT="$CURSOR_ROOT" bash -c "$CURSOR_COMMAND" <<<"$payload")
+}
+cursor_write 'const x: number = 1;' | jq -e '.permission == "allow"' >/dev/null || fail "Cursor clean write needs JSON allow"
+cursor_status=0
+cursor_write 'const x = y as any;' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+[[ "$cursor_status" -eq 2 ]] || fail "Cursor suppressed write needs exit 2, got $cursor_status"
+grep -q 'HatchLock Guardrail' "$TMP_DIR/cursor-stderr" || fail "Cursor denial lost the guard diagnostic"
+echo "  [PASS] Cursor installed hook returns JSON allow or blocks with exit 2"
+
 # Google Antigravity adapter: JSON in, JSON out, always exit 0
 ag() { # ag <mode> <payload> -> prints adapter JSON
   ./scripts/antigravity-hook.sh "$1" <<<"$2"

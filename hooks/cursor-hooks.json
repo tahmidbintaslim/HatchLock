@@ -3,7 +3,7 @@
   "hooks": {
     "preToolUse": [
       {
-        "command": "bash \"${CURSOR_PLUGIN_ROOT}/scripts/guard-escape-hatches.sh\"",
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/scripts/cursor-hook.sh\"",
         "matcher": "Write"
       }
     ]

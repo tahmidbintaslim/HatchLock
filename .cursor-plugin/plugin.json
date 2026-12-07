@@ -1,7 +1,7 @@
 {
   "name": "hatchlock",
   "version": "1.3.1",
-  "description": "Blocks type-checker escape hatches (@ts-ignore, as any, # type: ignore) before they land, gates edits on your local compilers across 17 languages, adds 6 LSP servers missing from the official set, and ships minimal-diff, optimization, and architecture skills.",
+  "description": "Checks structured writes for new type-checker suppressions and adds five coding skills and Cursor guidance rules.",
   "author": {
     "name": "Tahmid Bin Taslim Rafi",
     "url": "https://tahmid.space"

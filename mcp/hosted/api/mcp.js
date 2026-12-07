@@ -6,6 +6,7 @@ import { checkSuppressions } from "../suppressions.js";
 const maxRequestBytes = 320_000;
 const allowedOrigins = new Set(["https://chatgpt.com", "https://platform.openai.com"]);
 const codeSnippet = z.string().max(20_000);
+const suppressionCheckTitle = "Check a proposed edit for suppressions";
 
 function createServer() {
   const server = new McpServer({ name: "hatchlock", version: "1.3.2" }, {
@@ -13,7 +14,7 @@ function createServer() {
   });
 
   server.registerTool("check_suppressions", {
-    title: "Check a proposed edit for suppressions",
+    title: suppressionCheckTitle,
     description: "Compare explicitly supplied code snippets and report line numbers for newly introduced type-checker and linter suppression patterns. Pass a filename only to select the language. Supports JS, TS, Vue, Python, PHP, Rust, and Go. Send only the relevant snippet without credentials or secrets.",
     inputSchema: {
       filename: z.string().trim().min(1).max(128).regex(/^[^/\\\u0000-\u001f\u007f]+$/u).describe("Filename only, such as sample.ts. This selects rules without opening a file."),
@@ -25,7 +26,13 @@ function createServer() {
       count: z.number().int().nonnegative(),
       lines: z.array(z.number().int().positive()).max(10),
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+    annotations: {
+      title: suppressionCheckTitle,
+      readOnlyHint: true,
+      destructiveHint: false,
+      openWorldHint: false,
+      idempotentHint: true,
+    },
   }, input => {
     const result = checkSuppressions(input);
     const messages = {

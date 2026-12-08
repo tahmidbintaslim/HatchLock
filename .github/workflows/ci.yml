@@ -28,5 +28,8 @@ jobs:
       - name: MCP server tests
         working-directory: mcp
         run: npm ci && npm test
+      - name: Hosted MCP protocol and gateway tests
+        working-directory: mcp/hosted
+        run: npm ci && npm test
       - name: Validate plugin
         run: claude plugin validate . --strict

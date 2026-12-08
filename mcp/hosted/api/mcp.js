@@ -4,7 +4,7 @@ import { z } from "zod";
 import { checkSuppressions } from "../suppressions.js";
 
 const maxRequestBytes = 320_000;
-const allowedOrigins = new Set(["https://chatgpt.com", "https://platform.openai.com"]);
+const allowedOrigins = new Set(["https://hatchlock.tahmid.space", "https://chatgpt.com", "https://platform.openai.com"]);
 const codeSnippet = z.string().max(20_000);
 const suppressionCheckTitle = "Check a proposed edit for suppressions";
 

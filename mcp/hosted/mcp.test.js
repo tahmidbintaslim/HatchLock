@@ -47,6 +47,16 @@ for (const scenario of [...cases.positive, ...cases.negative]) {
   });
 }
 
+test("accepts a tool call from the HatchLock website", async () => {
+  const response = await request("tools/call", {
+    name: "check_suppressions", arguments: { filename: "demo.ts", proposed: "// @ts-ignore" },
+  }, { Origin: "https://hatchlock.tahmid.space" });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 1, lines: [1],
+  });
+});
+
 test("rejects an unrelated browser origin", async () => {
   const response = await request("tools/list", {}, { Origin: "https://example.com" });
   assert.equal(response.status, 403);

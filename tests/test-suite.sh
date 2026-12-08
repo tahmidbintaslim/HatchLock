@@ -267,9 +267,13 @@ for m in plugin.json .grok-plugin/plugin.json .cursor-plugin/plugin.json; do
   [[ "$(jq -r .version "$m")" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "$m version out of sync"
 done
 jq -e '.hooks.preToolUse[0].matcher=="Write"' hooks/cursor-hooks.json >/dev/null || fail "Cursor hooks must guard Write"
-for v in "$(jq -r .version mcp/package.json)" "$(jq -r .version mcp/server.json)" "$(jq -r '.packages[0].version' mcp/server.json)"; do
-  [[ "$v" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "MCP version $v out of sync"
-done
+local_version=$(jq -er .version mcp/package.json)
+[[ "$local_version" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "MCP package and plugin versions differ"
+jq -e --arg name "$(jq -er .name mcp/package.json)" --arg version "$local_version" \
+  'any(.packages[]; .registryType == "npm" and .identifier == $name and .version == $version)' \
+  mcp/server.json >/dev/null || fail "Registry entry must reference the released npm package version"
+# Directory metadata can be published independently of an npm release.
+jq -e '.version | type == "string" and length > 0' mcp/server.json >/dev/null || fail "Missing registry metadata version"
 [[ "$(jq -r .mcpName mcp/package.json)" == "$(jq -r .name mcp/server.json)" ]] || fail "mcpName must match server.json name"
 grep -q "hatchlock-mcp@$(jq -r .version mcp/package.json)" mcp/README.md || fail "MCP README pins a stale version"
 echo "  [PASS] Copilot, Grok, Cursor and MCP manifests in sync"

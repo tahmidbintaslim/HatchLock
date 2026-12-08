@@ -19,6 +19,12 @@ HatchLock is a free plugin for Claude Code that closes that way out:
 
 ---
 
+## Hosted MCP checker
+
+Connect an MCP client to `https://hatchlock.tahmid.space/mcp` using **Streamable HTTP**. The public endpoint requires no account, API key, or token. It exposes one read-only tool, `check_suppressions`, which inspects the snippet you send and returns a count and flagged line numbers. Supply the original snippet alongside the proposed edit to check only newly introduced suppressions. The [local MCP server](mcp/) exposes four tools and runs on your machine.
+
+[Watch the hosted walkthrough](https://tahmidbintaslim.github.io/HatchLock/hosted-demo/) · [Flagged snippet](https://tahmidbintaslim.github.io/HatchLock/hosted-demo/flagged.png) · [Clean edit](https://tahmidbintaslim.github.io/HatchLock/hosted-demo/clean.png)
+
 ## Install
 
 ```bash

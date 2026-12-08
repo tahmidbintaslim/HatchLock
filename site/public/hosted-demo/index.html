@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HatchLock hosted MCP walkthrough</title>
+<style>
+:root{color-scheme:dark;font:18px/1.55 system-ui,sans-serif;background:#101725;color:#edf1f8}main{max-width:60rem;margin:3rem auto;padding:0 1rem}h1{line-height:1.15}a{color:#c7bcff}video{display:block;width:100%;height:auto;border:1px solid #485165;border-radius:.75rem}code{overflow-wrap:anywhere}li{margin:.4rem 0}
+</style>
+<main>
+<a href="../">HatchLock</a>
+<h1>Check a code snippet with hosted MCP</h1>
+<p>These two calls to <code>check_suppressions</code> use synthetic TypeScript snippets. The walkthrough displays the hosted server’s responses.</p>
+<video controls playsinline preload="metadata" poster="flagged.png" aria-label="Two hosted HatchLock MCP calls and their results"><source src="walkthrough.mp4" type="video/mp4"></video>
+<h2>Results</h2>
+<ol><li>The first snippet introduces <code>// @ts-ignore</code>. HatchLock flags line 1. <a href="flagged.png">View the result image</a>.</li><li>The clean edit returns zero flagged lines. <a href="clean.png">View the result image</a>.</li></ol>
+<p>To run a check, configure your MCP client to use Streamable HTTP at <code>https://hatchlock.tahmid.space/mcp</code>. The public endpoint accepts requests without credentials. Only send snippets you want processed by the hosted service.</p>
+<p><a href="https://github.com/tahmidbintaslim/HatchLock">Installation and local tools</a> · <a href="walkthrough.mp4" download>Download the walkthrough</a></p>
+</main>
+</html>

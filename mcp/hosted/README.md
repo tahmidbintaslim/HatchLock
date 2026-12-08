@@ -8,7 +8,7 @@ The service accepts MCP Streamable HTTP requests at `/mcp`. It uses no accounts 
 
 MCPRush connects to `https://hatchlock.tahmid.space/mcp/mcprush` over Streamable HTTP. Its gateway sends a listing-specific credential in the `x-mcprush-token` header. Store the token from Publisher Studio as the sensitive production environment variable `MCPRUSH_TOKEN` and deploy. The gateway route returns HTTP 401 when its credential is missing or invalid, including when no token is configured. After deployment, run the endpoint check and submit the connection for review in Publisher Studio.
 
-To rotate the token, set `MCPRUSH_TOKEN_NEXT` to the replacement and deploy before switching credentials in Studio. Once Studio validates the replacement, move it to `MCPRUSH_TOKEN`, remove `MCPRUSH_TOKEN_NEXT` and deploy again. The `/mcp` endpoint remains available for direct clients and existing directory listings.
+Studio switches tokens immediately when rotation is confirmed. Keep the previous credential in `MCPRUSH_TOKEN`, save the replacement as `MCPRUSH_TOKEN_NEXT` and redeploy promptly. New gateway calls may fail until that deployment is ready. Once Studio validates the replacement, move it to `MCPRUSH_TOKEN`, remove `MCPRUSH_TOKEN_NEXT` and deploy again. The `/mcp` endpoint remains available for direct clients and existing directory listings.
 
 ## Develop and test
 

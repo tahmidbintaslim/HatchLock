@@ -6,7 +6,7 @@
     "name": "Tahmid Bin Taslim Rafi",
     "url": "https://tahmid.space"
   },
-  "homepage": "https://github.com/tahmidbintaslim/HatchLock",
+  "homepage": "https://hatchlock.tahmid.space/",
   "repository": "https://github.com/tahmidbintaslim/HatchLock",
   "license": "MIT",
   "keywords": [
@@ -30,8 +30,8 @@
       "Optimize the /orders endpoint, it runs one query per line item.",
       "Clean up lib/report_builder.py without changing its behaviour."
     ],
-    "websiteURL": "https://github.com/tahmidbintaslim/HatchLock",
-    "supportURL": "https://github.com/tahmidbintaslim/HatchLock/issues",
+    "websiteURL": "https://hatchlock.tahmid.space/",
+    "supportURL": "https://hatchlock.tahmid.space/contact/",
     "privacyPolicyURL": "https://github.com/tahmidbintaslim/HatchLock/blob/HEAD/PRIVACY.md",
     "logo": "./assets/logo.png",
     "composerIcon": "./assets/icon.png"

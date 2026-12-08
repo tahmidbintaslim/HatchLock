@@ -4,6 +4,8 @@ HatchLock's type-safety checks as a local [MCP](https://modelcontextprotocol.io)
 
 It runs on your machine with the compilers you already have. **No network calls, no account, nothing is sent anywhere.**
 
+For clients that support Streamable HTTP, HatchLock also provides a [hosted snippet checker](https://hatchlock.tahmid.space/docs/). The hosted service processes only the snippets you submit. [Watch two example checks](https://hatchlock.tahmid.space/hosted-demo/).
+
 ## Tools
 
 | Tool | When the agent should call it | What it does |

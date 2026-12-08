@@ -1,13 +1,181 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HatchLock Hosted MCP</title>
-<main>
-<h1>HatchLock Hosted MCP</h1>
-<p>Check proposed code snippets for newly added type-checker and linter suppressions. The hosted tool compares the text you provide and returns finding counts and line numbers.</p>
-<p><a href="https://tahmidbintaslim.github.io/HatchLock/">HatchLock website</a> · <a href="/privacy.html">Hosted privacy policy</a> · <a href="https://github.com/tahmidbintaslim/HatchLock/issues">Support</a></p>
-</main>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HatchLock — catch suppressed checks</title>
+    <meta
+      name="description"
+      content="Review new type-checker suppressions in AI edits with the hosted MCP checker or run compiler checks locally."
+    />
+    <meta name="theme-color" content="#24206b" />
+    <link rel="canonical" href="https://hatchlock.tahmid.space/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HatchLock" />
+    <meta property="og:title" content="HatchLock — catch suppressed checks" />
+    <meta
+      property="og:description"
+      content="Review new type-checker suppressions in AI edits with the hosted MCP checker or run compiler checks locally."
+    />
+    <meta property="og:url" content="https://hatchlock.tahmid.space/" />
+    <meta
+      property="og:image"
+      content="https://hatchlock.tahmid.space/brand/social.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="HatchLock and its indigo turtle mascot"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip btn" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="wrap head">
+        <a class="wordmark" href="/"
+          ><img
+            src="/brand/icon.svg"
+            alt=""
+            width="33"
+            height="33"
+          />HatchLock</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
+          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Code review for AI agents</p>
+            <h1>Catch <span>suppressed checks.</span></h1>
+            <p class="lede">
+              See when an AI edit silences a checker. HatchLock flags new
+              suppressions and gives you the exact lines to review.
+            </p>
+            <div class="actions">
+              <a class="btn" href="/docs/#connect"
+                >Connect HatchLock <span aria-hidden="true">→</span></a
+              ><a class="btn secondary" href="/hosted-demo/">Watch the demo</a>
+            </div>
+          </div>
+          <figure class="visual">
+            <img
+              class="mascot"
+              src="/brand/mascot.webp"
+              width="1100"
+              height="733"
+              alt="HatchLock’s indigo turtle mascot with a padlock shell and two coral slashes"
+            />
+            <figcaption>
+              <span>check_suppressions</span
+              ><span>TypeScript · line 1 flagged</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="wrap stack">
+        <div class="sectionhead">
+          <h2>Choose where the check runs.</h2>
+          <p>
+            Compare two snippets over HTTPS, or let your agent run your own
+            compilers locally.
+          </p>
+        </div>
+        <div class="panels">
+          <article class="card">
+            <p class="eyebrow">Hosted · Streamable HTTP</p>
+            <h3>Review a proposed edit</h3>
+            <p>
+              Send a filename and the relevant code. The read-only tool reports
+              new suppression patterns with line numbers, including
+              <code>@ts-ignore</code> and <code># type: ignore</code>.
+            </p>
+            <a class="textlink" href="/docs/#connect"
+              >Connect the hosted checker →</a
+            >
+          </article>
+          <article class="card">
+            <p class="eyebrow">Local · stdio</p>
+            <h3>Verify a working tree</h3>
+            <p>
+              Run file and project checks with the compilers installed on your
+              machine. The local MCP package also includes the snippet checker
+              and a toolchain diagnostic.
+            </p>
+            <a class="textlink" href="/docs/#local"
+              >Install the local server →</a
+            >
+          </article>
+        </div>
+      </section>
+      <section class="tint">
+        <div class="wrap stack proof">
+          <div>
+            <p class="eyebrow">From the walkthrough</p>
+            <h2>One comment can hide a broken type.</h2>
+            <p>
+              In this recorded call, the proposed edit adds a compiler
+              directive. HatchLock returns the line to inspect before you accept
+              the change.
+            </p>
+            <a class="textlink" href="/hosted-demo/"
+              >See both example calls →</a
+            >
+          </div>
+          <div class="screen">
+            <div class="screen-head">sample.ts · proposed change</div>
+            <pre><code><span class="flag">// @ts-ignore</span>
+const value: number = input;</code></pre>
+            <div class="screen-head">check_suppressions · result</div>
+            <pre><code>{"status": "found", "count": 1, "lines": [1]}</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <a class="wordmark" href="/"
+            ><img
+              src="/brand/icon.svg"
+              alt=""
+              width="33"
+              height="33"
+            />HatchLock</a
+          >
+          <nav aria-label="Footer navigation">
+            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
+            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
+            ><a href="/llms.txt">llms.txt</a>
+          </nav>
+        </div>
+        <div class="foot-end">
+          <span
+            >Built by Tahmid Bin Taslim Rafi ·
+            <a
+              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
+              >MIT license</a
+            ></span
+          ><a
+            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
+            ><img
+              src="https://serverdex.io/brand/badge.svg"
+              alt="HatchLock — listed on Serverdex"
+              width="123"
+              height="40"
+              loading="lazy"
+          /></a>
+        </div>
+      </div>
+    </footer>
+  </body>
 </html>

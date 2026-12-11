@@ -18,7 +18,7 @@ jq -n --arg v "$VERSION" '{
   logo: "assets/logo.png",
   suggestedPrompts: ["Fix the type errors in src/billing.ts without using any or @ts-ignore.", "Optimize the /orders endpoint, it runs one query per line item.", "Clean up lib/report_builder.py without changing its behaviour."],
   author: {name: "Tahmid Bin Taslim Rafi", url: "https://github.com/tahmidbintaslim"},
-  homepage: "https://tahmidbintaslim.github.io/HatchLock/",
+  homepage: "https://hatchlock.tahmid.space/",
   repository: "https://github.com/tahmidbintaslim/HatchLock",
   license: "MIT",
   keywords: ["hatchlock", "type-safety"]

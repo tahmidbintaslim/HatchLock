@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Landing site: Astro (user chose "Astro/Next.js"; Astro picked because the site is a static marketing page that deploys to GitHub Pages with no server). Lives in `site/` in this repo. The plugin itself is Bash + JSON + Markdown.
+The public website and hosted MCP service run on Vercel at `https://hatchlock.tahmid.space/`. The website lives in `mcp/hosted/public/`. The local plugin uses Bash, JSON and Markdown.
 
 ## Users
 

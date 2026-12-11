@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HatchLock demo — compare hosted MCP results</title>
+    <meta
+      name="description"
+      content="Watch real hosted tool calls, inspect example results and download the video."
+    />
+    <meta name="theme-color" content="#24206b" />
+    <link rel="canonical" href="https://hatchlock.tahmid.space/hosted-demo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HatchLock" />
+    <meta
+      property="og:title"
+      content="HatchLock demo — compare hosted MCP results"
+    />
+    <meta
+      property="og:description"
+      content="Watch real hosted tool calls, inspect example results and download the video."
+    />
+    <meta
+      property="og:url"
+      content="https://hatchlock.tahmid.space/hosted-demo/"
+    />
+    <meta
+      property="og:image"
+      content="https://hatchlock.tahmid.space/brand/social.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="HatchLock and its indigo turtle mascot"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip btn" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="wrap head">
+        <a class="wordmark" href="/"
+          ><img
+            src="/brand/icon.svg"
+            alt=""
+            width="33"
+            height="33"
+          />HatchLock</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
+          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap page-title">
+        <p class="eyebrow">Hosted MCP demo</p>
+        <h1>Watch the checker run.</h1>
+        <p class="lede">
+          Two real responses from the hosted service, using synthetic
+          TypeScript. The walkthrough has on-screen text and needs no audio.
+        </p>
+      </div>
+      <div class="wrap body">
+        <figure class="media">
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            width="1120"
+            height="630"
+            poster="/hosted-demo/flagged.png"
+            aria-label="HatchLock hosted MCP walkthrough"
+          >
+            <source src="/hosted-demo/walkthrough.mp4" type="video/mp4" />
+            <a href="/hosted-demo/walkthrough.mp4">Download the walkthrough</a>
+          </video>
+        </figure>
+        <p class="caption">
+          <a href="/hosted-demo/walkthrough.mp4" download>Download MP4</a> ·
+          <a href="/docs/#api">Run the example from your terminal</a>
+        </p>
+        <h2>Results from the recording</h2>
+        <div class="panels demo-grid">
+          <figure class="shot">
+            <a href="/hosted-demo/flagged.png"
+              ><img
+                src="/hosted-demo/flagged.png"
+                alt="Proposed code with an added @ts-ignore; the tool reports a finding on line one"
+                width="1120"
+                height="630"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              A new directive produced one finding on line 1.
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <a href="/hosted-demo/clean.png"
+              ><img
+                src="/hosted-demo/clean.png"
+                alt="A clean proposed edit returns zero findings and an empty list of line numbers"
+                width="1120"
+                height="630"
+                loading="lazy"
+            /></a>
+            <figcaption>The clean edit returned zero findings.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <a class="wordmark" href="/"
+            ><img
+              src="/brand/icon.svg"
+              alt=""
+              width="33"
+              height="33"
+            />HatchLock</a
+          >
+          <nav aria-label="Footer navigation">
+            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
+            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
+            ><a href="/llms.txt">llms.txt</a>
+          </nav>
+        </div>
+        <div class="foot-end">
+          <span
+            >Built by Tahmid Bin Taslim Rafi ·
+            <a
+              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
+              >MIT license</a
+            ></span
+          ><a
+            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
+            ><img
+              src="https://serverdex.io/brand/badge.svg"
+              alt="HatchLock — listed on Serverdex"
+              width="123"
+              height="40"
+              loading="lazy"
+          /></a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

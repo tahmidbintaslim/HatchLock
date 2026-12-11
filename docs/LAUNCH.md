@@ -27,15 +27,19 @@ Keep that 40-character commit SHA; Grok and Copilot listings need it.
 - **Name:** HatchLock
 - **Short (≤30 chars):** Type-safety guardrails
 - **One line (≤100 chars):** Stops AI code from hiding type errors: blocks @ts-ignore and as any, then runs your compilers.
-- **Description:** When an AI coding assistant hits a type error, the quick way out is to tell the type checker to look away with `@ts-ignore`, `as any` or `# type: ignore`. HatchLock blocks those shortcuts before they are written, checks each edit with the compilers you already have, and gives the agent skills for small, clean changes. It runs on your machine and sends nothing anywhere. Free and open source (MIT).
+- **Local plugin description:** When an AI coding assistant hits a type error, the quick way out is to tell the type checker to look away with `@ts-ignore`, `as any` or `# type: ignore`. HatchLock blocks those shortcuts before they are written, checks each edit with the compilers you already have, and gives the agent skills for small, clean changes. It runs on your machine and sends nothing anywhere. Free and open source (MIT).
+- **Hosted connector description:** Compare a proposed code snippet with the original and report the line numbers of newly introduced type-checker or linter suppressions. Send only the relevant text to the hosted read-only MCP tool.
+- **Hosted walkthrough:** https://hatchlock.tahmid.space/hosted-demo/
+- **API, LLM and MCP docs:** https://hatchlock.tahmid.space/docs/
 - **Example prompts:**
   1. Fix the type errors in src/billing.ts without using any or @ts-ignore.
   2. Optimize the /orders endpoint, it runs one query per line item.
   3. Clean up lib/report_builder.py without changing its behaviour.
 - **Icon / logo:** `assets/icon.png`, `assets/logo.png`, `.claude-plugin/icon.png` (1024 px PNG), `assets/icon.svg`
-- **Website:** https://tahmidbintaslim.github.io/HatchLock/
-- **Support:** https://github.com/tahmidbintaslim/HatchLock/issues
-- **Privacy:** https://github.com/tahmidbintaslim/HatchLock/blob/main/PRIVACY.md
+- **Website:** https://hatchlock.tahmid.space/
+- **Support:** https://hatchlock.tahmid.space/contact/
+- **Hosted privacy:** https://hatchlock.tahmid.space/privacy.html
+- **Local plugin privacy:** https://github.com/tahmidbintaslim/HatchLock/blob/main/PRIVACY.md
 - **Category:** Developer Tools
 
 ## What each host gets
@@ -98,7 +102,7 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
        "description": "Blocks type-checker escape hatches (@ts-ignore, as any, # type: ignore) before they are written and checks edits with your own compilers.",
        "category": "development",
        "source": { "source": "url", "url": "https://github.com/tahmidbintaslim/HatchLock.git", "sha": "<SHA>" },
-       "homepage": "https://tahmidbintaslim.github.io/HatchLock/",
+       "homepage": "https://hatchlock.tahmid.space/",
        "keywords": ["hatchlock"],
        "author": { "name": "Tahmid Bin Taslim Rafi" }
      }

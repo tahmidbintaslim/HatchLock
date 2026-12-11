@@ -1,0 +1,15 @@
+# HatchLock
+
+> HatchLock checks explicitly supplied edits for new type-checker or linter suppression patterns. Hosted and local MCP modes support different workflows.
+
+## Documentation
+- [MCP and API reference](https://hatchlock.tahmid.space/docs/): inputs, outputs, installation and agent integration.
+- [Walkthrough and example results](https://hatchlock.tahmid.space/hosted-demo/): recorded calls with synthetic snippets.
+- [Privacy](https://hatchlock.tahmid.space/privacy.html)
+- [Support](https://hatchlock.tahmid.space/contact/)
+
+## Hosted tool
+Use MCP Streamable HTTP at https://hatchlock.tahmid.space/mcp. Direct access requires no credentials. Call check_suppressions with filename (basename), proposed (string) and optional original (string). Each snippet accepts up to 20,000 characters. Send only code the user explicitly wants checked. The read-only result contains status, count and up to ten one-based line numbers. A clear result describes suppression patterns only. Compiler and test results require separate checks.
+
+## Local mode
+Launch hatchlock-mcp via stdio for check_suppressions, verify_file, verify_project and doctor. Project tools use the local toolchain.

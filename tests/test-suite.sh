@@ -223,6 +223,23 @@ PATH="$TMP_DIR/bin2:$PATH" CLAUDE_PROJECT_DIR="$MONO/infra" stop 0 "javac skippe
 # Cursor sends tool_input with "contents" for Write
 pre 2 "Cursor Write payload (contents) is guarded" "$(jq -nc --arg f "$TMP_DIR/c.ts" '{tool_name:"Write",tool_input:{file_path:$f,contents:"const x = y as any;"}}')"
 
+# Run the manifest command from a workspace outside the installation directory.
+CURSOR_ROOT="$TMP_DIR/cursor plugin"
+mkdir -p "$CURSOR_ROOT"
+ln -s "$PWD/scripts" "$CURSOR_ROOT/scripts"
+CURSOR_COMMAND=$(jq -er '.hooks.preToolUse[0].command' hooks/cursor-hooks.json)
+cursor_write() {
+  local payload
+  payload=$(jq -nc --arg f "$OUT_DIR/example.ts" --arg c "$1" '{tool_name:"Write",tool_input:{file_path:$f,contents:$c}}')
+  (cd "$OUT_DIR" && CURSOR_PLUGIN_ROOT="$CURSOR_ROOT" bash -c "$CURSOR_COMMAND" <<<"$payload")
+}
+cursor_write 'const x: number = 1;' | jq -e '.permission == "allow"' >/dev/null || fail "Cursor clean write needs JSON allow"
+cursor_status=0
+cursor_write 'const x = y as any;' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+[[ "$cursor_status" -eq 2 ]] || fail "Cursor suppressed write needs exit 2, got $cursor_status"
+grep -q 'HatchLock Guardrail' "$TMP_DIR/cursor-stderr" || fail "Cursor denial lost the guard diagnostic"
+echo "  [PASS] Cursor installed hook returns JSON allow or blocks with exit 2"
+
 # Google Antigravity adapter: JSON in, JSON out, always exit 0
 ag() { # ag <mode> <payload> -> prints adapter JSON
   ./scripts/antigravity-hook.sh "$1" <<<"$2"
@@ -250,9 +267,13 @@ for m in plugin.json .grok-plugin/plugin.json .cursor-plugin/plugin.json; do
   [[ "$(jq -r .version "$m")" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "$m version out of sync"
 done
 jq -e '.hooks.preToolUse[0].matcher=="Write"' hooks/cursor-hooks.json >/dev/null || fail "Cursor hooks must guard Write"
-for v in "$(jq -r .version mcp/package.json)" "$(jq -r .version mcp/server.json)" "$(jq -r '.packages[0].version' mcp/server.json)"; do
-  [[ "$v" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "MCP version $v out of sync"
-done
+local_version=$(jq -er .version mcp/package.json)
+[[ "$local_version" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "MCP package and plugin versions differ"
+jq -e --arg name "$(jq -er .name mcp/package.json)" --arg version "$local_version" \
+  'any(.packages[]; .registryType == "npm" and .identifier == $name and .version == $version)' \
+  mcp/server.json >/dev/null || fail "Registry entry must reference the released npm package version"
+# Directory metadata can be published independently of an npm release.
+jq -e '.version | type == "string" and length > 0' mcp/server.json >/dev/null || fail "Missing registry metadata version"
 [[ "$(jq -r .mcpName mcp/package.json)" == "$(jq -r .name mcp/server.json)" ]] || fail "mcpName must match server.json name"
 grep -q "hatchlock-mcp@$(jq -r .version mcp/package.json)" mcp/README.md || fail "MCP README pins a stale version"
 echo "  [PASS] Copilot, Grok, Cursor and MCP manifests in sync"

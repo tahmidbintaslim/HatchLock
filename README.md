@@ -1,23 +1,32 @@
 <p align="center">
-  <a href="https://tahmidbintaslim.github.io/HatchLock/"><img src="assets/banner.png" alt="HatchLock: stop your AI from hiding type errors." width="100%"></a>
+  <a href="https://hatchlock.tahmid.space/"><img src="https://hatchlock.tahmid.space/brand/social.jpg" alt="HatchLock" width="100%"></a>
 </p>
 
 # HatchLock
 
-**Stop your AI from hiding type errors.**
+HatchLock catches new type-checker and linter suppressions in AI-written edits. In Claude Code, a hook can block an edit that adds `@ts-ignore`, `as any`, or `# type: ignore`. Existing suppressions are allowed, so you can adopt HatchLock in a project with legacy code.
 
-When an AI coding assistant hits a type error, the quick way out is to tell the type checker to look away: `@ts-ignore`, `as any`, `# type: ignore`. The error is still there. You just can't see it.
+[Website](https://hatchlock.tahmid.space/) · [API and MCP docs](https://hatchlock.tahmid.space/docs/) · [Walkthrough](https://hatchlock.tahmid.space/hosted-demo/) · [Privacy](https://hatchlock.tahmid.space/privacy.html) · [Contact](https://hatchlock.tahmid.space/contact/) · [MIT license](LICENSE)
 
-HatchLock is a free plugin for Claude Code that closes that way out:
+| Choose | Use it for |
+| --- | --- |
+| **Hosted MCP** | Compare two snippets and get the count and line numbers of newly introduced suppressions. The hosted server reads only the text you send. |
+| **[Local MCP](mcp/)** | Run the snippet checker, file checks, project compilers and environment diagnostics on your machine. |
+| **Claude Code plugin** | Check edits before writing and run local compilers after changes. Install instructions follow below. |
 
-- **It blocks the shortcut before it is written.** The AI is told to fix the type instead.
-- **It checks each edit with your own compilers**, so mistakes are caught while the AI is still working.
-- **It leaves your existing code alone.** Only new shortcuts are stopped.
-- **It runs on your machine.** No account, no tracking, nothing sent anywhere.
+## Try the hosted checker
 
-[Website](https://tahmidbintaslim.github.io/HatchLock/) · [Report a problem](https://github.com/tahmidbintaslim/HatchLock/issues) · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/tahmid)
+Connect a compatible MCP client to `https://hatchlock.tahmid.space/mcp` using Streamable HTTP. This public snippet checker accepts requests without credentials. In Claude Code, run:
 
----
+```bash
+claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp
+```
+
+Call `check_suppressions` with `filename`, `proposed` and optionally `original`. The filename selects language rules and the original snippet establishes which suppressions already exist. Adding `// @ts-ignore` on the first line of a TypeScript edit returns `{"status":"found","count":1,"lines":[1]}`.
+
+[Watch the demo](https://hatchlock.tahmid.space/hosted-demo/) · [Flagged snippet](https://hatchlock.tahmid.space/hosted-demo/flagged.png) · [Clean edit](https://hatchlock.tahmid.space/hosted-demo/clean.png) · [LLM reference](https://hatchlock.tahmid.space/llms.txt)
+
+For publisher-managed integrations, the hosted server also supports a token-checked MCPRush gateway and an OAuth resource for deployments with an identity provider. The [deployment guide](mcp/hosted/README.md) covers credentials, scopes and token rotation.
 
 ## Install
 

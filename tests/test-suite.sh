@@ -140,9 +140,12 @@ PATH="$TMP_DIR/bin:$PATH" post 2 "Long path + huge output" "$(cp "$TMP_DIR/my di
 [[ $(wc -c <"$TMP_DIR/stderr") -le 8000 ]] || fail "feedback with long path exceeds 8000 chars"
 
 if command -v python3 >/dev/null 2>&1 && ! command -v pyright >/dev/null 2>&1; then
+  printf 'result = 42\n' > "$TMP_DIR/valid python.py"
+  post 0 "Python fallback accepts valid source" "$TMP_DIR/valid python.py"
   printf 'def f(:\n' > "$TMP_DIR/broken.py"
   post 2 "Python syntax error fed back" "$TMP_DIR/broken.py"
-  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "py_compile left __pycache__ behind"
+  grep -q "SyntaxError" "$TMP_DIR/stderr" || fail "missing Python syntax diagnostic"
+  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "Python syntax check wrote bytecode"
 fi
 
 # Stop-hook project check

@@ -20,7 +20,7 @@ case "${1:-}" in
     # A patch becomes one Write/Edit-shaped input per added or updated file.
     NORMALIZED=$(jq -ec --arg mode "$1" '
       def patch_inputs:
-        split("\n")
+        split("\n") | map(sub("\r$"; ""))
         | reduce .[] as $l ([];
             if   ($l | startswith("*** Add File: "))    then . + [{path: ($l | ltrimstr("*** Add File: ")), add: true, plus: []}]
             elif ($l | startswith("*** Update File: ")) then . + [{path: ($l | ltrimstr("*** Update File: ")), add: false, plus: []}]
@@ -32,6 +32,8 @@ case "${1:-}" in
         | .[] | select(.path | strings | length > 0)
         # The guard compares against the file on disk, so it gets the source path;
         # the post-edit check reads the file where the patch left it.
+        # A move that changes the extension (a.txt to a.ts) is scanned as the new language.
+        | (if .dest and ((.dest | split(".") | last) != (.path | split(".") | last)) then .path = .dest else . end)
         | {tool_input: ({file_path: (if $mode == "post" then (.dest // .path) else .path end)}
             + (if .add then {content: (.plus | join("\n"))} else {new_string: (.plus | join("\n"))} end))};
       .toolArgs

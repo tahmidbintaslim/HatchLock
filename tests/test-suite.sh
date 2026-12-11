@@ -239,6 +239,14 @@ copilot_hook postToolUse "$(copilot_patch $'*** Begin Patch\n*** Update File: pa
   || fail "Copilot post-tool check must cover files changed by apply_patch"
 jq -e '[.hooks.preToolUse[0].matcher, .hooks.postToolUse[0].matcher] | all(test("(^|[|])apply_patch($|[|])"))' "$COPILOT_HOOKS" >/dev/null \
   || fail "Copilot hooks must match apply_patch"
+copilot_hook preToolUse "$(copilot_patch "${ADD_PATCH//$'\n'/$'\r\n'}")" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch with CRLF line endings must still be guarded"
+printf 'notes\n' > "$REPO/notes.txt"
+copilot_hook preToolUse "$(copilot_patch $'*** Begin Patch\n*** Update File: notes.txt\n*** Move to: notes.ts\n@@\n+// @ts-ignore\n*** End Patch')" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch renaming into a guarded language must be scanned as that language"
+rm -f "$REPO/notes.txt"
 rm -f "$REPO/legacy.ts" "$REPO/patched.sh"
 echo "  [PASS] Copilot apply_patch edits are guarded and checked"
 

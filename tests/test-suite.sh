@@ -139,10 +139,21 @@ LONG="$TMP_DIR/$(printf 'd%.0s' {1..200})"; mkdir -p "$LONG"
 PATH="$TMP_DIR/bin:$PATH" post 2 "Long path + huge output" "$(cp "$TMP_DIR/my dir/ok.sh" "$LONG/ok.sh" && echo "$LONG/ok.sh")"
 [[ $(wc -c <"$TMP_DIR/stderr") -le 8000 ]] || fail "feedback with long path exceeds 8000 chars"
 
-if command -v python3 >/dev/null 2>&1 && ! command -v pyright >/dev/null 2>&1; then
+# Python fallback when Pyright is missing: hide pyright from PATH so this runs everywhere.
+NO_PYRIGHT_PATH=$(tr ':' '\n' <<<"$PATH" | while IFS= read -r d; do [[ -x "$d/pyright" ]] || echo "$d"; done | paste -sd: -)
+if PATH="$NO_PYRIGHT_PATH" command -v python3 >/dev/null 2>&1; then
   printf 'def f(:\n' > "$TMP_DIR/broken.py"
-  post 2 "Python syntax error fed back" "$TMP_DIR/broken.py"
-  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "py_compile left __pycache__ behind"
+  printf 'def f(x: int) -> int:\n    return x\n' > "$TMP_DIR/valid.py"
+  printf 'x: int\n' > "$TMP_DIR/valid.pyi"
+  printf 'raise SystemExit("shadowed")\n' > "$TMP_DIR/traceback.py"
+  PATH="$NO_PYRIGHT_PATH" post 2 "Python syntax error fed back without Pyright" "$TMP_DIR/broken.py"
+  grep -q 'SyntaxError' "$TMP_DIR/stderr" || fail "Python fallback must report the SyntaxError"
+  PATH="$NO_PYRIGHT_PATH" post 0 "Valid Python passes without Pyright" "$TMP_DIR/valid.py"
+  PATH="$NO_PYRIGHT_PATH" post 0 "Valid stub (.pyi) passes without Pyright" "$TMP_DIR/valid.pyi"
+  (cd "$TMP_DIR" && PATH="$NO_PYRIGHT_PATH" CLAUDE_PROJECT_DIR="$TMP_DIR" "$OLDPWD/scripts/verify-edit.sh" <<<"$(write_json "$TMP_DIR/valid.py")") \
+    || fail "Project files named like stdlib modules must not break the Python check"
+  rm -f "$TMP_DIR/traceback.py"
+  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "Python check left __pycache__ behind"
 fi
 
 # Stop-hook project check

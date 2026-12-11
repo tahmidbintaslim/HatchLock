@@ -30,8 +30,19 @@ case "$(tr '[:upper:]' '[:lower:]' <<<"${FILE_PATH##*.}")" in
     if has pyright; then
       OUTPUT=$(pyright "$FILE_PATH" 2>&1); STATUS=$?
     elif has python3; then
-      # Compile to /dev/null so no __pycache__ lands in the repo.
-      OUTPUT=$(python3 -c 'import py_compile,sys; py_compile.compile(sys.argv[1], cfile="/dev/null", doraise=True)' "$FILE_PATH" 2>&1); STATUS=$?
+      # Syntax-check in memory: nothing is written, so no __pycache__ lands in the repo.
+      # (py_compile refuses cfile="/dev/null" before reading the source, failing every file.)
+      OUTPUT=$(python3 -I -c '
+import sys, traceback
+path = sys.argv[1]
+with open(path, "rb") as f:
+    source = f.read()
+try:
+    compile(source, path, "exec", dont_inherit=True)
+except (SyntaxError, ValueError) as e:
+    sys.stderr.write("".join(traceback.format_exception_only(type(e), e)))
+    sys.exit(1)
+' "$FILE_PATH" 2>&1); STATUS=$?
     fi ;;
   go)
     if has gofmt; then

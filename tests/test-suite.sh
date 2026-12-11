@@ -213,6 +213,35 @@ copilot_hook agentStop "$COPILOT_STOP" \
   || fail "Copilot stop check must allow the next stop"
 echo "  [PASS] Copilot hooks deny suppressions, report edit errors, and continue once on project errors"
 
+# apply_patch: Copilot sends the patch as raw text, a JSON-encoded string, or {"input": ...}.
+copilot_patch() { jq -nc --arg cwd "$REPO" --arg p "$1" '{cwd:$cwd,toolName:"apply_patch",toolArgs:$p}'; }
+printf 'const a = 1;\n// @ts-ignore legacy\nfoo();\n' > "$REPO/legacy.ts"
+ADD_PATCH=$'*** Begin Patch\n*** Add File: added.ts\n+// @ts-ignore\n+export const x = 1;\n*** End Patch'
+UPDATE_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = x as any;\n // @ts-ignore legacy\n*** End Patch'
+KEEP_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n const a = 1;\n-// @ts-ignore legacy\n-foo();\n+// @ts-ignore legacy\n+foo(2);\n*** End Patch'
+CLEAN_PATCH=$'*** Begin Patch\n*** Add File: clean.ts\n+export const ok = 1;\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = 2;\n*** End Patch'
+copilot_hook preToolUse "$(copilot_patch "$ADD_PATCH")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("@ts-ignore"))' >/dev/null \
+  || fail "Copilot apply_patch (raw text) must deny a new suppression in an added file"
+copilot_hook preToolUse "$(copilot_patch "$(jq -nc --arg p "$UPDATE_PATCH" '$p')")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("as any"))' >/dev/null \
+  || fail "Copilot apply_patch (JSON-encoded) must deny a new suppression in an updated file"
+copilot_hook preToolUse "$(jq -nc --arg cwd "$REPO" --arg p "$UPDATE_PATCH" '{cwd:$cwd,toolName:"apply_patch",toolArgs:{input:$p}}')" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch ({input}) must deny a new suppression"
+[[ -z "$(copilot_hook preToolUse "$(copilot_patch "$KEEP_PATCH")")" ]] \
+  || fail "Copilot apply_patch keeping an existing suppression must be allowed"
+[[ -z "$(copilot_hook preToolUse "$(copilot_patch "$CLEAN_PATCH")")" ]] \
+  || fail "Copilot clean apply_patch must use the default permission flow"
+printf 'if true; then\n' > "$REPO/patched.sh"
+copilot_hook postToolUse "$(copilot_patch $'*** Begin Patch\n*** Update File: patched.sh\n@@\n+if true; then\n*** End Patch')" \
+  | jq -e '.additionalContext | contains("patched.sh")' >/dev/null \
+  || fail "Copilot post-tool check must cover files changed by apply_patch"
+jq -e '[.hooks.preToolUse[0].matcher, .hooks.postToolUse[0].matcher] | all(test("(^|[|])apply_patch($|[|])"))' "$COPILOT_HOOKS" >/dev/null \
+  || fail "Copilot hooks must match apply_patch"
+rm -f "$REPO/legacy.ts" "$REPO/patched.sh"
+echo "  [PASS] Copilot apply_patch edits are guarded and checked"
+
 # Monorepo: project dir is a subdirectory of the git repo
 MONO="$TMP_DIR/mono"; mkdir -p "$MONO/infra/app/.terraform" "$MONO/infra/svc" "$TMP_DIR/bin2"
 git -C "$MONO" init -q && git -C "$MONO" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init

@@ -5,5 +5,5 @@
   "type": "module",
   "engines": { "node": "24.x" },
   "scripts": { "test": "node --test" },
-  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2", "jose": "6.3.0", "zod": "4.3.6" }
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2", "jose": "6.3.0", "zod": "4.6.7" }
 }

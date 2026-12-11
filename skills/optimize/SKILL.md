@@ -31,4 +31,4 @@ Target: the system, file or task the user named (if your tool passes arguments, 
 2. **Vectorize & Pre-Allocate:** Use vectorized NumPy/PyTorch/Polars ops in Python; pre-allocate buffers (`Vec::with_capacity`, `make([]T, 0, n)`) in Rust/Go/C++; avoid multi-pass `.map().filter().reduce()` chains on large arrays in TypeScript.
 
 ## Phase 5: Required Output Format
-Provide: (1) Root Cause & Line Numbers, (2) Before vs. After Complexity & Round-Trip Table, (3) Surgical Code Diff passing `verify-edit.sh`, and (4) Verification / Benchmark Command.
+Provide: (1) Root Cause & Line Numbers, (2) Before vs. After Complexity & Round-Trip Table, (3) Surgical Code Diff that passes the project's type checker, and (4) Verification / Benchmark Command.

@@ -8,7 +8,7 @@ metadata:
 ---
 # Tight Diff: Minimal, Compiler-Verified Changes
 
-Hard rule first: **never silence the type checker.** New `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `# type: ignore`, `# pyright: ignore`, `@phpstan-ignore`, `#[allow(dead_code)]`, and `//nolint` must never be added (HatchLock's hooks block them before the write lands). Fix the type. Only when the user explicitly asks for a suppression, or a test must assert a type error, put `hatchlock-allow: <reason>` on the same line. Never add it on your own to get past the check. If the user asks for a suppression, first say what the real fix would be.
+Hard rule first: **never silence the type checker.** New `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `# type: ignore`, `# pyright: ignore`, `@phpstan-ignore`, `#[allow(dead_code)]`, and `//nolint` must never be added (the full HatchLock plugin's hooks block them before the write lands). Fix the type. Only when the user explicitly asks for a suppression, or a test must assert a type error, put `hatchlock-allow: <reason>` on the same line. Never add it on your own to get past the check. If the user asks for a suppression, first say what the real fix would be.
 
 If the user named a target (if your tool passes arguments, they appear here: `$ARGUMENTS`), focus strictly on it.
 

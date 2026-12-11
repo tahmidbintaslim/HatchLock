@@ -24,7 +24,7 @@
   --term-line: #e5e5e5;
   --term-text: #3b3b3b;
   --term-muted: #616161;
-  --term-bad: #cd3131;
+  --term-bad: #b42323; /* 4.5:1+ even under the 16% flag tint */
   --term-ok: #107c10;
   --term-tag: #005fb8;
   --term-dot: #d3d5ea;

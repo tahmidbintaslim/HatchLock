@@ -14,4 +14,4 @@ Target: the system, file or task the user named (if your tool passes arguments, 
 2. **Flatten Control Flow (Max Depth 2):** Convert arrow-code (`if { if { if } }`) into top-of-function guard clauses with early `return` or `continue`. Remove `else` blocks following branches that return or throw.
 3. **Purge Redundant Internal Defenses:** Remove duplicate `typeof`, `!== null`, or fallback checks inside internal functions where the LSP type signature already guarantees a non-null type.
 4. **Dead Code Elimination:** Use LSP `findReferences` to identify unreferenced private functions, unused imports, and dead feature flags, and remove them cleanly.
-5. **Verify Zero Behavioral Drift:** Ensure every refactor passes `scripts/verify-edit.sh` and existing tests with zero type changes to public exports.
+5. **Verify Zero Behavioral Drift:** Ensure every refactor passes the project's type checker and existing tests with zero type changes to public exports.

@@ -329,4 +329,12 @@ grep -q 'rust-analyzer-lsp' <<<"$(cd "$DOC" && "$OLDPWD/scripts/lsp-doctor.sh" -
 echo "  [PASS] Doctor shows only the languages in the project (and everything with --all)"
 echo "  [PASS] lsp-doctor.sh executed cleanly"
 
+# 5. Skills-only directory plugin: copies match the real skills, and nothing executable ships
+DIR=directory/hatchlock-skills
+for s in "$DIR"/skills/*/SKILL.md; do cmp -s "$s" "skills/${s#"$DIR"/skills/}" || fail "$s drifted from skills/; copy it again"; done
+! find "$DIR" -type f ! -name '*.md' ! -name '*.json' ! -name '*.png' | grep -q . || fail "$DIR may hold only Markdown, JSON and PNG files"
+! grep -rqE 'scripts/|\.sh\b|PLUGIN_ROOT' "$DIR" || fail "$DIR must not reference scripts"
+[ "$(jq -r .version "$DIR/.claude-plugin/plugin.json")" = "$(jq -r .version .claude-plugin/plugin.json)" ] || fail "$DIR version must match the main plugin"
+echo "  [PASS] Skills-only directory plugin matches skills/ and ships no scripts"
+
 echo "All tests passed!"

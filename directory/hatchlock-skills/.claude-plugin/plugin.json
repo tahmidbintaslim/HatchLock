@@ -1,0 +1,13 @@
+{
+  "name": "hatchlock-skills",
+  "version": "1.3.1",
+  "description": "HatchLock's coding skills: minimal diffs, root-cause clean-ups, performance fixes and architecture reviews that keep type safety intact. For the edit guard that blocks @ts-ignore and as any, install the full plugin from github.com/tahmidbintaslim/HatchLock.",
+  "author": {
+    "name": "Tahmid Bin Taslim Rafi",
+    "url": "https://github.com/tahmidbintaslim"
+  },
+  "homepage": "https://tahmidbintaslim.github.io/HatchLock/",
+  "repository": "https://github.com/tahmidbintaslim/HatchLock",
+  "license": "MIT",
+  "keywords": ["type-safety", "clean-code", "minimal-diff", "optimization", "architecture"]
+}

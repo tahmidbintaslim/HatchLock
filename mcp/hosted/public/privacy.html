@@ -89,7 +89,10 @@
               the request. The MCPRush integration is designed to forward and
               count calls through its gateway. The site footer loads a directory
               badge from Serverdex, which receives a request for the badge
-              image.
+              image. Website pages load Cloudflare Web Analytics, a cookie-free
+              script that reports page views and page load performance to
+              Cloudflare. It does not see snippet checks sent to the MCP
+              service.
             </p>
             <p>
               See the
@@ -146,5 +149,6 @@
         </div>
       </div>
     </footer>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
   </body>
 </html>

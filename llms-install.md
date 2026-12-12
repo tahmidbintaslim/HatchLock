@@ -1,15 +1,18 @@
-# Installing hatchlock-mcp in Cline
+# Install HatchLock in Cline
 
-HatchLock's MCP server runs locally over stdio. It needs no API key, no account and no network access.
+Choose one connection per profile. Both use the server name `hatchlock`. If an entry already exists, check its transport before making changes and preserve the other servers.
 
-## Requirements
+## Local checks
 
-- Node.js 20 or newer
-- `bash` and `jq` on the PATH (Windows: use WSL or Git Bash)
+Use the local server to check code on your machine and run project tools. You need Node.js 20 or newer, npm with `npx`, Bash and `jq` on the PATH available to Cline. On Windows use WSL or Git Bash. The first launch downloads the pinned package and its dependencies from npm. HatchLock needs no account or API key.
 
-## Configuration
+With Cline CLI, run this command and confirm the displayed settings.
 
-Add this entry to `cline_mcp_settings.json`:
+```sh
+cline mcp install hatchlock -- npx -y hatchlock-mcp@1.3.1
+```
+
+In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Merge only the `hatchlock` entry into the existing `mcpServers` object. For a new settings file use the full example.
 
 ```json
 {
@@ -24,18 +27,18 @@ Add this entry to `cline_mcp_settings.json`:
 }
 ```
 
-No environment variables are required.
+Restart the server and verify that version 1.3.1 lists four tools — `check_suppressions`, `verify_file`, `verify_project` and `doctor`.
 
-## Check that it works
+Ask Cline to call `check_suppressions` twice with `path` set to `example.ts`. Use `const x = data as any;` for `new_text` first and expect `blocked: true`. Then try `const x: number = 3;` and expect `blocked: false`. Run `doctor` to see which local compilers and language servers are available.
 
-1. Restart the server from Cline's MCP Servers view. It should list four tools: `check_suppressions`, `verify_file`, `verify_project` and `doctor`.
-2. Ask Cline: "Use hatchlock check_suppressions on `const x = data as any;` in a file named example.ts." The result should report one `as any` finding.
-3. Ask Cline: "Run hatchlock doctor." It lists which compilers and language servers are available on this machine.
+## Hosted snippet checks
 
-## Optional: hosted checker
+For a read-only check of snippets you choose to send to HatchLock, use the hosted connection. It requires no npm package or token.
 
-Clients that support Streamable HTTP can use the hosted, read-only snippet checker at `https://hatchlock.tahmid.space/mcp` instead. It offers only `check_suppressions` and processes only the snippets you send.
+```sh
+cline mcp install hatchlock --transport http https://hatchlock.tahmid.space/mcp
+```
 
-## Recommended rule
+In a client with a remote server form, select Streamable HTTP and enter `https://hatchlock.tahmid.space/mcp`. This connection exposes one tool, `check_suppressions`. Use `filename` and `proposed` here. Include `original` to compare against an earlier version.
 
-Add this to your Cline rules so the agent calls the tools: "Before writing code, call `check_suppressions`; before finishing, call `verify_project`."
+Ask Cline to check `// @ts-ignore` in `example.ts`. Expect one finding on line 1. Try `const x: number = 3;` and expect zero findings. Run your project type checker separately.

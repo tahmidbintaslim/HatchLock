@@ -271,11 +271,18 @@ PATH="$TMP_DIR/bin2:$PATH" CLAUDE_PROJECT_DIR="$MONO/infra" stop 0 "javac skippe
 # Cursor sends tool_input with "contents" for Write
 pre 2 "Cursor Write payload (contents) is guarded" "$(jq -nc --arg f "$TMP_DIR/c.ts" '{tool_name:"Write",tool_input:{file_path:$f,contents:"const x = y as any;"}}')"
 
-# Run the manifest command from a workspace outside the installation directory.
+# Resolve the installed manifest from a separate copy, including paths with spaces.
 CURSOR_ROOT="$TMP_DIR/cursor plugin"
 mkdir -p "$CURSOR_ROOT"
-ln -s "$PWD/scripts" "$CURSOR_ROOT/scripts"
-CURSOR_COMMAND=$(jq -er '.hooks.preToolUse[0].command' hooks/cursor-hooks.json)
+cp -R .cursor-plugin .cursor hooks scripts skills assets "$CURSOR_ROOT/"
+CURSOR_MANIFEST="$CURSOR_ROOT/.cursor-plugin/plugin.json"
+CURSOR_HOOKS="$CURSOR_ROOT/$(jq -er '.hooks' "$CURSOR_MANIFEST")"
+[[ -f "$CURSOR_HOOKS" ]] || fail "Cursor manifest points to missing hooks: $CURSOR_HOOKS"
+[[ -f "$CURSOR_ROOT/$(jq -er '.logo' "$CURSOR_MANIFEST")" ]] || fail "Cursor logo missing"
+[[ -f "$CURSOR_ROOT/$(jq -er '.rules' "$CURSOR_MANIFEST")/hatchlock-tight-diff.mdc" ]] || fail "Cursor rule missing"
+[[ -f "$CURSOR_ROOT/$(jq -er '.skills' "$CURSOR_MANIFEST")/review-staged/SKILL.md" ]] || fail "Cursor review-staged skill missing"
+CURSOR_COMMAND=$(jq -er '.hooks.preToolUse[] | select(.matcher == "Write") | .command' "$CURSOR_HOOKS") \
+  || fail "Cursor hooks must guard Write"
 cursor_write() {
   local payload
   payload=$(jq -nc --arg f "$OUT_DIR/example.ts" --arg c "$1" '{tool_name:"Write",tool_input:{file_path:$f,contents:$c}}')
@@ -314,7 +321,6 @@ echo "  [PASS] Antigravity package builds"
 for m in plugin.json .grok-plugin/plugin.json .cursor-plugin/plugin.json; do
   [[ "$(jq -r .version "$m")" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "$m version out of sync"
 done
-jq -e '.hooks.preToolUse[0].matcher=="Write"' hooks/cursor-hooks.json >/dev/null || fail "Cursor hooks must guard Write"
 local_version=$(jq -er .version mcp/package.json)
 [[ "$local_version" == "$(jq -r .version .claude-plugin/plugin.json)" ]] || fail "MCP package and plugin versions differ"
 jq -e --arg name "$(jq -er .name mcp/package.json)" --arg version "$local_version" \

@@ -65,7 +65,10 @@
       </div>
       <div class="wrap body guide">
         <nav aria-label="Documentation sections" class="toc">
-          <a href="#connect">Connect a client</a><a href="#api">API reference</a
+          <a href="#connect">Connect a client</a>
+          <a href="#claude">Claude.ai</a>
+          <a href="#editors">Code editors</a>
+          <a href="#api">API reference</a
           ><a href="#agents">Agent integration</a
           ><a href="#auth">Authentication</a><a href="#local">Local tools</a>
         </nav>
@@ -73,14 +76,71 @@
           <section id="connect">
             <h2>Connect a client</h2>
             <p>
-              In a client that supports remote MCP, add
-              <code>https://hatchlock.tahmid.space/mcp</code> with Streamable
-              HTTP transport. For direct access, select no authentication.
+              Choose Streamable HTTP and no authentication for the public checker.
+              Use <a href="#local">local tools</a> for code that must stay on your machine.
             </p>
             <div class="screen">
-              <div class="screen-head">Claude Code</div>
-              <pre><code>claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp</code></pre>
+              <div class="screen-head">Remote MCP URL</div>
+              <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
             </div>
+            <div class="sample-check">
+              <h3>Test the hosted checker</h3>
+              <p>
+                This sends only the two sample.ts snippets below to HatchLock.
+                It checks the server from this page. Verify your client separately.
+              </p>
+              <div class="screen">
+                <div class="screen-head">Sample 1 · expect a finding on line 1</div>
+                <pre><code><span class="flag">// @ts-ignore</span>
+const n: number = "3";</code></pre>
+                <div class="screen-head">Sample 2 · expect zero findings</div>
+                <pre><code><span class="good">const n: number = 3;</span></code></pre>
+              </div>
+              <button type="button" id="run-check" class="btn" hidden>Run both samples</button>
+              <p role="status" id="check-status"></p>
+              <noscript>Enable JavaScript to run the samples here, or use the API example below.</noscript>
+            </div>
+          </section>
+          <section id="claude">
+            <h2>Claude.ai</h2>
+            <p>On a personal Pro or Max plan, open <strong>Customize → Connectors</strong>.</p>
+            <ol>
+              <li>Look for HatchLock first. Reuse it if the URL matches the public endpoint above.</li>
+              <li>If it’s missing, choose <strong>+ Add → Add custom connector</strong>.
+                Enter <code>https://hatchlock.tahmid.space/mcp</code> and continue.
+                Confirm the name and <strong>No sign-in</strong>, then select <strong>Add</strong>.</li>
+              <li>Open a chat and enable HatchLock under <strong>+ → Connectors</strong>.
+                Try this prompt and expand the tool calls to check both results.</li>
+            </ol>
+            <div class="screen">
+              <div class="screen-head">Try in Claude · synthetic code only</div>
+              <pre><code>Use HatchLock’s check_suppressions twice for sample.ts. Send each snippet separately as proposed, with no original. Show the count and lines from each tool result.
+
+First snippet:
+// @ts-ignore
+const n: number = "3";
+
+Second snippet:
+const n: number = 3;</code></pre>
+            </div>
+            <p>
+              Expect line 1, then zero findings. A text answer without tool calls
+              doesn’t verify the connection. If the tool is missing, check
+              <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Anthropic’s connector guide</a>.
+            </p>
+          </section>
+          <section id="editors">
+            <h2>Claude Code, Cursor and Cline</h2>
+            <p>In Claude Code, run <code>claude mcp get hatchlock</code> first.
+              If no server is configured, add it and check for <strong>Connected</strong>.</p>
+            <div class="screen">
+              <div class="screen-head">Claude Code · terminal</div>
+              <pre><code>claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp
+claude mcp get hatchlock</code></pre>
+            </div>
+            <p>In <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor">Cursor</a>,
+              merge this entry with your existing servers. This adds an on-demand tool.
+              The automatic Write hook requires the separate plugin.</p>
             <div class="screen">
               <div class="screen-head">Cursor · .cursor/mcp.json</div>
               <pre><code>{
@@ -90,6 +150,14 @@
     }
   }
 }</code></pre>
+            </div>
+            <p>
+              In <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/llms-install.md">Cline</a>,
+              check for an existing connection before installing. Choose one transport per profile.
+            </p>
+            <div class="screen">
+              <div class="screen-head">Cline · terminal</div>
+              <pre><code>cline mcp install hatchlock --transport http https://hatchlock.tahmid.space/mcp</code></pre>
             </div>
             <p>
               Use your client’s tool picker to locate
@@ -127,8 +195,8 @@
                 <tr>
                   <td>original</td>
                   <td>
-                    Optional baseline text with the same size limit. Existing
-                    matching lines are excluded.
+                    Optional baseline text with the same size limit. Each matching line
+                    in the original covers one occurrence. Extra copies count as new.
                   </td>
                 </tr>
               </tbody>
@@ -267,6 +335,7 @@
         </div>
       </div>
     </footer>
+    <script type="module" src="/docs/check.js"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
   </body>
 </html>

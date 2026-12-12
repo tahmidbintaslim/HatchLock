@@ -30,23 +30,34 @@ esac
 NEW=$(jq -r '(.tool_input // .toolInput // {}) as $t | $t.content // $t.contents // $t.new_string // $t.newString // $t.new_source // $t.newSource // empty' <<<"$PAYLOAD")
 # Suppressions already present (Edit's old_string, or the file being overwritten)
 # are not new: Claude may keep them while editing nearby code.
-OLD=$(jq -r '(.tool_input // .toolInput // {}) as $t | $t.old_string // $t.oldString // empty' <<<"$PAYLOAD")
-# shortcut: notebooks are JSON, so a cell's existing suppressions never match line-for-line; parse cells if that blocks real edits.
-[[ -z "$OLD" && -f "$FILE_PATH" && "$EXT" != ipynb ]] && OLD=$(cat "$FILE_PATH")
+# An explicit empty old_string is an insertion. Only fall back to the whole
+# file when no edit context was supplied (e.g. a Write).
+if ! OLD=$(jq -er '(.tool_input // .toolInput // {}) as $t | $t.old_string // $t.oldString // empty' <<<"$PAYLOAD"); then
+  [[ -f "$FILE_PATH" && "$EXT" != ipynb ]] && OLD=$(cat "$FILE_PATH")
+fi
 
-MATCHES=$(grep -En -- "$PATTERN" <<<"$NEW" | grep -Ev 'hatchlock-allow:[[:space:]]*[^[:space:]]' || true)
+MATCHES=$(grep -En -- "$PATTERN" <<<"$NEW" || true)
+if [[ "${HATCHLOCK_ALLOW_INLINE:-1}" != 0 ]]; then
+  MATCHES=$(grep -Ev 'hatchlock-allow:[[:space:]]*[^[:space:]]' <<<"$MATCHES" || true)
+fi
 if [[ -n "$MATCHES" && -n "$OLD" ]]; then
-  EXISTING=$(grep -E -- "$PATTERN" <<<"$OLD" || true)
-  # Drop matches whose full line already existed ("N:" prefix stripped before comparing).
-  MATCHES=$(while IFS= read -r m; do
-    grep -qxF -- "${m#*:}" <<<"$EXISTING" || echo "$m"
-  done <<<"$MATCHES")
+  # Each existing line can exempt just one occurrence. Keep the new line number.
+  REMAINING=$(awk '
+    FILENAME == ARGV[1] { old[$0]++; next }
+    { line = $0; sub(/^[0-9]+:/, "", line) }
+    old[line] > 0 { old[line]--; next }
+    { print }
+  ' <(printf '%s\n' "$OLD") - <<<"$MATCHES") && MATCHES=$REMAINING
 fi
 [[ -z "$MATCHES" ]] && exit 0
 
 {
   echo "[HatchLock Guardrail] Blocked: this edit would hide a type error in $FILE_PATH:"
   head -n 10 <<<"$MATCHES"
-  echo "Fix the type instead. Only add \"hatchlock-allow: <reason>\" on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check."
+  if [[ "${HATCHLOCK_ALLOW_INLINE:-1}" == 0 ]]; then
+    echo "Inline exceptions are disabled. Fix the type or ask the user to review the suppression."
+  else
+    echo "Fix the type instead. Only add \"hatchlock-allow: <reason>\" on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check."
+  fi
 } >&2
 exit 2

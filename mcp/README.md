@@ -20,6 +20,18 @@ All tools are read-only. The server also serves HatchLock's skills (`tight-diff`
 
 An MCP server can't force the agent to call it. For blocking that the agent can't skip, use the HatchLock plugin in Claude Code, GitHub Copilot, Cursor, Grok Build or Google Antigravity.
 
+### Checking a partial edit with the local server
+
+In this checkout, pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.
+
+For example, inserting a second copy of an existing directive should return `blocked: true`.
+
+```json
+{"path":"cart.ts","old_text":"","new_text":"// @ts-ignore legacy"}
+```
+
+The published npm package 1.3.1 can miss a second copy even with the full before and after text. For this check, run the local server from the repository after installing its dependencies with `npm ci` in `mcp/`.
+
 ## Review an agent handoff before committing
 
 Available from this source checkout. The published 1.3.1 package and hosted snippet checker do not include this tool.

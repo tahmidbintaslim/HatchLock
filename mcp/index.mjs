@@ -70,13 +70,13 @@ server.registerTool(
     inputSchema: z.object({
       path: z.string().describe('File that will be written (its extension picks the language).'),
       new_text: z.string().describe('The new file content, or the replacement text for an edit.'),
-      old_text: z.string().optional().describe('The text being replaced, so existing suppressions are not flagged.'),
+      old_text: z.string().optional().describe('Pass the replaced text for an edit, an empty string for an insertion, or omit for a whole-file write.'),
     }),
     outputSchema: z.object({ blocked: z.boolean() }),
     annotations: readOnly,
   },
   async ({ path, new_text, old_text }) => {
-    const payload = { tool_input: { file_path: resolve(path), content: new_text, ...(old_text ? { old_string: old_text } : {}) } };
+    const payload = { tool_input: { file_path: resolve(path), content: new_text, old_string: old_text } };
     const r = run('guard-escape-hatches.sh', payload, process.cwd());
     const blocked = r.code === 2;
     return { content: text(blocked ? r.err : 'No new type-checker suppressions.'), structuredContent: { blocked } };

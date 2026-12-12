@@ -151,6 +151,12 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
   4. **PulseMCP:** submissions are paused; it imports from the official registry.
 - The server doesn't run in ChatGPT web or claude.ai web chat, which only accept remote servers.
 
+### Cline installation checks
+
+From a trusted checkout with Node 20+, Bash, jq and Cline CLI 3.0.76, run `npm ci --prefix mcp` and `node mcp/cline-smoke.mjs`. The check uses temporary profiles, contacts npm and the public endpoint, and verifies that installing either [documented configuration](../llms-install.md) preserves an unrelated disabled server. It uses a separate MCP client to test each saved transport.
+
+For the [Cline intake](https://github.com/cline/mcp-marketplace#how-to-submit-your-mcp-server), also give a signed-in Cline agent only the guide in a clean project. Observe the agent performing setup and running the two example calls. Record the client version, transport and outcomes before confirming the installation checkbox. CLI registration alone cannot establish that result.
+
 ## 9. Skill directories
 
 - **skills.sh:** no submission; it ranks by installs from `npx skills add tahmidbintaslim/HatchLock`.

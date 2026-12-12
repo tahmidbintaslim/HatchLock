@@ -192,7 +192,8 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | **JetBrains Junie** | `/extensions marketplace add https://github.com/tahmidbintaslim/HatchLock` | Everything |
 | **Google Antigravity** | Build with `./scripts/build-antigravity.sh`, then `agy plugin install dist/antigravity/hatchlock` | Blocking before writes, end-of-turn check, skills |
 | **ChatGPT / Codex** | OpenAI plugin directory (skills only) | Skills as guidance |
-| **Any MCP client** (VS Code, Claude Desktop, Cline, Zed, Kiro and others) | [`hatchlock-mcp`](mcp/README.md) | Checks the agent can call, plus the skills |
+| **Cline** | [Choose a hosted or local connection](llms-install.md) | Hosted snippet checks or local code and project checks |
+| **Any MCP client** (VS Code, Claude Desktop, Zed, Kiro and others) | [`hatchlock-mcp`](mcp/README.md) | Checks the agent can call, plus the skills |
 
 Copilot CLI hooks require Bash and `jq`. The before-write guard covers structured file creation and edits. The Copilot adapter also checks `apply_patch`. Shell commands can bypass the hook. Hooks also depend on the client's workspace trust and hook settings. Please [report](https://github.com/tahmidbintaslim/HatchLock/issues) any host compatibility issues.
 

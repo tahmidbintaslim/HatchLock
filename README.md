@@ -185,7 +185,8 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | :--- | :--- | :--- |
 | **Claude Code** | `claude plugin marketplace add tahmidbintaslim/HatchLock`, then `claude plugin install hatchlock@hatchlock-marketplace` | Everything |
 | **GitHub Copilot CLI** | `copilot plugin marketplace add tahmidbintaslim/HatchLock`, then `copilot plugin install hatchlock@hatchlock-marketplace` | Six skills, six LSP configurations, and Bash hooks for file-tool guardrails and compiler checks |
-| **Cursor** | Cursor Marketplace (pending), or add `hatchlock-mcp` | Blocking before writes, skills, rules |
+| **Cursor Agent plugin** | [Load a checkout with `--plugin-dir`](docs/cursor/README.md#try-the-plugin-from-source) | Write hook, six skills and a rule |
+| **Cursor MCP** | [Connect hosted or local](docs/cursor/README.md#connect-one-mcp-server) | One hosted snippet tool or four local npm tools, called on request |
 | **Grok Build** | `grok plugin marketplace add tahmidbintaslim/HatchLock` | Blocking before writes, skills |
 | **Devin (Windsurf)** | `devin plugins install tahmidbintaslim/HatchLock` | Everything |
 | **JetBrains Junie** | `/extensions marketplace add https://github.com/tahmidbintaslim/HatchLock` | Everything |
@@ -193,7 +194,7 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | **ChatGPT / Codex** | OpenAI plugin directory (skills only) | Skills as guidance |
 | **Any MCP client** (VS Code, Claude Desktop, Cline, Zed, Kiro and others) | [`hatchlock-mcp`](mcp/README.md) | Checks the agent can call, plus the skills |
 
-Copilot CLI hooks require Bash and `jq`. The before-write guard covers structured file creation and edits. Shell commands and patch tools are outside that hook's scope. Hooks also depend on the client's workspace trust and hook settings. Please [report](https://github.com/tahmidbintaslim/HatchLock/issues) any host compatibility issues.
+Copilot CLI hooks require Bash and `jq`. The before-write guard covers structured file creation and edits. The Copilot adapter also checks `apply_patch`. Shell commands can bypass the hook. Hooks also depend on the client's workspace trust and hook settings. Please [report](https://github.com/tahmidbintaslim/HatchLock/issues) any host compatibility issues.
 
 The skills follow the open [Agent Skills](https://agentskills.io) format, so you can also copy `skills/` into any tool that reads `.agents/skills/`.
 

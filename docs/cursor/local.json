@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hatchlock": {
+      "command": "npx",
+      "args": [
+        "--offline",
+        "-y",
+        "hatchlock-mcp@1.3.1"
+      ]
+    }
+  }
+}

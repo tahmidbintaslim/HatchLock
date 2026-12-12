@@ -87,7 +87,7 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
 
 - **Ready:** `.cursor-plugin/plugin.json`, `hooks/cursor-hooks.json` (blocks `Write`), rules in `.cursor/rules/`.
 - **You:** submit at https://cursor.com/marketplace/publish (public open-source repo; every update is reviewed by hand).
-- For a Cursor user who wants the checks today, add `hatchlock-mcp` (section 8) to `.cursor/mcp.json`.
+- [Cursor setup and QA](cursor/README.md) covers the source plugin and both MCP connections. Run `tests/cursor-mcp.sh` for discovery, then verify an authenticated Write separately before claiming editor coverage.
 
 ## 5. xAI: Grok Build plugin marketplace
 

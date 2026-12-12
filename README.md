@@ -86,6 +86,10 @@ Only **new** suppressions are blocked: ones already in the code Claude is editin
 // @ts-expect-error hatchlock-allow: asserting this call is a type error
 ```
 
+**Keep exceptions under human review.** Set `HATCHLOCK_ALLOW_INLINE=0` in the environment that starts your agent. For example, run `HATCHLOCK_ALLOW_INLINE=0 claude` from a checkout with the local plugin installed. The pre-edit hook will block a new suppression even if the agent supplies a reason. An existing, unchanged suppression can stay. Copying it onto another line counts as a new suppression.
+
+This setting applies to edits that go through the local hook. Shell commands and other editors can write outside it. Use `/hatchlock:review-staged` to inspect the staged diff and keep your linter rules in CI.
+
 ### What the hooks run
 
 Everything runs locally with tools you already have installed. A missing tool means that check is skipped, never a failure. **No network calls, no telemetry, no data leaves your machine.**

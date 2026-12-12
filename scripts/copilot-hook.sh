@@ -22,20 +22,20 @@ case "${1:-}" in
       def patch_inputs:
         split("\n") | map(sub("\r$"; ""))
         | reduce .[] as $l ([];
-            if   ($l | startswith("*** Add File: "))    then . + [{path: ($l | ltrimstr("*** Add File: ")), add: true, plus: []}]
-            elif ($l | startswith("*** Update File: ")) then . + [{path: ($l | ltrimstr("*** Update File: ")), add: false, plus: []}]
-            elif ($l | startswith("*** Delete File: ")) then . + [{path: null, plus: []}]
+            if   ($l | startswith("*** Add File: "))    then . + [{path: ($l | ltrimstr("*** Add File: ")), add: true, plus: [], minus: []}]
+            elif ($l | startswith("*** Update File: ")) then . + [{path: ($l | ltrimstr("*** Update File: ")), add: false, plus: [], minus: []}]
+            elif ($l | startswith("*** Delete File: ")) then . + [{path: null, plus: [], minus: []}]
             elif length == 0 then .
             elif ($l | startswith("*** Move to: ")) then .[length - 1].dest = ($l | ltrimstr("*** Move to: "))
             elif ($l | startswith("+")) then .[length - 1].plus += [$l[1:]]
+            elif ($l | startswith("-")) then .[length - 1].minus += [$l[1:]]
             else . end)
         | .[] | select(.path | strings | length > 0)
-        # The guard compares against the file on disk, so it gets the source path;
-        # the post-edit check reads the file where the patch left it.
-        # A move that changes the extension (a.txt to a.ts) is scanned as the new language.
-        | (if .dest and ((.dest | split(".") | last) != (.path | split(".") | last)) then .path = .dest else . end)
+        # Only removed lines can offset additions. An untouched suppression
+        # elsewhere in the file must not excuse a copy in this patch.
+        | (if .dest and ((.dest | split(".") | last) != (.path | split(".") | last)) then .path = .dest | .minus = [] else . end)
         | {tool_input: ({file_path: (if $mode == "post" then (.dest // .path) else .path end)}
-            + (if .add then {content: (.plus | join("\n"))} else {new_string: (.plus | join("\n"))} end))};
+            + (if .add then {content: (.plus | join("\n"))} else {old_string: (.minus | join("\n")), new_string: (.plus | join("\n"))} end))};
       .toolArgs
       | if type == "string" then (. as $raw | try fromjson catch $raw) else . end
       | if type == "object" and (.input | type) == "string" then .input else . end

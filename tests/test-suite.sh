@@ -79,6 +79,8 @@ export function calculateTotal(prices: readonly number[]): number {
 TS
 printf 'if true; then\n' > "$TMP_DIR/broken.sh"
 
+# Exercise the default policy even when the caller has disabled inline exceptions.
+unset HATCHLOCK_ALLOW_INLINE
 # PreToolUse escape-hatch guard
 pre 2 "Write with @ts-ignore blocked"            "$(write_json "$TMP_DIR/bloat.ts" $'// @ts-ignore\nexport const x = 1;')"
 # Grok Build sends camelCase payloads and GROK_* variables.
@@ -88,6 +90,12 @@ CLAUDE_PLUGIN_OPTION_DISABLED_LANGUAGES="go" pre 2 "Opt-out: other languages sti
 pre 2 "Edit adding 'as any' blocked"             "$(edit_json "$TMP_DIR/a.ts" 'const y = x as any;')"
 pre 0 "hatchlock-allow: exempts the line"         "$(edit_json "$TMP_DIR/a.py" 'x = 1  # type: ignore  # hatchlock-allow: stub lib')"
 pre 2 "hatchlock-allow: needs a reason"          "$(edit_json "$TMP_DIR/a.py" 'x = 1  # type: ignore  # hatchlock-allow:')"
+WAIVED='// @ts-ignore hatchlock-allow: legacy API'
+HATCHLOCK_ALLOW_INLINE=0 pre 2 "No inline exceptions: new waiver blocked" "$(edit_json "$TMP_DIR/a.ts" "$WAIVED")"
+grep -q 'Inline exceptions are disabled' "$TMP_DIR/stderr" || fail "Explain why the waiver was blocked"
+HATCHLOCK_ALLOW_INLINE=0 pre 0 "No inline exceptions: existing waiver kept" "$(edit_json "$TMP_DIR/a.ts" "$WAIVED"$'\nfoo(2)' "$WAIVED"$'\nfoo()')"
+HATCHLOCK_ALLOW_INLINE=0 pre 2 "No inline exceptions: copied waiver blocked" "$(edit_json "$TMP_DIR/a.ts" "$WAIVED"$'\n'"$WAIVED" "$WAIVED")"
+grep -q '^2:// @ts-ignore' "$TMP_DIR/stderr" || fail "Flag the second copy on line 2"
 pre 2 "Upper-case extension still scanned"       "$(write_json "$TMP_DIR/B.TS" '// @ts-ignore')"
 pre 2 "NotebookEdit cell scanned"                "$(jq -nc --arg f "$TMP_DIR/n.ipynb" '{tool_name:"NotebookEdit",tool_input:{notebook_path:$f,new_source:"x = f()  # type: ignore"}}')"
 pre 0 "Non-source file (.md) not scanned"        "$(write_json "$TMP_DIR/notes.md" 'Never use @ts-ignore')"
@@ -220,6 +228,12 @@ ADD_PATCH=$'*** Begin Patch\n*** Add File: added.ts\n+// @ts-ignore\n+export con
 UPDATE_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = x as any;\n // @ts-ignore legacy\n*** End Patch'
 KEEP_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n const a = 1;\n-// @ts-ignore legacy\n-foo();\n+// @ts-ignore legacy\n+foo(2);\n*** End Patch'
 CLEAN_PATCH=$'*** Begin Patch\n*** Add File: clean.ts\n+export const ok = 1;\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = 2;\n*** End Patch'
+COPY_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n foo();\n+// @ts-ignore legacy\n+bar();\n*** End Patch'
+copilot_hook preToolUse "$(copilot_patch "$COPY_PATCH")" | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot must block an added copy of an untouched suppression"
+HATCHLOCK_ALLOW_INLINE=0 copilot_hook preToolUse "$(copilot_patch "${ADD_PATCH/@ts-ignore/@ts-ignore hatchlock-allow: temporary}")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("Inline exceptions are disabled"))' >/dev/null \
+  || fail "Copilot must enforce disabled inline exceptions on apply_patch"
 copilot_hook preToolUse "$(copilot_patch "$ADD_PATCH")" \
   | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("@ts-ignore"))' >/dev/null \
   || fail "Copilot apply_patch (raw text) must deny a new suppression in an added file"
@@ -293,6 +307,14 @@ cursor_status=0
 cursor_write 'const x = y as any;' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
 [[ "$cursor_status" -eq 2 ]] || fail "Cursor suppressed write needs exit 2, got $cursor_status"
 grep -q 'HatchLock Guardrail' "$TMP_DIR/cursor-stderr" || fail "Cursor denial lost the guard diagnostic"
+cursor_write "$WAIVED" | jq -e '.permission == "allow"' >/dev/null || fail "Cursor default should honor a reason"
+cursor_status=0
+HATCHLOCK_ALLOW_INLINE=0 cursor_write "$WAIVED" >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+[[ "$cursor_status" -eq 2 ]] && grep -q 'Inline exceptions are disabled' "$TMP_DIR/cursor-stderr" \
+  || fail "Cursor must block self-granted exceptions when disabled"
+printf '%s\n' "$WAIVED" >"$OUT_DIR/example.ts"
+HATCHLOCK_ALLOW_INLINE=0 cursor_write "$WAIVED"$'\nfoo(2)' | jq -e '.permission == "allow"' >/dev/null \
+  || fail "Cursor must preserve unchanged exceptions"
 echo "  [PASS] Cursor installed hook returns JSON allow or blocks with exit 2"
 
 # Google Antigravity adapter: JSON in, JSON out, always exit 0

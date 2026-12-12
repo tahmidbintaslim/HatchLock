@@ -310,7 +310,8 @@ grep -q 'HatchLock Guardrail' "$TMP_DIR/cursor-stderr" || fail "Cursor denial lo
 cursor_write "$WAIVED" | jq -e '.permission == "allow"' >/dev/null || fail "Cursor default should honor a reason"
 cursor_status=0
 HATCHLOCK_ALLOW_INLINE=0 cursor_write "$WAIVED" >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
-[[ "$cursor_status" -eq 2 ]] && grep -q 'Inline exceptions are disabled' "$TMP_DIR/cursor-stderr" \
+[[ "$cursor_status" -eq 2 ]] || fail "Cursor must return exit 2 for a disabled waiver"
+grep -q 'Inline exceptions are disabled' "$TMP_DIR/cursor-stderr" \
   || fail "Cursor must block self-granted exceptions when disabled"
 printf '%s\n' "$WAIVED" >"$OUT_DIR/example.ts"
 HATCHLOCK_ALLOW_INLINE=0 cursor_write "$WAIVED"$'\nfoo(2)' | jq -e '.permission == "allow"' >/dev/null \

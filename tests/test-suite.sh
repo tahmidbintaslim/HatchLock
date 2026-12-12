@@ -28,7 +28,7 @@ BAD=$(jq -r 'to_entries[] | .key as $k | .value | keys[]
       "startupTimeout","shutdownTimeout","requestTimeout","restartOnCrash","maxRestarts","diagnostics",
       "extensionToLanguage") | not) | "\($k).\(.)"' .lsp.json)
 [[ -z "$BAD" ]] || fail "unknown .lsp.json keys: $BAD"
-for skill in tight-diff optimize architect clean doctor; do
+for skill in tight-diff optimize architect clean doctor review-staged; do
   [[ "$(head -n 1 "skills/$skill/SKILL.md")" == '---' ]] || fail "skills/$skill/SKILL.md missing frontmatter"
   grep -q "^name: $skill$" "skills/$skill/SKILL.md" || fail "skills/$skill/SKILL.md name mismatch"
 done
@@ -39,7 +39,7 @@ jq -e --slurpfile claude .lsp.json '
   .lspServers | with_entries(.value |= (.extensionToLanguage = .fileExtensions | del(.fileExtensions)))
   | . == $claude[0]
 ' "$COPILOT_LSP" >/dev/null || fail "Copilot LSP definitions differ from Claude"
-echo "  [PASS] Plugin manifest, 6 LSP servers, and 5 skills are well-formed"
+echo "  [PASS] Plugin manifest, 6 LSP servers, and 6 skills are well-formed"
 # Skills must follow the open Agent Skills spec so every host (and claude.ai uploads) accepts them.
 if python3 -c 'import skills_ref' 2>/dev/null; then
   for d in skills/*/; do python3 -m skills_ref.cli validate "$d" >/dev/null || fail "skill not spec-valid: $d"; done

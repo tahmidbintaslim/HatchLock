@@ -149,6 +149,7 @@ Run `/hatchlock:doctor` to see what is installed and what to add for the languag
 | `/hatchlock:architect [feature]` | Data-first design: schemas and state machines first, then a 3-option trade-off matrix. |
 | `/hatchlock:clean [file]` | Inline single-use abstractions, flatten nesting, remove dead code without behaviour changes. |
 | `/hatchlock:doctor` | Audit installed language servers and compilers. |
+| `/hatchlock:review-staged` | Review staged changes across files and flag new suppressions, including inline exceptions. Requires the local tool or source checkout. |
 
 ### Example prompts
 
@@ -179,7 +180,7 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | Tool | Install | What you get |
 | :--- | :--- | :--- |
 | **Claude Code** | `claude plugin marketplace add tahmidbintaslim/HatchLock`, then `claude plugin install hatchlock@hatchlock-marketplace` | Everything |
-| **GitHub Copilot CLI** | `copilot plugin marketplace add tahmidbintaslim/HatchLock`, then `copilot plugin install hatchlock@hatchlock-marketplace` | Five skills, six LSP configurations, and Bash hooks for file-tool guardrails and compiler checks |
+| **GitHub Copilot CLI** | `copilot plugin marketplace add tahmidbintaslim/HatchLock`, then `copilot plugin install hatchlock@hatchlock-marketplace` | Six skills, six LSP configurations, and Bash hooks for file-tool guardrails and compiler checks |
 | **Cursor** | Cursor Marketplace (pending), or add `hatchlock-mcp` | Blocking before writes, skills, rules |
 | **Grok Build** | `grok plugin marketplace add tahmidbintaslim/HatchLock` | Blocking before writes, skills |
 | **Devin (Windsurf)** | `devin plugins install tahmidbintaslim/HatchLock` | Everything |

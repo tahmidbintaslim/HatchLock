@@ -1,7 +1,8 @@
 // End-to-end: a real MCP client starts the server over stdio and calls each tool.
+import { execFileSync, spawnSync } from 'node:child_process';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,10 +24,10 @@ before(async () => {
 });
 after(async () => client?.close());
 
-test('lists the four read-only tools', async () => {
+test('lists the five read-only tools', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['check_suppressions', 'doctor', 'verify_file', 'verify_project']);
+  assert.deepEqual(names, ['check_suppressions', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
 });
 
@@ -81,4 +82,44 @@ test('doctor reports the project languages', async () => {
 test('rejects a path outside the project for verify_file', async () => {
   const r = await call('verify_file', { path: '/etc/passwd', project_dir: project });
   assert.equal(r.data.passed, true, 'files outside the project are skipped, never read');
+});
+
+
+test('review_staged audits the index across languages without returning source', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-index-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd });
+  const review = () => call('review_staged', { project_dir: cwd });
+  const cli = () => spawnSync(process.execPath, [join(here, 'review.mjs')], { cwd, encoding: 'utf8' });
+  const put = (name, body) => writeFileSync(join(cwd, name), body);
+  git('init', '-q');
+  put('a b.ts', '// @ts-ignore legacy\n');
+  git('add', '.');
+  assert.equal((await review()).data.count, 1);
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base');
+  assert.equal(cli().status, 0);
+  put('a b.ts', 'run();\n// @ts-ignore legacy\n// @ts-ignore legacy\n');
+  put('b.py', 'x = f() # type: ignore # hatchlock-allow: private-reason\n');
+  put('notes.md', '// @ts-ignore');
+  git('add', '.');
+  put('b.py', 'clean()');
+  put('untracked.ts', '// @ts-ignore');
+  const result = await review();
+  assert.deepEqual(result.data, { checked: 2, skipped: 1, count: 2, findings: [
+    { path: 'a b.ts', line: 3, kind: 'suppression' },
+    { path: 'b.py', line: 1, kind: 'exception' },
+  ] });
+  assert.doesNotMatch(result.text, /private-reason|legacy/);
+  assert.equal(cli().status, 1);
+  put('a b.ts', '// @ts-ignore\n'.repeat(55));
+  git('add', '.');
+  const capped = await review();
+  assert.equal(capped.data.count, 56);
+  assert.equal(capped.data.findings.length, 50);
+  put('a b.ts', Buffer.from([0, 1, 2]));
+  git('add', '.');
+  assert.equal(cli().status, 2);
+  const error = await client.callTool({ name: 'review_staged', arguments: { project_dir: cwd } });
+  assert.equal(error.isError, true);
+  assert.match(error.content[0].text, /incomplete/);
 });

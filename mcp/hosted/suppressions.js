@@ -12,10 +12,15 @@ const patterns = new Map([
 const allowedLine = /hatchlock-allow:\s*\S/u;
 const splitLines = text => text.split(/\r?\n/u);
 
-export function checkSuppressions({ filename, proposed, original = "" }) {
+export function suppressionPattern(filename) {
   const extension = filename.split(".").pop().toLowerCase();
   const pattern = filename.toLowerCase().endsWith(".d.ts") ? undefined : patterns.get(extension);
-  if (!pattern || !filename.includes(".")) {
+  return filename.includes(".") ? pattern : undefined;
+}
+
+export function checkSuppressions({ filename, proposed, original = "" }) {
+  const pattern = suppressionPattern(filename);
+  if (!pattern) {
     return { status: "unsupported", count: 0, lines: [] };
   }
 

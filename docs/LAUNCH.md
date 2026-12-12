@@ -78,7 +78,7 @@ Keep that 40-character commit SHA; Grok and Copilot listings need it.
 
 HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks under `com.github.copilot/`. The Claude Code manifest and hooks remain in their original locations.
 
-- Run `./tests/test-suite.sh` and the Claude validator above. Install from an isolated Copilot CLI profile, verify that the plugin reports five skills, and run `copilot lsp list` to verify the six language server configurations.
+- Run `./tests/test-suite.sh` and the Claude validator above. Install from an isolated Copilot CLI profile, verify that the plugin reports six skills, and run `copilot lsp list` to verify the six language server configurations.
 - Open a new [external plugin submission](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml) after the patched commit is publicly reachable. Reference the closed [submission #6569](https://github.com/github/awesome-copilot/issues/6569).
 - Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.3.1`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.3.1` must resolve to that same commit.
 - Users can install via `copilot plugin marketplace add tahmidbintaslim/HatchLock` and `copilot plugin install hatchlock@hatchlock-marketplace` once the patch is available on GitHub.

@@ -46,6 +46,18 @@ test('check_suppressions allows a suppression that already existed', async () =>
   assert.equal(r.data.blocked, false);
 });
 
+test('check_suppressions distinguishes an insertion from a whole-file write', async (t) => {
+  const path = join(project, 'insert.ts');
+  const line = '// @ts-ignore legacy\n';
+  writeFileSync(path, line + 'run();\n');
+  t.after(() => rmSync(path));
+
+  const check = async (args) => (await call('check_suppressions', { path, ...args })).data.blocked;
+  assert.equal(await check({ new_text: line + 'run(1);\n' }), false);
+  assert.equal(await check({ old_text: '', new_text: line }), true);
+  assert.equal(await check({ old_text: '', new_text: 'run(2);\n' }), false);
+});
+
 test('check_suppressions allows a hatchlock-allow line with a reason', async () => {
   const r = await call('check_suppressions', { path: join(project, 'b.py'), new_text: 'x = f()  # type: ignore  # hatchlock-allow: stub lib' });
   assert.equal(r.data.blocked, false);

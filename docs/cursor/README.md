@@ -42,6 +42,8 @@ cursor-agent mcp list-tools hatchlock
 
 Repeat with `const x: number = 3;` to get zero findings or `blocked: false`. The optional baseline is `original` on hosted and `old_text` locally.
 
+If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
+
 ## Reproduce discovery
 
 Run [tests/cursor-mcp.sh](../../tests/cursor-mcp.sh) from a trusted checkout with Cursor Agent installed. This opt-in test creates temporary profiles, contacts the hosted service and npm, enables only the two example configurations in separate projects, then checks tool names and checker arguments. It does not run a model or verify an authenticated Write. The ordinary shell suite exercises the hook independently.

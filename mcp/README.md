@@ -54,6 +54,14 @@ The first 50 locations are shown with the full count. Limits are 100 supported f
 
 Requires Node.js 20+, `bash` and `jq`.
 
+### Verify the editor connection
+
+Tool discovery alone does not verify that the local checker can run. Call `check_suppressions` on a new `example.ts` with `new_text` set to `// @ts-ignore`. Expect `blocked: true`. Repeat with `const x: number = 3;` and expect `blocked: false`.
+
+If both results are clear, check the PATH inherited by the editor, restart the MCP server and retry. The published npm 1.3.1 package can report a clean result when Bash or jq is missing. In this checkout, the three script-backed checks return an MCP tool error for missing prerequisites or an invalid working directory. Treat that as an incomplete check. A missing optional language compiler can still cause a skip.
+
+### Client settings
+
 **Cursor** (`.cursor/mcp.json`), **Claude Desktop** (`claude_desktop_config.json`), **Cline**, **Windsurf**:
 
 ```json

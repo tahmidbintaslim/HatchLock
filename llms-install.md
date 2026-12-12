@@ -37,6 +37,8 @@ Restart the server and verify that version 1.3.1 lists four tools — `check_sup
 
 Ask Cline to call `check_suppressions` twice with `path` set to `example.ts`. Use `const x = data as any;` for `new_text` first and expect `blocked: true`. Then try `const x: number = 3;` and expect `blocked: false`. Run `doctor` to see which local compilers and language servers are available.
 
+If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
+
 ## Hosted snippet checks
 
 For a read-only check of snippets you choose to send to HatchLock, use the hosted connection. It requires no npm package or token.

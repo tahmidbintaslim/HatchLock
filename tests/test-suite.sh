@@ -139,10 +139,21 @@ LONG="$TMP_DIR/$(printf 'd%.0s' {1..200})"; mkdir -p "$LONG"
 PATH="$TMP_DIR/bin:$PATH" post 2 "Long path + huge output" "$(cp "$TMP_DIR/my dir/ok.sh" "$LONG/ok.sh" && echo "$LONG/ok.sh")"
 [[ $(wc -c <"$TMP_DIR/stderr") -le 8000 ]] || fail "feedback with long path exceeds 8000 chars"
 
-if command -v python3 >/dev/null 2>&1 && ! command -v pyright >/dev/null 2>&1; then
+# Python fallback when Pyright is missing: hide pyright from PATH so this runs everywhere.
+NO_PYRIGHT_PATH=$(tr ':' '\n' <<<"$PATH" | while IFS= read -r d; do [[ -x "$d/pyright" ]] || echo "$d"; done | paste -sd: -)
+if PATH="$NO_PYRIGHT_PATH" command -v python3 >/dev/null 2>&1; then
   printf 'def f(:\n' > "$TMP_DIR/broken.py"
-  post 2 "Python syntax error fed back" "$TMP_DIR/broken.py"
-  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "py_compile left __pycache__ behind"
+  printf 'def f(x: int) -> int:\n    return x\n' > "$TMP_DIR/valid.py"
+  printf 'x: int\n' > "$TMP_DIR/valid.pyi"
+  printf 'raise SystemExit("shadowed")\n' > "$TMP_DIR/traceback.py"
+  PATH="$NO_PYRIGHT_PATH" post 2 "Python syntax error fed back without Pyright" "$TMP_DIR/broken.py"
+  grep -q 'SyntaxError' "$TMP_DIR/stderr" || fail "Python fallback must report the SyntaxError"
+  PATH="$NO_PYRIGHT_PATH" post 0 "Valid Python passes without Pyright" "$TMP_DIR/valid.py"
+  PATH="$NO_PYRIGHT_PATH" post 0 "Valid stub (.pyi) passes without Pyright" "$TMP_DIR/valid.pyi"
+  (cd "$TMP_DIR" && PATH="$NO_PYRIGHT_PATH" CLAUDE_PROJECT_DIR="$TMP_DIR" "$OLDPWD/scripts/verify-edit.sh" <<<"$(write_json "$TMP_DIR/valid.py")") \
+    || fail "Project files named like stdlib modules must not break the Python check"
+  rm -f "$TMP_DIR/traceback.py"
+  [[ ! -d "$TMP_DIR/__pycache__" ]] || fail "Python check left __pycache__ behind"
 fi
 
 # Stop-hook project check
@@ -201,6 +212,43 @@ copilot_hook agentStop "$COPILOT_STOP" \
 [[ -z "$(copilot_hook agentStop "$(jq -c '.stop_hook_active = true' <<<"$COPILOT_STOP")")" ]] \
   || fail "Copilot stop check must allow the next stop"
 echo "  [PASS] Copilot hooks deny suppressions, report edit errors, and continue once on project errors"
+
+# apply_patch: Copilot sends the patch as raw text, a JSON-encoded string, or {"input": ...}.
+copilot_patch() { jq -nc --arg cwd "$REPO" --arg p "$1" '{cwd:$cwd,toolName:"apply_patch",toolArgs:$p}'; }
+printf 'const a = 1;\n// @ts-ignore legacy\nfoo();\n' > "$REPO/legacy.ts"
+ADD_PATCH=$'*** Begin Patch\n*** Add File: added.ts\n+// @ts-ignore\n+export const x = 1;\n*** End Patch'
+UPDATE_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = x as any;\n // @ts-ignore legacy\n*** End Patch'
+KEEP_PATCH=$'*** Begin Patch\n*** Update File: legacy.ts\n@@\n const a = 1;\n-// @ts-ignore legacy\n-foo();\n+// @ts-ignore legacy\n+foo(2);\n*** End Patch'
+CLEAN_PATCH=$'*** Begin Patch\n*** Add File: clean.ts\n+export const ok = 1;\n*** Update File: legacy.ts\n@@\n-const a = 1;\n+const a = 2;\n*** End Patch'
+copilot_hook preToolUse "$(copilot_patch "$ADD_PATCH")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("@ts-ignore"))' >/dev/null \
+  || fail "Copilot apply_patch (raw text) must deny a new suppression in an added file"
+copilot_hook preToolUse "$(copilot_patch "$(jq -nc --arg p "$UPDATE_PATCH" '$p')")" \
+  | jq -e '.permissionDecision == "deny" and (.permissionDecisionReason | contains("as any"))' >/dev/null \
+  || fail "Copilot apply_patch (JSON-encoded) must deny a new suppression in an updated file"
+copilot_hook preToolUse "$(jq -nc --arg cwd "$REPO" --arg p "$UPDATE_PATCH" '{cwd:$cwd,toolName:"apply_patch",toolArgs:{input:$p}}')" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch ({input}) must deny a new suppression"
+[[ -z "$(copilot_hook preToolUse "$(copilot_patch "$KEEP_PATCH")")" ]] \
+  || fail "Copilot apply_patch keeping an existing suppression must be allowed"
+[[ -z "$(copilot_hook preToolUse "$(copilot_patch "$CLEAN_PATCH")")" ]] \
+  || fail "Copilot clean apply_patch must use the default permission flow"
+printf 'if true; then\n' > "$REPO/patched.sh"
+copilot_hook postToolUse "$(copilot_patch $'*** Begin Patch\n*** Update File: patched.sh\n@@\n+if true; then\n*** End Patch')" \
+  | jq -e '.additionalContext | contains("patched.sh")' >/dev/null \
+  || fail "Copilot post-tool check must cover files changed by apply_patch"
+jq -e '[.hooks.preToolUse[0].matcher, .hooks.postToolUse[0].matcher] | all(test("(^|[|])apply_patch($|[|])"))' "$COPILOT_HOOKS" >/dev/null \
+  || fail "Copilot hooks must match apply_patch"
+copilot_hook preToolUse "$(copilot_patch "${ADD_PATCH//$'\n'/$'\r\n'}")" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch with CRLF line endings must still be guarded"
+printf 'notes\n' > "$REPO/notes.txt"
+copilot_hook preToolUse "$(copilot_patch $'*** Begin Patch\n*** Update File: notes.txt\n*** Move to: notes.ts\n@@\n+// @ts-ignore\n*** End Patch')" \
+  | jq -e '.permissionDecision == "deny"' >/dev/null \
+  || fail "Copilot apply_patch renaming into a guarded language must be scanned as that language"
+rm -f "$REPO/notes.txt"
+rm -f "$REPO/legacy.ts" "$REPO/patched.sh"
+echo "  [PASS] Copilot apply_patch edits are guarded and checked"
 
 # Monorepo: project dir is a subdirectory of the git repo
 MONO="$TMP_DIR/mono"; mkdir -p "$MONO/infra/app/.terraform" "$MONO/infra/svc" "$TMP_DIR/bin2"

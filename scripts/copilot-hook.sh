@@ -15,17 +15,42 @@ export CLAUDE_PLUGIN_DATA="${PLUGIN_DATA:-${COPILOT_PLUGIN_DATA:-${TMPDIR:-/tmp}
 
 case "${1:-}" in
   pre|post)
-    # Copilot can send toolArgs as an object or as a JSON-encoded string.
-    NORMALIZED=$(jq -ec '
-      .toolArgs | if type == "string" then (try fromjson catch null) else . end
-      | objects
-      | select((.path // .file_path // .filePath) | strings | length > 0)
-      | {tool_input: {
-          file_path: (.path // .file_path // .filePath),
-          content: (.file_text // .content // .contents),
-          old_string: (.old_str // .old_string // .oldString),
-          new_string: (.new_str // .new_string // .newString)
-        }}
+    # Copilot can send toolArgs as an object, as a JSON-encoded string, or, for
+    # apply_patch, as raw "*** Begin Patch" text (also seen wrapped as {"input": ...}).
+    # A patch becomes one Write/Edit-shaped input per added or updated file.
+    NORMALIZED=$(jq -ec --arg mode "$1" '
+      def patch_inputs:
+        split("\n") | map(sub("\r$"; ""))
+        | reduce .[] as $l ([];
+            if   ($l | startswith("*** Add File: "))    then . + [{path: ($l | ltrimstr("*** Add File: ")), add: true, plus: []}]
+            elif ($l | startswith("*** Update File: ")) then . + [{path: ($l | ltrimstr("*** Update File: ")), add: false, plus: []}]
+            elif ($l | startswith("*** Delete File: ")) then . + [{path: null, plus: []}]
+            elif length == 0 then .
+            elif ($l | startswith("*** Move to: ")) then .[length - 1].dest = ($l | ltrimstr("*** Move to: "))
+            elif ($l | startswith("+")) then .[length - 1].plus += [$l[1:]]
+            else . end)
+        | .[] | select(.path | strings | length > 0)
+        # The guard compares against the file on disk, so it gets the source path;
+        # the post-edit check reads the file where the patch left it.
+        # A move that changes the extension (a.txt to a.ts) is scanned as the new language.
+        | (if .dest and ((.dest | split(".") | last) != (.path | split(".") | last)) then .path = .dest else . end)
+        | {tool_input: ({file_path: (if $mode == "post" then (.dest // .path) else .path end)}
+            + (if .add then {content: (.plus | join("\n"))} else {new_string: (.plus | join("\n"))} end))};
+      .toolArgs
+      | if type == "string" then (. as $raw | try fromjson catch $raw) else . end
+      | if type == "object" and (.input | type) == "string" then .input else . end
+      | if type == "string" then
+          select(test("^\\*\\*\\* Begin Patch"; "m")) | patch_inputs
+        else
+          objects
+          | select((.path // .file_path // .filePath) | strings | length > 0)
+          | {tool_input: {
+              file_path: (.path // .file_path // .filePath),
+              content: (.file_text // .content // .contents),
+              old_string: (.old_str // .old_string // .oldString),
+              new_string: (.new_str // .new_string // .newString)
+            }}
+        end
     ' <<<"$PAYLOAD") || exit 0
     if [[ "$1" == pre ]]; then
       CHECK=guard-escape-hatches.sh
@@ -34,15 +59,23 @@ case "${1:-}" in
     fi
     ;;
   stop)
-    NORMALIZED=$PAYLOAD
+    NORMALIZED=$(jq -c . <<<"$PAYLOAD") || exit 0
     CHECK=verify-project.sh
     ;;
   *) exit 1 ;;
 esac
 
-# Preserve diagnostics for the agent in the output field each event consumes.
+# Run the check once per input (a patch can touch several files) and keep the
+# diagnostics for the agent in the output field each event consumes.
 STATUS=0
-FEEDBACK=$(bash "$SCRIPTS/$CHECK" <<<"$NORMALIZED" 2>&1 >/dev/null) || STATUS=$?
+FEEDBACK=""
+while IFS= read -r INPUT; do
+  [[ -n "$INPUT" ]] || continue
+  RESULT=0
+  OUT=$(bash "$SCRIPTS/$CHECK" <<<"$INPUT" 2>&1 >/dev/null) || RESULT=$?
+  [[ -z "$OUT" ]] || FEEDBACK+="${FEEDBACK:+$'\n'}$OUT"
+  if [[ $RESULT -eq 2 ]]; then STATUS=2; elif [[ $RESULT -ne 0 && $STATUS -ne 2 ]]; then STATUS=$RESULT; fi
+done <<<"$NORMALIZED"
 if [[ $STATUS -ne 2 ]]; then
   [[ -z "$FEEDBACK" ]] || printf '%s\n' "$FEEDBACK" >&2
   exit "$STATUS"

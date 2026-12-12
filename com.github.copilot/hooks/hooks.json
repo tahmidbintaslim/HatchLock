@@ -4,7 +4,7 @@
     "preToolUse": [
       {
         "type": "command",
-        "matcher": "create|edit|str_replace_editor",
+        "matcher": "create|edit|str_replace_editor|apply_patch",
         "bash": "bash \"${PLUGIN_ROOT}/scripts/copilot-hook.sh\" pre",
         "timeoutSec": 10
       }
@@ -12,7 +12,7 @@
     "postToolUse": [
       {
         "type": "command",
-        "matcher": "create|edit|str_replace_editor",
+        "matcher": "create|edit|str_replace_editor|apply_patch",
         "bash": "bash \"${PLUGIN_ROOT}/scripts/copilot-hook.sh\" post",
         "timeoutSec": 60
       }

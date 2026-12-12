@@ -17,4 +17,11 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
-          node .github/actions/review/test-integrity.mjs "$(git merge-base "$BASE" "$HEAD")" "$HEAD"
+          checker=.github/actions/review/test-integrity.mjs
+          if [ ! -f "$checker" ]; then
+            # Bootstrap the first PR with the reviewed checker only.
+            git show "$HEAD:$checker" > "$RUNNER_TEMP/test-integrity.mjs"
+            checker="$RUNNER_TEMP/test-integrity.mjs"
+            echo "c8d8884eeb90642caf021da76ced24e31f08b57a2495c0ab6de924b5cb2addc7  $checker" | sha256sum --check
+          fi
+          node "$checker" "$(git merge-base "$BASE" "$HEAD")" "$HEAD"

@@ -393,6 +393,33 @@ pre {
 .article {
   max-width: 820px;
 }
+.guide .article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sample-check {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(14px, 3vw, 24px);
+}
+.sample-check h3 {
+  margin-top: 0;
+}
+.sample-check pre + .screen-head {
+  border-top: 1px solid #45415e;
+}
+.sample-check button[hidden] {
+  display: none;
+}
+.sample-check button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.sample-check [role="status"]:not(:empty) {
+  margin-top: 12px;
+  font-weight: 600;
+}
 .article > section {
   padding: 26px 0;
   border-top: 1px solid var(--line);

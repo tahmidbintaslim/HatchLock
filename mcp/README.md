@@ -11,13 +11,32 @@ For clients that support Streamable HTTP, HatchLock also provides a [hosted snip
 | Tool | When the agent should call it | What it does |
 | :--- | :--- | :--- |
 | `check_suppressions` | Before writing or editing a file | Reports new `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `# type: ignore`, `# pyright: ignore`, `@phpstan-ignore`, `#[allow(dead_code)]`, `//nolint` |
+| `review_staged` | Before committing | Check staged Git blobs for new suppressions and inline exceptions, including edits made outside the editor. |
 | `verify_file` | After editing a file | Fast check of that file with local tools (pyright, shellcheck, gofmt, `php -l`, ...) |
 | `verify_project` | Before saying the task is done | Project compilers (`tsc`, `cargo check`, `go vet`, ...) for languages with uncommitted changes |
 | `doctor` | Any time | Which compilers and language servers are available |
 
-All tools are read-only. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`) as `skill://` resources.
+All tools are read-only. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`, `review-staged`) as `skill://` resources.
 
 An MCP server can't force the agent to call it. For blocking that the agent can't skip, use the HatchLock plugin in Claude Code, GitHub Copilot, Cursor, Grok Build or Google Antigravity.
+
+## Review an agent handoff before committing
+
+Available from this source checkout. The published 1.3.1 package and hosted snippet checker do not include this tool.
+
+Ask the agent to “Review staged changes in this repository, show new suppressions by file and line, and flag exceptions for human review.” The local MCP server supports `review_staged` with an optional absolute `project_dir`. You can also run the same check from your project with Node 20+ and recent Git supporting `--no-lazy-fetch`.
+
+```sh
+node /absolute/path/to/HatchLock/mcp/review.mjs
+```
+
+```json
+{"checked":2,"skipped":0,"count":1,"findings":[{"path":"src/api.ts","line":14,"kind":"exception"}]}
+```
+
+Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding deleted, unstaged and untracked changes. It skips unsupported file types, symlinks and submodules. It compares exact lines per path, so a rename or whitespace change can surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
+
+The first 50 locations are shown with the full count. Limits are 100 supported files, 1 MiB per Git output, 16 MiB across blobs and a 15-second budget for Git operations. Invalid UTF-8, binary content in supported files and conflicts can make the review incomplete. The scan uses patterns and can match examples in strings or comments.
 
 ## Install
 

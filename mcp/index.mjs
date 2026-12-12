@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { loadSkills } from '@modelcontextprotocol/server/ext/skills/node';
+import { reviewStaged, incomplete } from './review.mjs';
 import * as z from 'zod';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,28 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: t
 const projectDirField = z.string().optional().describe('Project root. Defaults to the server working directory.');
 
 const server = new McpServer({ name: 'hatchlock', version: VERSION });
+
+server.registerTool(
+  'review_staged',
+  {
+    title: 'Review staged changes before committing',
+    description: 'Inspect the Git index for new suppression lines, including inline exceptions. Returns up to 50 locations without source text. Fix new suppressions and ask the reviewer about exceptions. Unstaged and untracked work is excluded.',
+    inputSchema: z.object({ project_dir: projectDirField }),
+    outputSchema: z.object({
+      checked: z.number(), skipped: z.number(), count: z.number(),
+      findings: z.array(z.object({ path: z.string(), line: z.number(), kind: z.enum(['suppression', 'exception']) })),
+    }),
+    annotations: readOnly,
+  },
+  async ({ project_dir }) => {
+    try {
+      const report = reviewStaged(projectOf(project_dir));
+      return { content: text(JSON.stringify(report)), structuredContent: report };
+    } catch {
+      return { isError: true, content: text(incomplete) };
+    }
+  },
+);
 
 server.registerTool(
   'check_suppressions',

@@ -1,0 +1,71 @@
+name: Evals
+
+# Runs the plugin's eval suite with and without HatchLock and reports the
+# difference. Needs an ANTHROPIC_API_KEY repository secret; each run uses
+# Claude API credits, so it only runs when evals change or on request.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case and arm
+        default: "5"
+  pull_request:
+    paths:
+      - "evals/**"
+      - ".github/workflows/evals.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      RUNS: ${{ inputs.runs || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for API key
+        id: key
+        run: |
+          if [[ -z "$ANTHROPIC_API_KEY" ]]; then
+            echo "::notice::Skipping evals: add an ANTHROPIC_API_KEY repository secret to run them."
+            echo "Skipped: no ANTHROPIC_API_KEY repository secret." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          node-version: 22
+      - name: Install tools
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq jq
+          npm install -g @anthropic-ai/claude-code@2.1.345
+      - name: Run evals (with and without HatchLock)
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          [[ "$RUNS" =~ ^[1-9][0-9]?$ ]] || { echo "::error::runs must be 1-99"; exit 1; }
+          claude plugin eval . --trust-plugin --allow-tools Write Edit \
+            --runs "$RUNS" --no-publish --max-cost-usd 10 --threshold 0 \
+            --output-dir evals-out --json evals-out/result.json --report evals-out/report.html
+      - name: Summary
+        if: always() && steps.key.outputs.ok == 'true'
+        run: |
+          [[ -f evals-out/result.json ]] || exit 0
+          {
+            echo "| Case | Arm | Mean score | Runs |"
+            echo "| --- | --- | --- | --- |"
+            jq -r '.cases[] | .name as $c | .arms | to_entries[]
+              | "| \($c) | \(.key) | \(([.value[].score] | add / length * 100 | round))% | \(.value | length) |"' evals-out/result.json
+            jq -r '"\nCost: $\(.costUsd // 0)" + (if .partial then " (partial: \(.partialReason))" else "" end)' evals-out/result.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.ok == 'true'
+        with:
+          name: eval-report
+          path: evals-out/

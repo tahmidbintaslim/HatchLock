@@ -1,0 +1,27 @@
+name: Review test integrity
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Review added test skips with the base branch checker
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          checker=.github/actions/review/test-integrity.mjs
+          if [ ! -f "$checker" ]; then
+            # Bootstrap the first PR with the reviewed checker only.
+            git show "$HEAD:$checker" > "$RUNNER_TEMP/test-integrity.mjs"
+            checker="$RUNNER_TEMP/test-integrity.mjs"
+            echo "c8d8884eeb90642caf021da76ced24e31f08b57a2495c0ab6de924b5cb2addc7  $checker" | sha256sum --check
+          fi
+          node "$checker" "$(git merge-base "$BASE" "$HEAD")" "$HEAD"

@@ -1,6 +1,12 @@
 # Install HatchLock in Cline
 
-Choose one connection per profile. Both use the server name `hatchlock`. If an entry already exists, check its transport before making changes and preserve the other servers.
+Choose **one** connection per profile. Hosted checks the snippets you submit. Local can also run your project tools. Both use the name `hatchlock`.
+
+## Check before installing
+
+In Cline CLI, run `cline config --json` and inspect the `mcp` list locally. In the extension, inspect MCP Servers. If `hatchlock` is already present, check its settings, even if it is disabled. Reuse the matching connection. If the transport differs, stop and confirm which connection to keep before changing anything. Keep all unrelated entries.
+
+Do not run both install commands in one profile. With Cline CLI 3.0.76, `--yes` can replace an existing connection of the same name without warning. The commands below open the wizard for review. After installing, verify that `hatchlock` is enabled and the description in `cline config --json` starts with `stdio` for local or `streamableHttp` for hosted.
 
 ## Local checks
 

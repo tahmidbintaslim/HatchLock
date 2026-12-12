@@ -353,6 +353,15 @@ jq -e --arg name "$(jq -er .name mcp/package.json)" --arg version "$local_versio
 jq -e '.version | type == "string" and length > 0' mcp/server.json >/dev/null || fail "Missing registry metadata version"
 [[ "$(jq -r .mcpName mcp/package.json)" == "$(jq -r .name mcp/server.json)" ]] || fail "mcpName must match server.json name"
 grep -q "hatchlock-mcp@$(jq -r .version mcp/package.json)" mcp/README.md || fail "MCP README pins a stale version"
+# Keep the Cline CLI commands and extension settings aligned without network access.
+grep -Fxq "cline mcp install hatchlock -- npx -y hatchlock-mcp@$local_version" llms-install.md \
+  || fail "Cline local command must reference the released package"
+grep -Fxq 'cline mcp install hatchlock --transport http https://hatchlock.tahmid.space/mcp' llms-install.md \
+  || fail "Cline hosted command must use the public endpoint"
+sed -n '/^```json$/,/^```$/p' llms-install.md | sed '/^```/d' \
+  | jq -es --arg pkg "hatchlock-mcp@$local_version" 'length == 1 and
+      .[0].mcpServers.hatchlock == {command:"npx", args:["-y",$pkg], disabled:false, autoApprove:[]}' >/dev/null \
+  || fail "Cline extension example must match the local command without auto-approval"
 echo "  [PASS] Copilot, Grok, Cursor and MCP manifests in sync"
 
 # Branding & policy

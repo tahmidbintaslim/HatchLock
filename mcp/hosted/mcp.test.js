@@ -47,6 +47,32 @@ for (const scenario of [...cases.positive, ...cases.negative]) {
   });
 }
 
+test("flags a copied directive once the original occurrence has been used", async () => {
+  const original = "// @ts-ignore\noldCall();";
+  const response = await request("tools/call", {
+    name: "check_suppressions",
+    arguments: { filename: "example.ts", original, proposed: original + "\n// @ts-ignore\nnewCall();" },
+  });
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 1, lines: [3],
+  });
+});
+
+test("preserves repeated lines when moved and counts extra copies beyond the display limit", async () => {
+  const line = "value = convert(item)  # type: ignore";
+  const original = [line, "other()", line].join("\r\n");
+  for (const extra of [0, 12]) {
+    const proposed = ["other()", ...Array(2 + extra).fill(line)].join("\n");
+    const response = await request("tools/call", {
+      name: "check_suppressions", arguments: { filename: "sample.py", original, proposed },
+    });
+    assert.deepEqual((await response.json()).result.structuredContent, {
+      status: extra ? "found" : "clear", count: extra,
+      lines: extra ? [4, 5, 6, 7, 8, 9, 10, 11, 12, 13] : [],
+    });
+  }
+});
+
 test("accepts a tool call from the HatchLock website", async () => {
   const response = await request("tools/call", {
     name: "check_suppressions", arguments: { filename: "demo.ts", proposed: "// @ts-ignore" },

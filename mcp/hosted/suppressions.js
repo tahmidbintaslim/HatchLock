@@ -24,11 +24,20 @@ export function checkSuppressions({ filename, proposed, original = "" }) {
     return { status: "unsupported", count: 0, lines: [] };
   }
 
-  const existing = new Set(splitLines(original).filter(line => pattern.test(line)));
+  // Each exact line in the original excuses one occurrence, even if moved.
+  const existing = new Map();
+  for (const line of splitLines(original)) {
+    if (pattern.test(line)) existing.set(line, (existing.get(line) ?? 0) + 1);
+  }
   const lines = [];
   let count = 0;
   for (const [index, line] of splitLines(proposed).entries()) {
-    if (!pattern.test(line) || allowedLine.test(line) || existing.has(line)) continue;
+    if (!pattern.test(line) || allowedLine.test(line)) continue;
+    const remaining = existing.get(line);
+    if (remaining) {
+      existing.set(line, remaining - 1);
+      continue;
+    }
     count++;
     if (lines.length < 10) lines.push(index + 1);
   }

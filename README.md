@@ -221,6 +221,17 @@ cd site && npm install && npm run dev
 claude plugin validate . --strict
 ```
 
+To verify the local MCP package before release, run these checks from a trusted checkout with Node.js 20+, npm, Git, Bash, jq and tar.
+
+```bash
+cd mcp
+npm ci
+npm test
+npm run test:packed
+```
+
+The last command builds a tarball in a temporary copy and installs it into a clean project. It uses npm to resolve runtime dependencies, launches the installed executable, exercises all five tools and reads all six skill resources. It leaves the checkout unchanged and does not publish. These counts describe the source candidate. The published 1.3.1 has four tools.
+
 Behaviour tests (uses your Claude credentials, about $0.40 for all cases at 3 runs each):
 
 ```bash

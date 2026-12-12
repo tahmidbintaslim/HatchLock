@@ -2,14 +2,16 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
-const here = dirname(fileURLToPath(import.meta.url));
+const source = dirname(fileURLToPath(import.meta.url));
+const install = process.env.HATCHLOCK_TEST_INSTALL;
+const here = install ? join(install, 'node_modules', 'hatchlock-mcp') : source;
 const project = mkdtempSync(join(tmpdir(), 'hatchlock-mcp-'));
 let client;
 
@@ -20,7 +22,10 @@ const call = async (name, args) => {
 
 before(async () => {
   client = new Client({ name: 'hatchlock-test', version: '0.0.0' });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(here, 'index.mjs')] }));
+  const server = install
+    ? { command: join(install, 'node_modules', '.bin', 'hatchlock-mcp') }
+    : { command: process.execPath, args: [join(here, 'index.mjs')] };
+  await client.connect(new StdioClientTransport({ ...server, cwd: project }));
 });
 after(async () => {
   await client?.close();
@@ -32,6 +37,20 @@ test('lists the five read-only tools', async () => {
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, ['check_suppressions', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
+});
+
+test('reports the local package version and serves all six skill files', async () => {
+  const manifest = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
+  assert.equal(client.getServerVersion().version, manifest.version);
+  const names = ['architect', 'clean', 'doctor', 'optimize', 'review-staged', 'tight-diff'];
+  const { resources } = await client.listResources();
+  assert.deepEqual(resources.map(r => r.uri).sort(), names.map(name => `skill://${name}/SKILL.md`));
+  for (const name of names) {
+    const uri = `skill://${name}/SKILL.md`;
+    const { contents } = await client.readResource({ uri });
+    assert.equal(contents.length, 1);
+    assert.equal(contents[0].text, readFileSync(join(source, '..', 'skills', name, 'SKILL.md'), 'utf8'), uri);
+  }
 });
 
 for (const missing of ['bash', 'jq']) {

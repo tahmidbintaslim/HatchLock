@@ -320,7 +320,7 @@ echo "  [PASS] Cursor installed hook returns JSON allow or blocks with exit 2"
 
 # Google Antigravity adapter: JSON in, JSON out, always exit 0
 ag() { # ag <mode> <payload> -> prints adapter JSON
-  ./scripts/antigravity-hook.sh "$1" <<<"$2"
+  PLUGIN_DATA="$TMP_DIR" ./scripts/antigravity-hook.sh "$1" <<<"$2"
 }
 AGW=$(jq -nc --arg f "$TMP_DIR/a.ts" '{toolCall:{name:"write_to_file",args:{TargetFile:$f,CodeContent:"// @ts-ignore\nlet x = 1;"}}}')
 [[ "$(ag pre "$AGW" | jq -r .decision)" == "deny" ]] || fail "Antigravity: write_to_file with @ts-ignore should be denied"

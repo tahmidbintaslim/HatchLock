@@ -20,6 +20,11 @@ const VERSION = '1.3.1';
 
 // Run one HatchLock script with a hook-style JSON payload on stdin.
 function run(script, payload, projectDir, args = []) {
+  // Hooks deliberately skip checks without jq. An MCP caller needs to know
+  // that no check ran. The doctor command does not use jq.
+  if (script !== 'lsp-doctor.sh' && spawnSync('jq', ['--version'], { stdio: 'ignore', timeout: 5000 }).status !== 0) {
+    return null;
+  }
   const res = spawnSync('bash', [join(SCRIPTS, script), ...args], {
     input: JSON.stringify(payload),
     cwd: projectDir,
@@ -27,11 +32,17 @@ function run(script, payload, projectDir, args = []) {
     encoding: 'utf8',
     timeout: 300_000,
   });
-  return { code: res.status ?? 1, out: (res.stdout || '').trim(), err: (res.stderr || res.error?.message || '').trim() };
+  // A completed check exits 0 (clear or skipped) or 2 (finding).
+  if (res.error || (res.status !== 0 && res.status !== 2)) return null;
+  return { code: res.status, out: (res.stdout || '').trim(), err: (res.stderr || '').trim() };
 }
 
 const projectOf = (dir) => resolve(dir || process.cwd());
 const text = (t) => [{ type: 'text', text: t }];
+const checkFailed = () => ({
+  isError: true,
+  content: text('HatchLock could not complete the check. Verify the project directory and ensure bash and jq are on the MCP server PATH. Restart the server and retry.'),
+});
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const projectDirField = z.string().optional().describe('Project root. Defaults to the server working directory.');
 
@@ -78,6 +89,7 @@ server.registerTool(
   async ({ path, new_text, old_text }) => {
     const payload = { tool_input: { file_path: resolve(path), content: new_text, old_string: old_text } };
     const r = run('guard-escape-hatches.sh', payload, process.cwd());
+    if (!r) return checkFailed();
     const blocked = r.code === 2;
     return { content: text(blocked ? r.err : 'No new type-checker suppressions.'), structuredContent: { blocked } };
   },
@@ -95,6 +107,7 @@ server.registerTool(
   async ({ path, project_dir }) => {
     const dir = projectOf(project_dir);
     const r = run('verify-edit.sh', { tool_input: { file_path: resolve(dir, path) } }, dir);
+    if (!r) return checkFailed();
     const passed = r.code !== 2;
     return { content: text(passed ? 'File check passed (or no checker installed for this language).' : r.err), structuredContent: { passed } };
   },
@@ -112,6 +125,7 @@ server.registerTool(
   async ({ project_dir }) => {
     const dir = projectOf(project_dir);
     const r = run('verify-project.sh', { stop_hook_active: false }, dir);
+    if (!r) return checkFailed();
     const passed = r.code !== 2;
     return { content: text(passed ? 'Project checks passed (or nothing changed).' : r.err), structuredContent: { passed } };
   },
@@ -128,6 +142,7 @@ server.registerTool(
   async ({ project_dir, all }) => {
     const dir = projectOf(project_dir);
     const r = run('lsp-doctor.sh', {}, dir, all ? ['--all'] : []);
+    if (!r || r.code !== 0) return { isError: true, content: text('Doctor could not run. Check the project directory and bash on the MCP server PATH.') };
     return { content: text(r.out || r.err) };
   },
 );

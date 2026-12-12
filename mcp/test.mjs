@@ -2,7 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,13 +22,58 @@ before(async () => {
   client = new Client({ name: 'hatchlock-test', version: '0.0.0' });
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(here, 'index.mjs')] }));
 });
-after(async () => client?.close());
+after(async () => {
+  await client?.close();
+  rmSync(project, { recursive: true, force: true });
+});
 
 test('lists the five read-only tools', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, ['check_suppressions', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
+});
+
+for (const missing of ['bash', 'jq']) {
+  test(`local checks report an error when ${missing} is missing from the editor PATH`, async (t) => {
+    const bin = mkdtempSync(join(tmpdir(), 'hatchlock-path-'));
+    t.after(() => rmSync(bin, { recursive: true, force: true }));
+    for (const command of ['bash', 'jq', 'cat', 'dirname']) {
+      if (command === missing) continue;
+      const path = execFileSync('sh', ['-c', 'command -v "$1"', 'sh', command], { encoding: 'utf8' });
+      symlinkSync(path.trim(), join(bin, command));
+    }
+    const isolated = new Client({ name: 'hatchlock-path-test', version: '0.0.0' });
+    t.after(() => isolated.close());
+    await isolated.connect(new StdioClientTransport({
+      command: process.execPath, args: [join(here, 'index.mjs')], env: { PATH: bin },
+    }));
+    const path = join(project, 'sample.ts');
+    writeFileSync(path, 'const x: number = 3;');
+    if (missing === 'bash') {
+      const result = await isolated.callTool({ name: 'doctor', arguments: { project_dir: project } });
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /bash/);
+    }
+    for (const [name, args] of [
+      ['check_suppressions', { path, new_text: '// @ts-ignore' }],
+      ['verify_file', { path, project_dir: project }],
+      ['verify_project', { project_dir: project }],
+    ]) {
+      const result = await isolated.callTool({ name, arguments: args });
+      assert.equal(result.isError, true, name + ' must report an incomplete check');
+      assert.equal(result.structuredContent, undefined);
+      assert.match(result.content[0].text, /PATH/);
+      assert.doesNotMatch(result.content[0].text, /@ts-ignore|sample\.ts/);
+    }
+  });
+}
+
+test('a missing project directory cannot produce a passing project check', async () => {
+  const result = await client.callTool({ name: 'verify_project', arguments: { project_dir: join(project, 'missing') } });
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent, undefined);
+  assert.match(result.content[0].text, /project directory/);
 });
 
 test('check_suppressions flags a new @ts-ignore', async () => {

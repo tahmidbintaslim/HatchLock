@@ -31,10 +31,10 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css" />
+    <link rel="stylesheet" href="/landing.css" />
     <script type="module" src="/review.js"></script>
   </head>
-  <body>
+  <body class="landing">
     <a class="skip btn" href="#main">Skip to content</a>
     <header class="bar">
       <div class="wrap head">
@@ -54,79 +54,122 @@
       </div>
     </header>
     <main id="main">
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <p class="eyebrow">HatchLock • Open-source code review</p>
-            <h1>Did your AI fix the error <span>or hide it?</span></h1>
-            <p class="lede">HatchLock spots edits that tell a type checker or linter to ignore a problem. See which lines changed, then ask your coding agent to fix the cause.</p>
-            <div class="actions">
-              <a class="btn" href="/hosted-demo/">Try a code review →</a>
+      <section class="landing-hero" aria-labelledby="hero-heading">
+        <div class="wrap landing-grid">
+          <div class="landing-copy">
+            <h1 id="hero-heading">Make AI fix the bug. <span>Not bury it.</span></h1>
+            <p class="landing-lede">AI-generated edits sometimes silence a type error instead of fixing it. HatchLock catches newly added shortcuts like <code>@ts-ignore</code> and <code>as any</code> so your agent can address the real problem.</p>
+            <div class="actions landing-actions">
+              <a class="btn" href="/hosted-demo/">See a live code review <span aria-hidden="true">↗</span></a>
               <a class="btn secondary" href="/docs/#connect">Connect your agent</a>
             </div>
+            <p class="landing-assurance">Open source. No account needed for the demo. Keep using your existing compiler and linter.</p>
           </div>
-          <div class="preview">
-            <div class="filebar"><strong>cart.ts</strong><span>Proposed edit</span></div>
-            <pre><span class="add">+ // @ts-ignore</span>
-  const count: number = "3";
-  console.log(count + 1);</pre>
-            <div class="note"><b>Line 1 · New suppression</b>
-              <p>The comment hides a type error. Adding 1 to the string "3" still gives "31".</p></div>
-            <div class="repair"><b>Fix the value</b>
-              <pre>const count: number = 3;</pre>
-              <span>Now the result is 4.</span></div>
-          </div>
+          <figure class="editor-showcase">
+            <div class="editor-top">
+              <span class="editor-file"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.75h5l3 3v9.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.25"/><path d="M9 2v3h3" stroke="currentColor" stroke-width="1.25"/></svg> cart.ts</span>
+              <span class="editor-context">Illustrative TypeScript review</span>
+            </div>
+            <div class="editor-code" aria-label="Example code with a new TypeScript ignore directive">
+              <div class="code-row code-warning"><span class="ln">1</span><code>+ // @ts-ignore</code><span class="line-tag">NEW</span></div>
+              <div class="code-row"><span class="ln">2</span><code>  const count: number = "3";</code></div>
+              <div class="code-row"><span class="ln">3</span><code>  console.log(count + 1);</code></div>
+            </div>
+            <div class="finding">
+              <div class="finding-title"><span class="finding-indicator" aria-hidden="true"></span><strong>New suppression detected</strong><span>Line 1</span></div>
+              <p>The comment hides the type mismatch. The value is still a string, so adding 1 produces "31".</p>
+            </div>
+            <div class="correction">
+              <div class="correction-title"><span class="correction-indicator" aria-hidden="true"></span><strong>Fix the cause</strong><span>Example correction</span></div>
+              <pre><code>const count: number = 3;</code></pre>
+              <p>The value is now a number. Adding 1 produces 4.</p>
+            </div>
+            <figcaption>HatchLock reports the suppression. Your agent or developer makes and verifies the fix.</figcaption>
+          </figure>
+        </div>
+        <div class="wrap hero-tail">
+          <span>See the mistake. Find the line. Fix the reason.</span>
+          <a href="#workflow">Where HatchLock fits <span aria-hidden="true">↓</span></a>
         </div>
       </section>
-      <section class="wrap stack">
-        <div class="sectionhead">
-          <h2>Where does it fit?</h2>
-          <p>Use HatchLock when you want to catch new shortcuts in an edit without flagging every old exception in a repository.</p>
+
+      <section id="workflow" class="wrap landing-workflow" aria-labelledby="workflow-heading">
+        <div class="workflow-intro">
+          <h2 id="workflow-heading">A guardrail in the moments that matter.</h2>
+          <p>Keep your normal tests, code review and linters. HatchLock gives you a focused check for new suppression shortcuts in an AI-generated edit.</p>
+          <a href="/docs/" class="quiet-link">Read the integration guide <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="panels routes">
-          <article class="card">
-            <p class="eyebrow">01 / Before an edit</p>
-            <h3>Stop an agent’s write</h3>
-            <p>The local plugin can block a supported write that adds a suppression. The agent sees the line and can try again. Shell commands can bypass this hook.</p>
-            <a class="textlink" href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">Try the Cursor plugin →</a>
+        <div class="workflow-steps">
+          <article>
+            <div class="workflow-top"><span>In the editor</span><span class="workflow-rule" aria-hidden="true"></span></div>
+            <h3>Before the agent writes</h3>
+            <p>The local plugin can stop a supported write that adds a suppression. It shows the offending line and lets the agent try again. Shell commands may bypass this hook.</p>
+            <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">Explore the Cursor plugin <span aria-hidden="true">↗</span></a>
           </article>
-          <article class="card">
-            <p class="eyebrow">02 / During review</p>
-            <h3>Compare two snippets</h3>
-            <p>Connect the hosted tool through MCP, the protocol agents use to call tools. Ask it to compare the original code with a proposed edit. It reports line numbers without opening your repository.</p>
-            <a class="textlink" href="/docs/#claude">Connect Claude →</a>
+          <article>
+            <div class="workflow-top"><span>In a chat</span><span class="workflow-rule" aria-hidden="true"></span></div>
+            <h3>While reviewing an edit</h3>
+            <p>Send an original snippet and a proposed change through the hosted MCP tool. Get line-numbered findings without granting access to your whole repository.</p>
+            <a href="/docs/#connect">Connect the hosted checker <span aria-hidden="true">↗</span></a>
           </article>
-          <article class="card">
-            <p class="eyebrow">03 / Before a commit</p>
-            <h3>Check what Git will save</h3>
-            <p>The local source version checks staged files, including changes made from a terminal. It flags new suppressions and marks exceptions for human review.</p>
-            <a class="textlink" href="/docs/#source">Review staged files →</a>
+          <article>
+            <div class="workflow-top"><span>In Git</span><span class="workflow-rule" aria-hidden="true"></span></div>
+            <h3>Before a commit</h3>
+            <p>Run the local source checker against staged files, including changes made through the terminal. Review new suppressions without treating every existing exception as new.</p>
+            <a href="/docs/#source">Review staged changes <span aria-hidden="true">↗</span></a>
           </article>
         </div>
       </section>
-      <section class="wrap proof ask">
-        <div>
-          <p class="eyebrow">Your first check</p>
-          <h2>Ask your agent.</h2>
-          <p>After <a href="/docs/#connect">connecting the hosted tool</a>, paste this prompt in a chat. Expect a finding on line 1. Only share code you’re comfortable sending to the hosted server.</p>
-        </div>
-        <div class="screen">
-          <div class="screen-head">Try this prompt</div>
-          <pre><code>Use HatchLock’s check_suppressions on cart.ts.
-Show which line hides the error and suggest a fix.
+
+      <section class="landing-example ask" aria-labelledby="example-heading">
+        <div class="wrap example-grid">
+          <div class="example-copy">
+            <h2 id="example-heading">See exactly what the checker sees.</h2>
+            <p>Connect the <a href="/docs/#connect">hosted MCP tool</a>, then paste this small TypeScript example into your agent chat. HatchLock should flag the first line. The hosted tool only sees code you choose to send.</p>
+            <a class="textlink" href="/hosted-demo/">Or run the interactive demo <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="screen example-screen">
+            <div class="screen-head"><span>Copy into your agent chat</span><span class="example-filename">cart.ts</span></div>
+            <pre><code>Use HatchLock's check_suppressions on cart.ts.
+Show the line hiding the error and explain the fix.
 
 // @ts-ignore
 const count: number = "3";</code></pre>
+          </div>
         </div>
       </section>
-      <section class="tint">
-        <div class="wrap stack proof">
-          <img class="mascot" src="/brand/mascot.webp" width="1100" height="733" alt="HatchLock’s turtle with a padlock shell">
+
+      <section class="wrap landing-options" aria-labelledby="options-heading">
+        <div class="options-heading">
+          <h2 id="options-heading">Choose where your code runs.</h2>
+          <p>Different workflows need different privacy boundaries. Pick what fits the task, not a one-size-fits-all setup.</p>
+        </div>
+        <div class="option-columns">
+          <article>
+            <span class="option-label">Hosted MCP</span>
+            <h3>Review a snippet from your chat.</h3>
+            <p>Your client sends the code you provide to the hosted checker. It does not automatically open your repository. Use only snippets you're comfortable sharing.</p>
+            <a href="/docs/#connect">Connect the hosted tool <span aria-hidden="true">↗</span></a>
+          </article>
+          <article>
+            <span class="option-label">Local tools</span>
+            <h3>Keep project checks on your machine.</h3>
+            <p>Run the local hook and staged-file checks in your development environment. They don't require sending repository content to the hosted service.</p>
+            <a href="/docs/#source">Set up local checks <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <p class="limits">The checker matches suppression patterns. It can flag examples in comments or strings, and a clean result does not prove that code compiles or works. Always run your tests and compiler.</p>
+      </section>
+
+      <section class="landing-close" aria-labelledby="close-heading">
+        <div class="wrap close-inner">
           <div>
-            <h2>Already using a linter?</h2>
-            <p>Keep it. If your existing rules catch new suppressions early enough, you may already have what you need.</p>
-            <p>HatchLock helps when you want feedback inside an agent’s editing loop or a focused review of new exceptions. It matches text, so examples in comments or strings can trigger a finding. A clean result doesn’t prove the code works.</p>
-            <a class="textlink" href="/hosted-demo/">See what the checker catches →</a>
+            <h2 id="close-heading">Make the next edit worth keeping.</h2>
+            <p>Try the real checker, then bring it into the workflow where you review AI-written code.</p>
+          </div>
+          <div class="close-actions">
+            <a class="btn" href="/hosted-demo/">Try the demo <span aria-hidden="true">↗</span></a>
+            <a href="/docs/">Browse documentation</a>
           </div>
         </div>
       </section>

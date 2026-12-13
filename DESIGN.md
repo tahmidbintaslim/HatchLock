@@ -124,3 +124,18 @@ Flat. Only the dark terminals and language cards cast a soft offset shadow.
 - Don't copy the reference site's wording, logo or images; only its layout conventions.
 - Don't use Anthropic or OpenAI logos, or wording that implies endorsement.
 - Keep icons as 1.5-2px stroke SVG. No emoji icons.
+
+
+## Live hosted homepage — rebuild (2026-12-13)
+
+Scope: \`mcp/hosted/public/index.html\` and \`landing.css\`. This is the production Vercel homepage, not the legacy Astro redirect in \`site/\`. The hosted documentation and interactive demo deliberately retain their existing shared styles.
+
+**Design intent:** An unusually direct, product-first code-review experience. A substantial, readable TypeScript diff and suppression finding are the hero's evidence; the rest of the page explains where the guardrail runs, how to try the actual hosted tool, and where code is processed. No invented metrics, customers, endorsement badges or fake telemetry.
+
+**Roles:** Background \`#f7f8fc\`; foreground \`#161a32\`; body \`#525b70\`; indigo action \`#4335b2\`; dividers \`#dfe3ed\`; code surface \`#171a34\`. Coral conveys new suppressions, mint conveys an example corrected code value. Neither color serves as the only status indicator. Self-hosted Onest is for interface copy; self-hosted JetBrains Mono is for code.
+
+**Composition:** Wide split hero (direct benefit + verified illustrative code), lifecycle steps as border-separated editorial rows rather than generic repeated cards, one copyable sample, two explicit privacy modes, and a single closing action. Mobile stacks the hero and collapses multi-column content; no horizontal body overflow. All controls are native links/buttons; the existing copy interaction is retained.
+
+**Boundaries:** The example correction is not represented as an automatic HatchLock fix. Hosted usage explicitly sends selected snippets to the service. Local checks stay on-device. The checker recognizes text patterns and does not replace compilation or tests. Cloudflare beacon, canonical metadata, favicon, and Vercel rewrites remain untouched.
+
+**QA:** \`mcp/hosted/landing.test.js\` asserts live paths, illustrative example truth, keyboard affordances, and responsive/reduced-motion CSS. Review the actual Vercel preview on desktop and mobile before merging.

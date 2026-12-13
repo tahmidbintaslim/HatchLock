@@ -2,7 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +30,29 @@ before(async () => {
 after(async () => {
   await client?.close();
   rmSync(project, { recursive: true, force: true });
+});
+
+test('source setup prints tested JSON and leaves the caller project alone', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock caller-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const config = join(cwd, '.cursor', 'mcp.json');
+  mkdirSync(join(cwd, '.cursor'));
+  writeFileSync(config, '{"mcpServers":{"existing":{}}}');
+  const run = PATH => spawnSync(process.execPath, [join(source, 'setup.mjs')], {
+    cwd, encoding: 'utf8', timeout: 30000,
+    env: { PATH, HOME: cwd, TMPDIR: cwd, GIT_DIR: join(cwd, 'do-not-use'), GIT_INDEX_FILE: join(cwd, 'index') },
+  });
+  const ok = run(process.env.PATH);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(JSON.parse(ok.stdout), {
+    mcpServers: { hatchlock: { command: process.execPath, args: [join(source, 'index.mjs')] } },
+  });
+  const missing = run(cwd);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, '');
+  assert.match(missing.stderr, /Git/);
+  assert.equal(readFileSync(config, 'utf8'), '{"mcpServers":{"existing":{}}}');
+  assert.deepEqual(readdirSync(cwd), ['.cursor']);
 });
 
 test('lists the five read-only tools', async () => {

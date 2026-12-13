@@ -88,13 +88,24 @@ The first 50 locations are shown with the full count. Limits are 100 supported f
 
 Requires Node.js 20+, `bash` and `jq`.
 
+### Generate tested settings for a source checkout
+
+To use all five tools in Cursor, Claude Desktop or the Cline extension, start in a trusted HatchLock checkout with recent Git supporting `--no-lazy-fetch`. Run these commands from the repository root.
+
+```sh
+npm ci --prefix mcp --include=dev
+node mcp/setup.mjs
+```
+
+Setup uses the dev dependency for an MCP client. It checks discovery, two synthetic snippets and the Git index in a temporary project. It prints local JSON only on success. Merge just the `hatchlock` entry into your editor’s `mcpServers` after checking for an existing entry. Keep these absolute paths private. If Node or the checkout moves, regenerate the settings. The source command does not install an editor plugin or change your settings.
+
 ### Verify the editor connection
 
 Tool discovery alone does not verify that the local checker can run. Call `check_suppressions` on a new `example.ts` with `new_text` set to `// @ts-ignore`. Expect `blocked: true`. Repeat with `const x: number = 3;` and expect `blocked: false`.
 
 If both results are clear, check the PATH inherited by the editor, restart the MCP server and retry. The published npm 1.3.1 package can report a clean result when Bash or jq is missing. In this checkout, the three script-backed checks return an MCP tool error for missing prerequisites or an invalid working directory. Treat that as an incomplete check. A missing optional language compiler can still cause a skip.
 
-### Client settings
+### Published npm 1.3.1 settings (four tools)
 
 **Cursor** (`.cursor/mcp.json`), **Claude Desktop** (`claude_desktop_config.json`), **Cline**, **Windsurf**:
 

@@ -289,7 +289,18 @@ claude mcp get hatchlock</code></pre>
               </li>
             </ul>
             <h3 id="source">Review staged files with the source version</h3>
-            <p>The published npm 1.3.1 package has four tools. For the fifth tool, <code>review_staged</code>, follow the <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#review-staged-changes">local source setup</a>. In a trusted repository, stage your edits and ask your agent to run this check.</p>
+            <p>For the fifth tool, <code>review_staged</code>, use a trusted
+              <a href="https://github.com/tahmidbintaslim/HatchLock">HatchLock checkout</a>
+              and recent Git with <code>--no-lazy-fetch</code>. Run these commands from the repository root.</p>
+            <div class="screen"><div class="screen-head">Local source · terminal</div>
+              <pre><code>npm ci --prefix mcp --include=dev
+node mcp/setup.mjs</code></pre>
+            </div>
+            <p>Setup tests snippets and staged changes in a temporary project.
+              It prints settings for this machine. Merge only the <code>hatchlock</code>
+              entry into <code>mcpServers</code> in Cursor, Claude Desktop or Cline.
+              Keep other servers intact. Restart the connection and
+              <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#review-staged-changes">try the staged review demo</a>.</p>
             <div class="screen"><div class="screen-head">Agent prompt</div><pre><code>Run HatchLock review_staged on this project. List new suppressions and exceptions by file and line. Report skipped files. Leave the index and working files unchanged.</code></pre></div>
             <p>For a separate compiler check, run <code>verify_project</code>. It reads files on disk. In the source version, look for <code>status: passed</code> to confirm checks ran. A skipped check can also return <code>passed: true</code>.</p>
             <p>

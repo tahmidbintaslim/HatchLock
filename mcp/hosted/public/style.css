@@ -974,3 +974,13 @@ dialog input {
   max-width: 70ch;
   margin: 10px 0;
 }
+.credits .directory {
+  display: block;
+  width: fit-content;
+  margin-top: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

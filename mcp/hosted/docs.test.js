@@ -153,3 +153,16 @@ test("every guide is in the sidebar and legacy setup links still resolve", () =>
     }
   }
 });
+
+test("the homepage and standalone demo expose the controls used by the live checker", () => {
+  for (const file of ["index.html", "hosted-demo/index.html"]) {
+    const page = readFileSync(new URL("./public/" + file, import.meta.url), "utf8");
+    for (const id of ["main", "lab", "before", "after", "left", "right", "file", "state", "run", "why"]) {
+      assert.equal(page.split('id="' + id + '"').length, 2, file + " needs exactly one #" + id);
+    }
+    assert.match(page, /href="#main"/);
+    assert.match(page, /src="\/review.js"/);
+    assert.match(page, /id="state" role="status"/);
+    assert.match(page, /href="\/privacy.html"/);
+  }
+});

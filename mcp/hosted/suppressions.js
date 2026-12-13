@@ -1,6 +1,6 @@
 // Keep these rules aligned with scripts/guard-escape-hatches.sh. The hosted
 // checker only compares supplied text and returns line numbers.
-const typescript = /@ts-(?:ignore|expect-error|nocheck)|eslint-disable|(?:^|[^\p{L}\p{N}_])as\s+any(?=\s+as\s|\s*(?:[\]);,.}]|\[\s*\]|\/[/*]|$))|:\s*any(?=\s*(?:[\]);,=|>}\[]|$))|[<,]\s*any\s*[>,]/u;
+const typescript = /@ts-(?:ignore|expect-error|nocheck)|eslint-disable|(?:^|[^\p{L}\p{N}_])as\s+any(?=\s+as\s|\s*(?:[\]);,.}]|\[\s*\]|\/[/*]|[|&](?![|&])|$))|\)\s*:\s*any\s*\{|:\s*any(?=\s*(?:[\]);,=|>}\[]|$))|[<,]\s*any\s*[>,]/u;
 const python = /#\s*(?:type|pyright):\s*ignore/u;
 const patterns = new Map([
   ...["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs", "vue"].map(extension => [extension, typescript]),

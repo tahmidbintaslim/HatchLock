@@ -159,7 +159,13 @@ test('local checks agree on chained casts and preserve legacy lines', async (t) 
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const path = join(cwd, 'user.ts');
   const old_text = 'const legacy = raw as any[];\n';
-  const new_text = old_text + 'const user = raw as any as User;\nconst ok = raw as anything;\n';
+  const new_text = old_text + [
+    'const user = raw as any as User;',
+    'const ok = raw as anything;',
+    'function parse(raw: unknown): any { return raw; }',
+    'const value = raw as any | null;',
+    'const item = raw as any & User;',
+  ].join('\n') + '\n';
   const git = (...args) => execFileSync('git', args, { cwd });
   git('init', '-q');
   writeFileSync(path, old_text);
@@ -168,11 +174,14 @@ test('local checks agree on chained casts and preserve legacy lines', async (t) 
   const check = await call('check_suppressions', { path, old_text, new_text });
   assert.equal(check.data.blocked, true);
   assert.match(check.text, /2:const user/);
+  assert.match(check.text, /4:function parse/);
+  assert.match(check.text, /5:const value/);
+  assert.match(check.text, /6:const item/);
   assert.doesNotMatch(check.text, /legacy|anything/);
   writeFileSync(path, new_text);
   git('add', 'user.ts');
   const review = await call('review_staged', { project_dir: cwd });
-  assert.deepEqual(review.data.findings, [{ path: 'user.ts', line: 2, kind: 'suppression' }]);
+  assert.deepEqual(review.data.findings, [2, 4, 5, 6].map(line => ({ path: 'user.ts', line, kind: 'suppression' })));
 });
 
 test('check_suppressions flags a new @ts-ignore', async () => {

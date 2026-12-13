@@ -29,7 +29,7 @@ esac
 
 # Per-language patterns (POSIX ERE, portable to BSD grep).
 # Match the complete any token in casts, including array types and chained assertions.
-TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+as[[:space:]]|[[:space:]]*([]);,.}]|\[[[:space:]]*\]|/[/*]|$))|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
+TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+as[[:space:]]|[[:space:]]*([]);,.}]|\[[[:space:]]*\]|/[/*]|[|&]([^|&]|$)|$))|\)[[:space:]]*:[[:space:]]*any[[:space:]]*\{|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
 case "$EXT" in
   ts|tsx|mts|cts|js|jsx|mjs|cjs|vue) PATTERN=$TS ;;
   py|pyi|ipynb) PATTERN='#[[:space:]]*(type|pyright):[[:space:]]*ignore' ;;

@@ -30,7 +30,9 @@ test("docs send only the displayed snippets after a click and check both real re
     assert.equal(options.redirect, "error");
     const request = new Request("https://hatchlock.tahmid.space/mcp", options);
     request.headers.set("Origin", "https://hatchlock.tahmid.space");
-    calls.push(JSON.parse(options.body).params);
+    const body = JSON.parse(options.body);
+    if (calls.length) assert.equal(request.headers.get("MCP-Protocol-Version"), "2025-11-25");
+    calls.push(body);
     return POST(request);
   });
   assert.equal(button.hidden, false);
@@ -43,14 +45,18 @@ test("docs send only the displayed snippets after a click and check both real re
   const snippets = [...samples.matchAll(/<pre><code>(.*?)<\/code><\/pre>/gs)]
     .map(match => match[1].replace(/<[^>]+>/g, ""));
   assert.equal(snippets.length, 2);
-  assert.deepEqual(calls, snippets.map(proposed => ({
+  assert.deepEqual(calls.map(call => call.method), [
+    "initialize", "notifications/initialized", "tools/list", "tools/call", "tools/call",
+  ]);
+  assert.equal("id" in calls[1], false);
+  assert.deepEqual(calls.slice(3).map(call => call.params), snippets.map(proposed => ({
     name: "check_suppressions", arguments: { filename: "sample.ts", proposed },
   })));
   assert.match(status.textContent, /^2 of 2 passed/);
   assert.equal(button.disabled, false);
 });
 
-test("docs allow retry after a failed call and reject a misleading clear result", async () => {
+test("docs allow retry after a failed connection and reject malformed initialization", async () => {
   let attempts = 0;
   const { button, status } = controls(() => {
     attempts++;
@@ -82,5 +88,51 @@ test("demo rejects mismatched IDs, partial responses and contradictory results",
     {id: 1, result: {structuredContent: {status: "clear", count: 1, lines: [1]}}},
   ]) {
     await assert.rejects(check("cart.ts", "// @ts-ignore", 1, () => Response.json(body)));
+  }
+});
+test("docs stop before sending samples when the server or tool cannot be verified", async () => {
+  for (const fault of ["server", "notification", "missing", "writable", "mismatched id"]) {
+    const methods = [];
+    const { button, status } = controls(async (path, options) => {
+      const { method } = JSON.parse(options.body);
+      methods.push(method);
+      const actual = await POST(new Request("https://hatchlock.tahmid.space" + path, options));
+      if (method === "notifications/initialized") {
+        return fault === "notification" ? new Response(null, { status: 500 }) : actual;
+      }
+      const body = await actual.json();
+      if (method === "initialize" && fault === "server") body.result.serverInfo.name = "other";
+      if (method === "tools/list") {
+        if (fault === "missing") body.result.tools = [];
+        if (fault === "writable") body.result.tools[0].annotations.readOnlyHint = false;
+        if (fault === "mismatched id") body.id++;
+      }
+      return Response.json(body);
+    });
+    await button.click();
+    const steps = ["initialize", "notifications/initialized", "tools/list"];
+    assert.deepEqual(methods, steps.slice(0, fault === "server" ? 1 : fault === "notification" ? 2 : 3), fault);
+    assert.match(status.textContent, /Could not verify/);
+    assert.equal(button.disabled, false);
+  }
+});
+
+test("docs identify each failed sample and let the user retry", async () => {
+  let fault = 1;
+  let calls = 0;
+  const { button, status } = controls(async (path, options) => {
+    const { id, method } = JSON.parse(options.body);
+    if (method === "tools/call" && ++calls === fault) {
+      return Response.json({ jsonrpc: "2.0", id, result: {
+        structuredContent: { status: "clear", count: 0, lines: fault === 1 ? [] : [1] },
+      } });
+    }
+    return POST(new Request("https://hatchlock.tahmid.space" + path, options));
+  });
+  for (fault of [1, 2, 0]) {
+    calls = 0;
+    await button.click();
+    assert.equal(button.disabled, false);
+    assert.match(status.textContent, fault ? new RegExp("Could not verify sample " + fault) : /2 of 2 passed/);
   }
 });

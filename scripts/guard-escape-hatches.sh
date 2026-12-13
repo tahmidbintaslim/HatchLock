@@ -16,7 +16,8 @@ lang_disabled "$(lang_of "$FILE_PATH")" && exit 0
 [[ "$FILE_PATH" == *.d.ts ]] && exit 0  # ambient declarations legitimately use `any`
 
 # Per-language patterns (POSIX ERE, portable to BSD grep).
-TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as any([[:space:]]*[]);,.}]|[[:space:]]*$)|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
+# Match the complete any token in casts, including array types and chained assertions.
+TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+as[[:space:]]|[[:space:]]*([]);,.}]|\[[[:space:]]*\]|/[/*]|$))|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
 case "$EXT" in
   ts|tsx|js|jsx|mjs|cjs|vue) PATTERN=$TS ;;
   py|pyi|ipynb) PATTERN='#[[:space:]]*(type|pyright):[[:space:]]*ignore' ;;

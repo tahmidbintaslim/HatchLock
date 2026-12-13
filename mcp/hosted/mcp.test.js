@@ -47,6 +47,28 @@ for (const scenario of [...cases.positive, ...cases.negative]) {
   });
 }
 
+test("flags new any casts in chains, arrays and before comments", async () => {
+  const original = "const legacy = raw as any as User;";
+  const proposed = [
+    original,
+    "const user = raw as any as User;",
+    "const rows = raw as any[];",
+    "const count = raw as    any;",
+    "const item = raw as any // temporary",
+    "const title = raw as any /* temporary */;",
+    "const ok = raw as anything;",
+    "// use this as any other iterable",
+    "const checked = raw as User;",
+  ].join("\n");
+  const response = await request("tools/call", {
+    name: "check_suppressions", arguments: { filename: "example.ts", original, proposed },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 5, lines: [2, 3, 4, 5, 6],
+  });
+});
+
 test("flags a copied directive once the original occurrence has been used", async () => {
   const original = "// @ts-ignore\noldCall();";
   const response = await request("tools/call", {

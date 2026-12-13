@@ -353,6 +353,9 @@ jq -e --arg name "$(jq -er .name mcp/package.json)" --arg version "$local_versio
 jq -e '.version | type == "string" and length > 0' mcp/server.json >/dev/null || fail "Missing registry metadata version"
 [[ "$(jq -r .mcpName mcp/package.json)" == "$(jq -r .name mcp/server.json)" ]] || fail "mcpName must match server.json name"
 grep -q "hatchlock-mcp@$(jq -r .version mcp/package.json)" mcp/README.md || fail "MCP README pins a stale version"
+# Cursor clients must launch the checkout directly for staged review.
+jq -e '. == {mcpServers:{hatchlock:{command:"node",args:["/absolute/path/to/HatchLock/mcp/index.mjs"]}}}' \
+  docs/cursor/source.json >/dev/null || fail "Cursor source example must launch the local MCP server"
 # Keep the Cline CLI commands and extension settings aligned without network access.
 grep -Fxq "cline mcp install hatchlock -- npx -y hatchlock-mcp@$local_version" llms-install.md \
   || fail "Cline local command must reference the released package"

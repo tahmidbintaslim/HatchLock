@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hatchlock": {
+      "command": "node",
+      "args": ["/absolute/path/to/HatchLock/mcp/index.mjs"]
+    }
+  }
+}

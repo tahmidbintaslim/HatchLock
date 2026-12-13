@@ -16,11 +16,11 @@ The plugin supplies six skills, a project rule and a Write hook. It needs Bash a
 
 ## Connect one MCP server
 
-Use either [hosted.json](hosted.json) or [local.json](local.json). In the project’s `.cursor/mcp.json`, merge the selected `hatchlock` entry into `mcpServers`. Keep existing servers. If you already have a HatchLock entry, review it first. Both examples use the same name.
+Choose [hosted snippets](hosted.json), [local npm](local.json) or [local source with staged review](source.json). All three use the name `hatchlock`. In the project’s `.cursor/mcp.json`, merge just the selected entry into `mcpServers`. Preserve other servers and review any existing HatchLock entry before changing it.
 
 **Hosted** sends the filename and snippets you provide to `https://hatchlock.tahmid.space/mcp`. Use synthetic examples. No package or token is needed.
 
-**Local** runs the pinned npm package on your machine. Install Node.js 20+, Bash and jq. From a trusted project directory, download the package and dependencies once using the same user and npm cache as Cursor.
+**Local npm** runs the pinned npm package on your machine. Install Node.js 20+, Bash and jq. From a trusted project directory, download the package and dependencies once using the same user and npm cache as Cursor.
 
 ```sh
 npx -y hatchlock-mcp@1.3.1 </dev/null
@@ -28,7 +28,17 @@ npx -y hatchlock-mcp@1.3.1 </dev/null
 
 The local configuration runs npx with `--offline` so Cursor can start the server even if its subprocess cannot reach npm. If npm reports a cache miss, repeat the download and verify the npm cache location. Run this from the consuming project, outside HatchLock’s own `mcp/` package directory.
 
-After reviewing the configuration, run these commands from your project.
+**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git with `--no-lazy-fetch` support. Install dependencies from the checkout root.
+
+```sh
+npm ci --prefix mcp
+```
+
+In [source.json](source.json), replace `/absolute/path/to/HatchLock/mcp/index.mjs` with the absolute path to that checkout’s `mcp/index.mjs`. Keep it as one JSON string even if it contains spaces. Keep machine-specific paths out of shared commits. Restart the server after updating the checkout.
+
+### Check the connection
+
+After reviewing the configuration, run these commands from the project you want to check.
 
 ```sh
 cursor-agent mcp enable hatchlock
@@ -39,11 +49,32 @@ cursor-agent mcp list-tools hatchlock
 | --- | --- | --- |
 | Hosted | `check_suppressions` | Set `filename` and use `// @ts-ignore` as `proposed`. Expect one finding on line 1. |
 | Local npm 1.3.1 | `check_suppressions`, `doctor`, `verify_file`, `verify_project` | Set `path` and use `const x = data as any;` as `new_text`. Expect `blocked: true`. |
+| Local source | The four local tools plus `review_staged (project_dir)` | Use the same arguments and result as local npm. |
 
 Repeat with `const x: number = 3;` to get zero findings or `blocked: false`. The optional baseline is `original` on hosted and `old_text` locally.
 
 If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
 
+## Review staged changes
+
+Only the source connection includes this tool. In a disposable Git repository, create a small staged change and leave a different version on disk.
+
+```sh
+cd "$(mktemp -d)" || exit 1
+pwd
+git init -q
+printf '%s\n' '// @ts-ignore' 'example();' > sample.ts
+git add sample.ts
+printf '%s\n' 'const x: number = 3;' > sample.ts
+git diff --cached
+```
+
+Open that demo repository in Cursor with the source connection enabled. Use this prompt.
+
+> Call HatchLock’s `review_staged` with the absolute path to this repository as `project_dir`. Report checked and skipped files and findings by path and line. Leave the files and index untouched.
+
+Expect one checked file, zero skipped and one suppression on line 1 of `sample.ts`. The editor shows typed code, but the index still contains the directive. Stage the correction with `git add sample.ts` and repeat. Expect one checked file with zero findings. Run your normal type checker separately.
+
 ## Reproduce discovery
 
-Run [tests/cursor-mcp.sh](../../tests/cursor-mcp.sh) from a trusted checkout with Cursor Agent installed. This opt-in test creates temporary profiles, contacts the hosted service and npm, enables only the two example configurations in separate projects, then checks tool names and checker arguments. It does not run a model or verify an authenticated Write. The ordinary shell suite exercises the hook independently.
+After installing source dependencies, run `./tests/cursor-mcp.sh --source-only` from the HatchLock root to test local source discovery. Run [the script](../../tests/cursor-mcp.sh) without arguments to also check the hosted service and npm. Each setup uses its own temporary profile. These checks exercise tool discovery and argument names. The shell suite tests the Write hook separately. A signed-in agent edit is still required to verify the full Write flow.

@@ -4,7 +4,17 @@ Choose the local plugin to intercept supported writes. Choose MCP for checks you
 
 ## Try the plugin from source
 
-Use Bash and jq. In a disposable project, start a signed-in Cursor Agent with the absolute path to your trusted HatchLock checkout.
+First, run this offline check from the root of the trusted checkout you intend to load.
+
+```sh
+bash scripts/check-cursor.sh
+```
+
+This checks the manifest and runs the Write hook in a temporary directory. It expects a typed value to pass and an `as any` rewrite to be denied on line 1. It needs Bash and jq. It does not start Cursor, require a login or change editor settings.
+
+If the check fails, verify that jq is on PATH and TypeScript is enabled in HatchLock. Without jq the normal hook silently skips checks, so a successful write alone proves little. The editor can use a different PATH from your terminal.
+
+Next, confirm Cursor loads the plugin. In a disposable project, start a signed-in Cursor Agent with the absolute path to your trusted HatchLock checkout.
 
 ```sh
 cursor-agent --plugin-dir /absolute/path/to/HatchLock

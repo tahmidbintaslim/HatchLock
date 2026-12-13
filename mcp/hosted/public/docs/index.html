@@ -150,6 +150,10 @@ claude mcp get hatchlock</code></pre>
   }
 }</code></pre>
             </div>
+            <p><strong>Want automatic checks before a write?</strong> From a trusted HatchLock checkout,
+              run <code>bash scripts/check-cursor.sh</code> with Bash and jq. This offline test checks that
+              the plugin allows a typed value and refuses an <code>as any</code> rewrite.
+              Then <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">verify the plugin inside Cursor</a>.</p>
             <h3 id="cline">Cline</h3><p>
               In <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/llms-install.md">Cline</a>,
               check for an existing connection before installing. Choose one transport per profile.

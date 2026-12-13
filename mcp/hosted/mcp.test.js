@@ -59,6 +59,24 @@ test("checks TypeScript modules and skips ambient declarations", async () => {
   }
 });
 
+test("checks return types and compound assertions without flagging longer names", async () => {
+  const original = "function legacy(): any { return 1; }";
+  const proposed = [
+    original,
+    "function parse(raw: unknown): any { return raw; }",
+    "const value = raw as any | null;",
+    "const user = raw as any & User;",
+    "function valid(): anything { return item; }",
+    "function safe(raw: unknown): unknown { return raw; }",
+  ].join("\n");
+  const response = await request("tools/call", {
+    name: "check_suppressions", arguments: { filename: "example.ts", original, proposed },
+  });
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 3, lines: [2, 3, 4],
+  });
+});
+
 test("flags new any casts in chains, arrays and before comments", async () => {
   const original = "const legacy = raw as any as User;";
   const proposed = [

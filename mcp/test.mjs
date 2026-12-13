@@ -199,6 +199,21 @@ test('check_suppressions allows a suppression that already existed', async () =>
   assert.equal(r.data.blocked, false);
 });
 
+test('check_suppressions preserves one occurrence per line across LF and CRLF', async () => {
+  const path = join(project, 'endings.ts');
+  const directive = '// @ts-ignore legacy';
+  for (const [from, to] of [['\r\n', '\n'], ['\n', '\r\n']]) {
+    const old_text = [directive, 'run();', ''].join(from);
+    const check = (...lines) => call('check_suppressions', { path, old_text, new_text: lines.join(to) });
+    assert.equal((await check(directive, 'run(1);')).data.status, 'clear');
+    const duplicate = await check(directive, 'run(1);', directive, 'run(2);');
+    assert.equal(duplicate.data.blocked, true);
+    assert.match(duplicate.text, /3:\/\/ @ts-ignore legacy/);
+    assert.doesNotMatch(duplicate.text, /1:\/\/ @ts-ignore legacy/);
+    assert.equal((await check(directive + ' changed', 'run();')).data.blocked, true);
+  }
+});
+
 test('check_suppressions distinguishes an insertion from a whole-file write', async (t) => {
   const path = join(project, 'insert.ts');
   const line = '// @ts-ignore legacy\n';

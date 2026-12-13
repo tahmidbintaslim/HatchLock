@@ -3,6 +3,13 @@
 # hatches. Exit 2 stops the tool call and shows stderr to Claude.
 set -uo pipefail
 
+# Only the local MCP adapter requests a status. Permission hooks need silent success.
+mode=${1:-}
+finish() {
+  if [[ "$mode" == --report-status ]]; then printf '%s\n' "$1"; fi
+  exit 0
+}
+
 PAYLOAD=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0
 
@@ -12,11 +19,12 @@ FILE_PATH=$(jq -r '(.tool_input // .toolInput // {}) as $t | $t.file_path // $t.
 # shellcheck source=scripts/lang.sh
 . "$(dirname "$0")/lang.sh"
 LOWER_NAME=$(tr '[:upper:]' '[:lower:]' <<<"${FILE_PATH##*/}")
+[[ "$LOWER_NAME" == *.* ]] || finish unsupported
 EXT=${LOWER_NAME##*.}
-lang_disabled "$(lang_of "$FILE_PATH")" && exit 0
+lang_disabled "$(lang_of "$FILE_PATH")" && finish disabled
 # Ambient declarations legitimately use `any`.
 case "$LOWER_NAME" in
-  *.d.ts|*.d.mts|*.d.cts) exit 0 ;;
+  *.d.ts|*.d.mts|*.d.cts) finish unsupported ;;
 esac
 
 # Per-language patterns (POSIX ERE, portable to BSD grep).
@@ -28,7 +36,7 @@ case "$EXT" in
   php)      PATTERN='@(phpstan-ignore|psalm-suppress)' ;;
   rs)       PATTERN='#!?\[allow\((dead_code|unused)' ;;
   go)       PATTERN='//[[:space:]]*nolint' ;;
-  *) exit 0 ;;
+  *) finish unsupported ;;
 esac
 
 # Write sends .content, Edit sends .new_string, NotebookEdit sends .new_source.
@@ -41,9 +49,11 @@ if ! OLD=$(jq -er '(.tool_input // .toolInput // {}) as $t | $t.old_string // $t
   [[ -f "$FILE_PATH" && "$EXT" != ipynb ]] && OLD=$(cat "$FILE_PATH")
 fi
 
-MATCHES=$(grep -En -- "$PATTERN" <<<"$NEW" || true)
+# grep returns 1 for no matches. On errors, leave the hook silent and
+# return no status so the MCP adapter reports an incomplete check.
+MATCHES=$(grep -En -- "$PATTERN" <<<"$NEW") || [[ $? -eq 1 ]] || exit 0
 if [[ "${HATCHLOCK_ALLOW_INLINE:-1}" != 0 ]]; then
-  MATCHES=$(grep -Ev 'hatchlock-allow:[[:space:]]*[^[:space:]]' <<<"$MATCHES" || true)
+  MATCHES=$(grep -Ev 'hatchlock-allow:[[:space:]]*[^[:space:]]' <<<"$MATCHES") || [[ $? -eq 1 ]] || exit 0
 fi
 if [[ -n "$MATCHES" && -n "$OLD" ]]; then
   # Each existing line can exempt just one occurrence. Keep the new line number.
@@ -54,7 +64,7 @@ if [[ -n "$MATCHES" && -n "$OLD" ]]; then
     { print }
   ' <(printf '%s\n' "$OLD") - <<<"$MATCHES") && MATCHES=$REMAINING
 fi
-[[ -z "$MATCHES" ]] && exit 0
+[[ -z "$MATCHES" ]] && finish clear
 
 {
   echo "[HatchLock Guardrail] Blocked: this edit would hide a type error in $FILE_PATH:"

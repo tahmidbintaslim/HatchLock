@@ -46,6 +46,12 @@ const checkFailed = () => ({
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const projectDirField = z.string().optional().describe('Project root. Defaults to the server working directory.');
 
+const checkMessages = new Map([
+  ['clear', 'No new type-checker suppressions.'],
+  ['unsupported', 'Skipped. HatchLock has no suppression rules for this file type.'],
+  ['disabled', 'Skipped. Suppression checks for this language are disabled.'],
+]);
+
 const server = new McpServer({ name: 'hatchlock', version: VERSION });
 
 server.registerTool(
@@ -77,21 +83,28 @@ server.registerTool(
     description:
       'Call BEFORE writing or editing a file. Reports new @ts-ignore, @ts-expect-error, @ts-nocheck, as any, : any, ' +
       '# type: ignore, # pyright: ignore, @phpstan-ignore, #[allow(dead_code)] or //nolint in the proposed text. ' +
-      'If blocked, fix the type instead of writing the suppression.',
+      'If blocked, fix the type instead of writing the suppression. Only clear means the check ran without blocking. ' +
+      'Report unsupported or disabled as skipped.',
     inputSchema: z.object({
       path: z.string().describe('File that will be written (its extension picks the language).'),
       new_text: z.string().describe('The new file content, or the replacement text for an edit.'),
       old_text: z.string().optional().describe('Pass the replaced text for an edit, an empty string for an insertion, or omit for a whole-file write.'),
     }),
-    outputSchema: z.object({ blocked: z.boolean() }),
+    outputSchema: z.object({
+      blocked: z.boolean(),
+      status: z.enum(['blocked', 'clear', 'unsupported', 'disabled']),
+    }),
     annotations: readOnly,
   },
   async ({ path, new_text, old_text }) => {
     const payload = { tool_input: { file_path: resolve(path), content: new_text, old_string: old_text } };
-    const r = run('guard-escape-hatches.sh', payload, process.cwd());
+    const r = run('guard-escape-hatches.sh', payload, process.cwd(), ['--report-status']);
     if (!r) return checkFailed();
     const blocked = r.code === 2;
-    return { content: text(blocked ? r.err : 'No new type-checker suppressions.'), structuredContent: { blocked } };
+    const status = blocked ? 'blocked' : r.out;
+    const message = blocked ? r.err : checkMessages.get(status);
+    if (!message) return checkFailed();
+    return { content: text(message), structuredContent: { blocked, status } };
   },
 );
 

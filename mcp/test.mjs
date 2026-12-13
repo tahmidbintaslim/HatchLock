@@ -95,6 +95,47 @@ test('a missing project directory cannot produce a passing project check', async
   assert.match(result.content[0].text, /project directory/);
 });
 
+test('local checks distinguish skipped files from completed checks', async (t) => {
+  const isolated = new Client({ name: 'hatchlock-status-test', version: '0.0.0' });
+  t.after(() => isolated.close());
+  await isolated.connect(new StdioClientTransport({
+    command: process.execPath, args: [join(here, 'index.mjs')], cwd: project,
+    env: { HATCHLOCK_DISABLED_LANGUAGES: 'Python' },
+  }));
+  for (const [path, new_text, status] of [
+    ['sample.ts', '// @ts-ignore', 'blocked'],
+    ['sample.ts', 'const n: number = 3;', 'clear'],
+    ['sample.d.ts', 'declare const n: any;', 'unsupported'],
+    ['sample.md', '// @ts-ignore', 'unsupported'],
+    ['ts', '// @ts-ignore', 'unsupported'],
+    ['sample.py', 'n = 3  # type: ignore', 'disabled'],
+  ]) {
+    const result = await isolated.callTool({ name: 'check_suppressions', arguments: { path, new_text } });
+    assert.deepEqual(result.structuredContent, { blocked: status === 'blocked', status }, path);
+    if (status === 'unsupported' || status === 'disabled') {
+      assert.match(result.content[0].text, /Skipped/);
+      assert.doesNotMatch(result.content[0].text, /No new|sample|@ts-ignore|# type/);
+    }
+  }
+});
+
+test('a failed pattern search cannot return clear', async (t) => {
+  const bin = mkdtempSync(join(tmpdir(), 'hatchlock-grep-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  writeFileSync(join(bin, 'grep'), '#!/bin/sh\nexit 2\n', { mode: 0o755 });
+  const isolated = new Client({ name: 'hatchlock-grep-test', version: '0.0.0' });
+  t.after(() => isolated.close());
+  await isolated.connect(new StdioClientTransport({
+    command: process.execPath, args: [join(here, 'index.mjs')], cwd: project,
+    env: { PATH: bin + ':' + process.env.PATH },
+  }));
+  const result = await isolated.callTool({
+    name: 'check_suppressions', arguments: { path: 'sample.ts', new_text: '// @ts-ignore' },
+  });
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent, undefined);
+});
+
 test('check_suppressions and review_staged agree on TypeScript module files', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-modules-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

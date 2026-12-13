@@ -20,6 +20,19 @@ All tools are read-only. The server also serves HatchLock's skills (`tight-diff`
 
 An MCP server can't force the agent to call it. For blocking that the agent can't skip, use the HatchLock plugin in Claude Code, GitHub Copilot, Cursor, Grok Build or Google Antigravity.
 
+### Reading the local suppression result
+
+The current source checkout returns `status` alongside `blocked`. Only `clear` means the check ran and found no new unapproved matches. Continue running your compiler.
+
+| Status | Blocked | What the agent should do |
+| --- | --- | --- |
+| `blocked` | true | Review the flagged lines and fix the type. |
+| `clear` | false | Continue with normal project checks. |
+| `unsupported` | false | Report a skipped file, such as a TypeScript declaration or Markdown file. |
+| `disabled` | false | Report that the language was disabled and respect the project setting. |
+
+Published npm 1.3.1 returns only `blocked`. Its false result alone cannot tell you whether a check ran. The [hosted tool](https://hatchlock.tahmid.space/docs/) uses its own result format.
+
 ### Checking a partial edit with the local server
 
 In this checkout, pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.

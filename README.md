@@ -78,6 +78,8 @@ HatchLock checks code at three points:
 | Rust | `#[allow(dead_code)]`, `#[allow(unused…)]` |
 | Go | `//nolint` |
 
+A TypeScript double assertion like `raw as any as User` can silence a compiler error without checking the value. HatchLock flags this pattern and array assertions like `raw as any[]` on a single line. Validate the incoming data before using it. The checker matches text and can also flag examples in comments or strings.
+
 Only **new** suppressions are blocked: ones already in the code Claude is editing are left alone. `.d.ts` declaration files are skipped.
 
 **Genuinely need one?** Put `hatchlock-allow: <reason>` on the same line (the reason is required):

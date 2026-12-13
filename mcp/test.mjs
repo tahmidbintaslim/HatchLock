@@ -95,6 +95,27 @@ test('a missing project directory cannot produce a passing project check', async
   assert.match(result.content[0].text, /project directory/);
 });
 
+test('local checks agree on chained casts and preserve legacy lines', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-cast-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const path = join(cwd, 'user.ts');
+  const old_text = 'const legacy = raw as any[];\n';
+  const new_text = old_text + 'const user = raw as any as User;\nconst ok = raw as anything;\n';
+  const git = (...args) => execFileSync('git', args, { cwd });
+  git('init', '-q');
+  writeFileSync(path, old_text);
+  git('add', 'user.ts');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base');
+  const check = await call('check_suppressions', { path, old_text, new_text });
+  assert.equal(check.data.blocked, true);
+  assert.match(check.text, /2:const user/);
+  assert.doesNotMatch(check.text, /legacy|anything/);
+  writeFileSync(path, new_text);
+  git('add', 'user.ts');
+  const review = await call('review_staged', { project_dir: cwd });
+  assert.deepEqual(review.data.findings, [{ path: 'user.ts', line: 2, kind: 'suppression' }]);
+});
+
 test('check_suppressions flags a new @ts-ignore', async () => {
   const r = await call('check_suppressions', { path: join(project, 'a.ts'), new_text: '// @ts-ignore\nconst x = 1;' });
   assert.equal(r.data.blocked, true);

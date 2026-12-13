@@ -33,6 +33,17 @@ The current source checkout returns `status` alongside `blocked`. Only `clear` m
 
 Published npm 1.3.1 returns only `blocked`. Its false result alone cannot tell you whether a check ran. The [hosted tool](https://hatchlock.tahmid.space/docs/) uses its own result format.
 
+### Did the file check run?
+
+With the source checkout, read `verify_file.status` after an edit. Only `passed` means a checker ran successfully. A `failed` result includes diagnostics. Skips keep the legacy `passed: true` boolean for compatibility. Published npm 1.3.1 lacks the status field.
+
+| Skipped status | Next step |
+| --- | --- |
+| `missing` | Check the filename and project directory. |
+| `symlink` or `outside_project` | Use a regular file inside the project. The edit hook also skips symbolic links to files. |
+| `disabled` | Respect the language opt-out. |
+| `no_checker` | Check installed tools and configuration. TypeScript uses `verify_project` for changed files. |
+
 ### Did a project check run?
 
 In the source checkout, call `verify_project` with the project directory and read `status`. The tool considers staged, unstaged and untracked changes, including files staged before the first commit. Compilers read **the current files on disk**. Use `review_staged` separately to inspect the Git index for suppression patterns.

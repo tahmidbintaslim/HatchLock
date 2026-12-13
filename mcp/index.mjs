@@ -108,21 +108,36 @@ server.registerTool(
   },
 );
 
+const fileMessages = new Map([
+  ['passed', 'File check passed.'],
+  ['missing', 'Skipped. The file is missing or is not a regular file.'],
+  ['symlink', 'Skipped. Check the actual file within the project instead of a symbolic link.'],
+  ['outside_project', 'Skipped. The file is outside the project.'],
+  ['disabled', 'Skipped. Checks for this language are disabled.'],
+  ['no_checker', 'Skipped. No per-file checker was available. Check the toolchain or run verify_project for project-level checks.'],
+]);
+
 server.registerTool(
   'verify_file',
   {
     title: 'Check one file with local tools',
-    description: 'Call AFTER editing a file. Runs a fast syntax/type check on that file with tools already installed (pyright, shellcheck, gofmt, php -l, ...). Files outside the project are skipped.',
+    description: 'After editing a file, run a fast local syntax or type check. Only status passed confirms a successful check. Report failed with diagnostics and all other statuses as skipped.',
     inputSchema: z.object({ path: z.string().describe('File that was edited.'), project_dir: projectDirField }),
-    outputSchema: z.object({ passed: z.boolean() }),
+    outputSchema: z.object({
+      passed: z.boolean(),
+      status: z.enum(['passed', 'failed', 'missing', 'symlink', 'outside_project', 'disabled', 'no_checker']),
+    }),
     annotations: readOnly,
   },
   async ({ path, project_dir }) => {
     const dir = projectOf(project_dir);
-    const r = run('verify-edit.sh', { tool_input: { file_path: resolve(dir, path) } }, dir);
+    const r = run('verify-edit.sh', { tool_input: { file_path: resolve(dir, path) } }, dir, ['--report-status']);
     if (!r) return checkFailed();
-    const passed = r.code !== 2;
-    return { content: text(passed ? 'File check passed (or no checker installed for this language).' : r.err), structuredContent: { passed } };
+    const status = r.code === 2 ? 'failed' : r.out;
+    const message = status === 'failed' ? r.err : fileMessages.get(status);
+    if (!message) return checkFailed();
+    // As with verify_project, skips remain non-blocking for older clients.
+    return { content: text(message), structuredContent: { passed: status !== 'failed', status } };
   },
 );
 

@@ -3,170 +3,156 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock — Catch type errors hidden by AI edits</title>
+    <title>HatchLock — Catch hidden type errors in AI edits</title>
     <meta
       name="description"
-      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
+      content="Catch new type and lint suppressions before they land. Block supported writes locally or compare snippets with the hosted MCP checker."
     />
-    <meta name="theme-color" content="#24206b" />
+    <meta name="theme-color" content="#faf9f6" />
     <link rel="canonical" href="https://hatchlock.tahmid.space/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HatchLock" />
-    <meta property="og:title" content="HatchLock — Catch type errors hidden by AI edits" />
+    <meta property="og:title" content="HatchLock — Catch hidden type errors in AI edits" />
     <meta
       property="og:description"
-      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
+      content="Catch new type and lint suppressions before they land. Block supported writes locally or compare snippets with the hosted MCP checker."
     />
     <meta property="og:url" content="https://hatchlock.tahmid.space/" />
-    <meta
-      property="og:image"
-      content="https://hatchlock.tahmid.space/brand/social.jpg"
-    />
-    <meta
-      property="og:image:alt"
-      content="HatchLock and its indigo turtle mascot"
-    />
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg" />
+    <meta property="og:image:alt" content="HatchLock scans a code change for hidden type errors" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css" />
+
+    <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/review.js"></script>
   </head>
-  <body>
-    <a class="skip btn" href="#main">Skip to content</a>
-    <header class="bar">
-      <div class="wrap head">
-        <a class="wordmark" href="/"
-          ><img
-            src="/brand/icon.svg"
-            alt=""
-            width="33"
-            height="33"
-          />HatchLock</a
-        >
-        <nav aria-label="Main navigation">
+  <body class="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="shell top">
+        <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+        <nav aria-label="Main">
           <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
-          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
-          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
+          ><a class="source" href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a>
         </nav>
+        <a class="btn small" href="/docs/#connect">Get started →</a>
       </div>
     </header>
     <main id="main">
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <p class="eyebrow">HatchLock • Open-source code review</p>
-            <h1>Did your AI fix the error <span>or hide it?</span></h1>
-            <p class="lede">HatchLock spots edits that tell a type checker or linter to ignore a problem. See which lines changed, then ask your coding agent to fix the cause.</p>
-            <div class="actions">
-              <a class="btn" href="/hosted-demo/">Try a code review →</a>
-              <a class="btn secondary" href="/docs/#connect">Connect your agent</a>
+      <div class="shell hero">
+        <div>
+          <div class="meta"><i></i>Open-source code review</div>
+          <h1>Catch the errors<br />AI edits hide<span>.</span></h1>
+          <p>
+            HatchLock flags edits that silence your type checker. Stop a coding agent from adding
+            <code>@ts-ignore</code> or <code>as any</code> before it writes the file.
+          </p>
+          <div class="actions">
+            <a href="/docs/#plugin" class="btn">Install the plugin <b>→</b></a
+            ><a href="/hosted-demo/" class="btn alt">Try the demo</a>
+          </div>
+        </div>
+        <figure>
+          <img
+            src="/brand/scanner.svg"
+            width="640"
+            height="490"
+            alt="A mechanical scanner highlighting a new @ts-ignore on a sheet of code"
+          />
+          <figcaption>FIG. 01 &nbsp; / &nbsp; WRITE CHECK</figcaption>
+        </figure>
+      </div>
+      <section class="example">
+        <div class="shell">
+          <div class="meta"><i></i>Interactive review</div>
+          <h2>How does 3 + 1 become 31?</h2>
+          <p>
+            A cart stores the item count as text. An agent hides the error with a comment. The cart still joins “3” and
+            “1” instead of adding them.
+          </p>
+          <div id="lab" hidden>
+            <div class="filebar">
+              <div class="choices" role="group" aria-label="Choose a language"></div>
+              <span id="file"></span>
+            </div>
+            <div class="pair">
+              <section>
+                <h3>Proposed edit</h3>
+                <pre id="before"></pre>
+                <div id="left"></div>
+              </section>
+              <section>
+                <h3>Correction</h3>
+                <pre id="after"></pre>
+                <div id="right"></div>
+              </section>
+            </div>
+            <div class="runbar">
+              <button class="btn" id="run">Run both edits →</button><span id="state" role="status"></span>
             </div>
           </div>
-          <div class="preview">
-            <div class="filebar"><strong>cart.ts</strong><span>Proposed edit</span></div>
-            <pre><span class="add">+ // @ts-ignore</span>
-  const count: number = "3";
-  console.log(count + 1);</pre>
-            <div class="note"><b>Line 1 · New suppression</b>
-              <p>The comment hides a type error. Adding 1 to the string "3" still gives "31".</p></div>
-            <div class="repair"><b>Fix the value</b>
-              <pre>const count: number = 3;</pre>
-              <span>Now the result is 4.</span></div>
-          </div>
+          <noscript>Enable JavaScript for live checks or read the <a href="/docs/#api">API example</a>.</noscript>
+          <p id="why"></p>
         </div>
       </section>
-      <section class="wrap stack">
-        <div class="sectionhead">
-          <h2>Where does it fit?</h2>
-          <p>Use HatchLock when you want to catch new shortcuts in an edit without flagging every old exception in a repository.</p>
-        </div>
-        <div class="panels routes">
-          <article class="card">
-            <p class="eyebrow">01 / Before an edit</p>
-            <h3>Stop an agent’s write</h3>
-            <p>The local plugin can block a supported write that adds a suppression. The agent sees the line and can try again. Shell commands can bypass this hook.</p>
-            <a class="textlink" href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">Try the Cursor plugin →</a>
-          </article>
-          <article class="card">
-            <p class="eyebrow">02 / During review</p>
-            <h3>Compare two snippets</h3>
-            <p>Connect the hosted tool through MCP, the protocol agents use to call tools. Ask it to compare the original code with a proposed edit. It reports line numbers without opening your repository.</p>
-            <a class="textlink" href="/docs/#claude">Connect Claude →</a>
-          </article>
-          <article class="card">
-            <p class="eyebrow">03 / Before a commit</p>
-            <h3>Check what Git will save</h3>
-            <p>The local source version checks staged files, including changes made from a terminal. It flags new suppressions and marks exceptions for human review.</p>
-            <a class="textlink" href="/docs/#source">Review staged files →</a>
-          </article>
-        </div>
-      </section>
-      <section class="wrap proof ask">
+      <section class="shell ways">
+        <h2>Where to run HatchLock</h2>
         <div>
-          <p class="eyebrow">Your first check</p>
-          <h2>Ask your agent.</h2>
-          <p>After <a href="/docs/#connect">connecting the hosted tool</a>, paste this prompt in a chat. Expect a finding on line 1. Only share code you’re comfortable sending to the hosted server.</p>
+          <a href="/docs/#plugin">Before a write →</a>
+          <p>
+            Use a local hook in Claude Code or Cursor to block a new suppression and let the agent try again. Shell
+            commands can bypass hooks.
+          </p>
         </div>
-        <div class="screen">
-          <div class="screen-head">Try this prompt</div>
-          <pre><code>Use HatchLock’s check_suppressions on cart.ts.
-Show which line hides the error and suggest a fix.
-
-// @ts-ignore
-const count: number = "3";</code></pre>
+        <div>
+          <a href="/docs/#connect">During review →</a>
+          <p>
+            Send the original and proposed snippets to the hosted MCP tool. It flags new suppressions. Keep private
+            code local.
+          </p>
         </div>
-      </section>
-      <section class="tint">
-        <div class="wrap stack proof">
-          <img class="mascot" src="/brand/mascot.webp" width="1100" height="733" alt="HatchLock’s turtle with a padlock shell">
-          <div>
-            <h2>Already using a linter?</h2>
-            <p>Keep it. If your existing rules catch new suppressions early enough, you may already have what you need.</p>
-            <p>HatchLock helps when you want feedback inside an agent’s editing loop or a focused review of new exceptions. It matches text, so examples in comments or strings can trigger a finding. A clean result doesn’t prove the code works.</p>
-            <a class="textlink" href="/hosted-demo/">See what the checker catches →</a>
-          </div>
+        <div>
+          <a href="/docs/#source">Before a commit →</a>
+          <p>
+            Review the exact files staged in Git, including edits made from a terminal. See which files were skipped and
+            which lines need a second look.
+          </p>
+        </div>
+        <div>
+          <a href="/docs/#limits">Already use a linter? →</a>
+          <p>
+            A clear result only means HatchLock found no matching suppressions. Keep running your compiler and tests.
+            If your linter already blocks these shortcuts before a write, you may have this covered.
+          </p>
         </div>
       </section>
     </main>
-    <footer class="foot">
-      <div class="wrap">
-        <div class="foot-top">
-          <a class="wordmark" href="/"
-            ><img
-              src="/brand/icon.svg"
-              alt=""
-              width="33"
-              height="33"
-            />HatchLock</a
-          >
-          <nav aria-label="Footer navigation">
-            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
-            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
-            ><a href="/llms.txt">llms.txt</a>
+    <footer>
+      <div class="shell">
+        <div class="end">
+          <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+          <nav aria-label="Footer">
+            <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+            ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a
+            ><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
           </nav>
         </div>
-        <div class="foot-end">
-          <span
-            >Built by Tahmid Bin Taslim Rafi ·
-            <a
-              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
-              >MIT license</a
-            ></span
-          ><a
-            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
-            ><img
-              src="https://serverdex.io/brand/badge.svg"
-              alt="HatchLock — listed on Serverdex"
-              width="123"
-              height="40"
-              loading="lazy"
-          /></a>
+        <div class="credits">
+          By <a href="https://tahmid.space/">Tahmid Bin Taslim Rafi</a> ·
+          <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a>
+          <a class="directory" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge">
+            <img src="https://serverdex.io/brand/badge.svg" alt="HatchLock on Serverdex" width="123" height="40" loading="lazy" />
+          </a>
         </div>
       </div>
     </footer>
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'
+    ></script>
   </body>
 </html>

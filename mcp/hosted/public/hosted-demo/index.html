@@ -3,130 +3,137 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock demo — Try a live code review</title>
+    <title>Live code review demo · HatchLock</title>
     <meta
       name="description"
-      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
+      content="Compare two edits in TypeScript, Python or Go using the live HatchLock checker."
     />
-    <meta name="theme-color" content="#24206b" />
+    <meta name="theme-color" content="#faf9f6" />
     <link rel="canonical" href="https://hatchlock.tahmid.space/hosted-demo/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HatchLock" />
-    <meta
-      property="og:title"
-      content="HatchLock demo — Try a live code review"
-    />
+    <meta property="og:title" content="Live code review demo · HatchLock" />
     <meta
       property="og:description"
-      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
+      content="Compare two edits in TypeScript, Python or Go using the live HatchLock checker."
     />
-    <meta
-      property="og:url"
-      content="https://hatchlock.tahmid.space/hosted-demo/"
-    />
-    <meta
-      property="og:image"
-      content="https://hatchlock.tahmid.space/brand/social.jpg"
-    />
-    <meta
-      property="og:image:alt"
-      content="HatchLock and its indigo turtle mascot"
-    />
+    <meta property="og:url" content="https://hatchlock.tahmid.space/hosted-demo/" />
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg" />
+    <meta property="og:image:alt" content="HatchLock scans a code change for hidden type errors" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css" />
+
+    <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/review.js"></script>
   </head>
-  <body>
-    <a class="skip btn" href="#main">Skip to content</a>
-    <header class="bar">
-      <div class="wrap head">
-        <a class="wordmark" href="/"
-          ><img
-            src="/brand/icon.svg"
-            alt=""
-            width="33"
-            height="33"
-          />HatchLock</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
-          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
-          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
+  <body class="demo">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="shell top">
+        <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+        <nav aria-label="Main">
+          <a href="/docs/">Docs</a><a href="/hosted-demo/" aria-current="page">Demo</a
+          ><a class="source" href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a>
         </nav>
+        <a class="btn small" href="/docs/#connect">Get started →</a>
       </div>
     </header>
     <main id="main">
-      <div class="wrap lab">
-        <p class="eyebrow">Interactive demo • No account required</p>
+      <div class="shell demoWrap">
+        <div class="meta"><i></i>Live demo</div>
         <h1>Which edit hides the error?</h1>
-        <p class="lede">Choose an example. Run both edits to see which one tells the checker to look away.</p>
+        <p>Pick a language and run both edits. HatchLock checks for new suppressions without executing the code.</p>
         <div id="lab" hidden>
-          <div class="choices" role="group" aria-label="Code example"></div>
-          <div class="bench">
-            <div class="filebar"><strong id="file"></strong><span>HatchLock / Code review</span></div>
-            <div class="pair">
-              <section><h2>01 &nbsp; Hide the error</h2><pre id="before"></pre><div id="left"></div></section>
-              <section><h2>02 &nbsp; Fix the cause</h2><pre id="after"></pre><div id="right"></div></section>
-            </div>
-            <div class="runbar">
-              <button id="run" class="btn">Run both edits →</button>
-              <span role="status" id="state">Only the two examples shown are sent to HatchLock.</span>
-            </div>
+          <div class="filebar">
+            <div class="choices" role="group" aria-label="Choose a language"></div>
+            <span id="file"></span>
           </div>
-          <div class="takeaway"><strong>What changed?</strong><p id="why"></p></div>
-        </div>
-        <noscript>Enable JavaScript for live checks or watch the video below.</noscript>
-        <div class="proof follow">
-          <div><p class="eyebrow">Watch the walkthrough</p>
-            <h2>Try it in your editor.</h2>
-            <p>The hosted checker looks for patterns. It doesn’t run code or prove the fix works. Use a compiler and tests to verify the result.</p>
-            <a class="btn" href="/docs/#connect">Set up HatchLock →</a>
+          <div class="pair">
+            <section>
+              <h3>Proposed edit</h3>
+              <pre id="before"></pre>
+              <div id="left"></div>
+            </section>
+            <section>
+              <h3>Correction</h3>
+              <pre id="after"></pre>
+              <div id="right"></div>
+            </section>
           </div>
-          <div><video controls playsinline preload="metadata" poster="/hosted-demo/flagged.png" aria-label="HatchLock code review walkthrough" src="/hosted-demo/walkthrough.mp4"></video>
-          <p class="caption"><a href="/hosted-demo/walkthrough.mp4" download>Download video</a> · <a href="/hosted-demo/flagged.png">Flagged edit</a> · <a href="/hosted-demo/clean.png">Correction</a></p></div>
+          <div class="runbar">
+            <button class="btn" id="run">Run both edits →</button><span id="state" role="status"></span>
+          </div>
         </div>
+        <noscript>Enable JavaScript for live checks or read the <a href="/docs/#api">API example</a>.</noscript>
+        <div class="story">
+          <div>
+            <h2>What changed?</h2>
+            <p id="why"></p>
+          </div>
+          <div>
+            <h2>Try it in your editor</h2>
+            <p>
+              Run the same check from a chat or stop a write locally. Use your compiler and tests to verify the fix.
+            </p>
+            <a class="link" href="/docs/">Read the quickstart →</a>
+          </div>
+        </div>
+        <section class="movie">
+          <h2>Watch the cart review</h2>
+          <video
+            controls
+            playsinline
+            muted
+            preload="none"
+            poster="/hosted-demo/poster.png"
+            aria-label="HatchLock compares the proposed edit and the correction"
+            src="/hosted-demo/walkthrough.mp4"
+          ></video>
+          <p>
+            <a href="/hosted-demo/walkthrough.mp4" download>Download video (19s)</a> ·
+            <a href="/hosted-demo/flagged.png">Flagged edit</a> · <a href="/hosted-demo/clean.png">Correction</a>
+          </p>
+          <details>
+            <summary>Read the transcript</summary>
+            <p>
+              Why does 3 + 1 give us 31? An agent adds <code>// @ts-ignore</code> to hide a type error. Run both edits.
+              HatchLock flags the comment on line 1. The count is still text, so adding 1 produces “31”.
+            </p>
+            <p>
+              Change the string to a number and remove the comment. HatchLock finds no suppressions. Run your tests to
+              confirm the cart shows 4. To check your own edits, install the local plugin or connect the hosted checker
+              to your chat.
+            </p>
+          </details>
+        </section>
       </div>
     </main>
-    <footer class="foot">
-      <div class="wrap">
-        <div class="foot-top">
-          <a class="wordmark" href="/"
-            ><img
-              src="/brand/icon.svg"
-              alt=""
-              width="33"
-              height="33"
-            />HatchLock</a
-          >
-          <nav aria-label="Footer navigation">
-            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
-            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
-            ><a href="/llms.txt">llms.txt</a>
+    <footer>
+      <div class="shell">
+        <div class="end">
+          <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+          <nav aria-label="Footer">
+            <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+            ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a
+            ><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
           </nav>
         </div>
-        <div class="foot-end">
-          <span
-            >Built by Tahmid Bin Taslim Rafi ·
-            <a
-              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
-              >MIT license</a
-            ></span
-          ><a
-            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
-            ><img
-              src="https://serverdex.io/brand/badge.svg"
-              alt="HatchLock — listed on Serverdex"
-              width="123"
-              height="40"
-              loading="lazy"
-          /></a>
+        <div class="credits">
+          By <a href="https://tahmid.space/">Tahmid Bin Taslim Rafi</a> ·
+          <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a>
+          <a class="directory" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge">
+            <img src="https://serverdex.io/brand/badge.svg" alt="HatchLock on Serverdex" width="123" height="40" loading="lazy" />
+          </a>
         </div>
       </div>
     </footer>
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'
+    ></script>
   </body>
 </html>

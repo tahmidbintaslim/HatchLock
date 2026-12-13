@@ -18,11 +18,11 @@ Secondary audience: store reviewers at Anthropic and OpenAI reading the listing.
 
 ## Product Purpose
 
-HatchLock makes an AI coding agent fix type errors instead of hiding them. Success: the user installs it in one command, forgets about it, and stops finding new escape hatches in AI-written diffs.
+HatchLock helps developers catch edits that hide errors. A developer can see the problem in a concrete example, choose a workflow and verify the result with a small test.
 
 ## Positioning
 
-The only plugin that **blocks** type-checker escape hatches *before the write lands* (a PreToolUse hook), across TypeScript/JS, Python, PHP, Rust and Go, and then checks the edit with the user's own local compilers. Other tools advise (prompt rules) or check after the fact; HatchLock enforces. It only blocks *new* suppressions, so legacy code keeps working, and `hatchlock-allow: <reason>` is the documented way out.
+The local plugin can block a supported write that introduces a suppression. Existing suppressions can stay in place. A developer can document an exception with `hatchlock-allow: <reason>`. For an on-demand check, the hosted MCP tool compares supplied snippets. The source checkout also offers staged review for edits outside the hook.
 
 ## Operating Context
 
@@ -36,7 +36,7 @@ The only plugin that **blocks** type-checker escape hatches *before the write la
 - Three checks: before each write (block), after each edit (per-file check), end of turn (project compilers, at most one extra round).
 - 6 bundled LSP servers (Zig, Elixir, Dart, Bash, Terraform, R); official Anthropic plugins cover the other 12.
 - Skills: `tight-diff` (auto), `/hatchlock:optimize`, `/hatchlock:architect`, `/hatchlock:clean`, `/hatchlock:doctor`.
-- Local only: no network calls, no telemetry, no accounts. MIT licensed. Free.
+- The plugin runs locally. The public MCP endpoint receives the submitted snippets and filename. Show users which mode they are using.
 - Not affiliated with Anthropic, OpenAI or Andrej Karpathy; must never imply endorsement or use their logos.
 - Store listing rules: no ads or sponsored content inside the product, no superlatives or competitor comparisons in store descriptions, no unverifiable claims.
 
@@ -50,14 +50,14 @@ The only plugin that **blocks** type-checker escape hatches *before the write la
 
 - None yet: no users, stars, installs, testimonials, benchmarks or press. Future work must not invent any.
 - Real material that can serve as proof: the actual hook messages (`[HatchLock Guardrail] Blocked type-checker suppression in …`), the install commands, the test suite, the MIT license, CI.
-- Demo recording: not available.
+- The live demo and silent walkthrough are at https://hatchlock.tahmid.space/hosted-demo/.
 
 ## Product Principles
 
 1. Enforce, don't nag: block the bad edit, explain the fix in one line.
 2. Never punish legacy code: only new suppressions are blocked, with an honest escape hatch that needs a reason.
 3. Stay invisible when things are fine: no output on success.
-4. Local and private by default: user's tools, user's machine, no data leaves.
+4. Explain the data boundary before a hosted check. Keep private code local.
 5. Honest claims only: say exactly what runs and what doesn't.
 
 ## Accessibility & Inclusion

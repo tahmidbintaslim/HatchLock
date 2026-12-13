@@ -47,7 +47,7 @@ The compatibility boolean `passed` remains true for skips. Only the status disti
 
 In this checkout, pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.
 
-For example, inserting a second copy of an existing directive should return `blocked: true`.
+Changing line endings between CRLF and LF preserves existing directives. Each original line covers one occurrence. For example, inserting a second copy of an existing directive should return `blocked: true`.
 
 ```json
 {"path":"cart.ts","old_text":"","new_text":"// @ts-ignore legacy"}

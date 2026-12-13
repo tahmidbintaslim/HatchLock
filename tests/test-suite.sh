@@ -342,6 +342,15 @@ grep -q 'Inline exceptions are disabled' "$TMP_DIR/cursor-stderr" \
 printf '%s\n' "$WAIVED" >"$OUT_DIR/example.ts"
 HATCHLOCK_ALLOW_INLINE=0 cursor_write "$WAIVED"$'\nfoo(2)' | jq -e '.permission == "allow"' >/dev/null \
   || fail "Cursor must preserve unchanged exceptions"
+printf '// @ts-ignore legacy\r\nrun();\r\n' >"$OUT_DIR/example.ts"
+cursor_write $'// @ts-ignore legacy\nrun(1);\n' | jq -e '.permission == "allow"' >/dev/null \
+  || fail "Cursor should preserve existing directives across CRLF to LF conversion"
+cursor_status=0
+cursor_write $'// @ts-ignore legacy\nrun(1);\n// @ts-ignore legacy\nrun(2);\n' \
+  >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+[[ "$cursor_status" -eq 2 ]] || fail "Cursor must still block a copied directive"
+[[ "$(grep -E '^[0-9]+:' "$TMP_DIR/cursor-stderr")" == '3:// @ts-ignore legacy' ]] \
+  || fail "Cursor should report only the added directive on line 3"
 echo "  [PASS] Cursor installed hook returns JSON allow or blocks with exit 2"
 
 # Google Antigravity adapter: JSON in, JSON out, always exit 0

@@ -58,6 +58,8 @@ fi
 if [[ -n "$MATCHES" && -n "$OLD" ]]; then
   # Each existing line can exempt just one occurrence. Keep the new line number.
   REMAINING=$(awk '
+    # Ignore the CR in CRLF on both inputs, preserving all other whitespace.
+    { sub(/\r$/, "") }
     FILENAME == ARGV[1] { old[$0]++; next }
     { line = $0; sub(/^[0-9]+:/, "", line) }
     old[line] > 0 { old[line]--; next }

@@ -39,6 +39,17 @@ Ask Cline to call `check_suppressions` twice with `path` set to `example.ts`. Us
 
 If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
 
+## Optional local source setup for the Cline extension
+
+For staged review, use this option instead of npm 1.3.1 or hosted MCP. From the root of a trusted HatchLock checkout with Node 20+, Bash, jq and recent Git with `--no-lazy-fetch`, run the following.
+
+```sh
+npm ci --prefix mcp --include=dev
+node mcp/setup.mjs
+```
+
+The second command tests synthetic snippets and staged changes in a temporary project. It prints the server settings after the checks pass. Merge only the generated `hatchlock` entry into the extension's existing `mcpServers`. Keep automatic approvals off. Restart the server and confirm that five tools appear, including `review_staged`. Use the local snippet examples above to verify the connection inside Cline.
+
 ## Hosted snippet checks
 
 For a read-only check of snippets you choose to send to HatchLock, use the hosted connection. It requires no npm package or token.

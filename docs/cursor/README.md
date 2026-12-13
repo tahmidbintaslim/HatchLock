@@ -28,13 +28,16 @@ npx -y hatchlock-mcp@1.3.1 </dev/null
 
 The local configuration runs npx with `--offline` so Cursor can start the server even if its subprocess cannot reach npm. If npm reports a cache miss, repeat the download and verify the npm cache location. Run this from the consuming project, outside HatchLock’s own `mcp/` package directory.
 
-**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git with `--no-lazy-fetch` support. Install dependencies from the checkout root.
+**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git with `--no-lazy-fetch` support. From the checkout root, install dependencies and generate settings for this machine.
 
 ```sh
-npm ci --prefix mcp
+npm ci --prefix mcp --include=dev
+node mcp/setup.mjs
 ```
 
-In [source.json](source.json), replace `/absolute/path/to/HatchLock/mcp/index.mjs` with the absolute path to that checkout’s `mcp/index.mjs`. Keep it as one JSON string even if it contains spaces. Keep machine-specific paths out of shared commits. Restart the server after updating the checkout.
+The second command starts the local server in a temporary project. It checks tool discovery, a flagged and clean snippet, and a staged change before and after a fix. When those checks pass, it prints JSON with absolute paths for Node and HatchLock. Merge only the `hatchlock` entry into your project’s `.cursor/mcp.json`. Do not redirect output over your settings. The command leaves editor settings untouched.
+
+For manual setup use [source.json](source.json) and replace the placeholder with the absolute path to `mcp/index.mjs`. Keep machine-specific paths out of shared commits. Restart the server after changing the checkout. Check the connection in Cursor too, since it may have a different PATH.
 
 ### Check the connection
 

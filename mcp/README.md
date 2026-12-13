@@ -97,7 +97,7 @@ npm ci --prefix mcp --include=dev
 node mcp/setup.mjs
 ```
 
-Setup uses the dev dependency for an MCP client. It checks discovery, two synthetic snippets and the Git index in a temporary project. It prints local JSON only on success. Merge just the `hatchlock` entry into your editor’s `mcpServers` after checking for an existing entry. Keep these absolute paths private. If Node or the checkout moves, regenerate the settings. The source command does not install an editor plugin or change your settings.
+Setup uses the dev dependency for an MCP client. It calls all five tools in a temporary project. It checks two synthetic snippets, a clean shell file, an unchanged Git project, toolchain diagnostics and staged edits. It does not run your project’s compilers. After pulling updates, restart the server to load the checkout’s current scripts and skills, even if you previously ran `npm pack`. It prints local JSON only on success. Merge just the `hatchlock` entry into your editor’s `mcpServers` after checking for an existing entry. Keep these absolute paths private. If Node or the checkout moves, regenerate the settings. The source command does not install an editor plugin or change your settings.
 
 ### Verify the editor connection
 

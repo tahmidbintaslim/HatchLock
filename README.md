@@ -186,7 +186,7 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | **Claude Code** | `claude plugin marketplace add tahmidbintaslim/HatchLock`, then `claude plugin install hatchlock@hatchlock-marketplace` | Everything |
 | **GitHub Copilot CLI** | `copilot plugin marketplace add tahmidbintaslim/HatchLock`, then `copilot plugin install hatchlock@hatchlock-marketplace` | Six skills, six LSP configurations, and Bash hooks for file-tool guardrails and compiler checks |
 | **Cursor Agent plugin** | [Load a checkout with `--plugin-dir`](docs/cursor/README.md#try-the-plugin-from-source) | Write hook, six skills and a rule |
-| **Cursor MCP** | [Connect hosted or local](docs/cursor/README.md#connect-one-mcp-server) | One hosted snippet tool or four local npm tools, called on request |
+| **Cursor MCP** | [Connect hosted or local](docs/cursor/README.md#connect-one-mcp-server) | One hosted snippet tool, four local npm tools or five from source including [staged review](docs/cursor/README.md#review-staged-changes) |
 | **Grok Build** | `grok plugin marketplace add tahmidbintaslim/HatchLock` | Blocking before writes, skills |
 | **Devin (Windsurf)** | `devin plugins install tahmidbintaslim/HatchLock` | Everything |
 | **JetBrains Junie** | `/extensions marketplace add https://github.com/tahmidbintaslim/HatchLock` | Everything |

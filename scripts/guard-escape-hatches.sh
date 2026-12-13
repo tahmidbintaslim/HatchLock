@@ -30,8 +30,10 @@ esac
 # Per-language patterns (POSIX ERE, portable to BSD grep).
 # Match the complete any token in casts, including array types and chained assertions.
 TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+as[[:space:]]|[[:space:]]*([]);,.}]|\[[[:space:]]*\]|/[/*]|[|&]([^|&]|$)|$))|\)[[:space:]]*:[[:space:]]*any[[:space:]]*\{|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
+# Direct, single-line type aliases. Require a declaration, not a value assignment.
+TS_ALIAS='^[[:space:]]*(export[[:space:]]+)?(declare[[:space:]]+)?type[[:space:]]+[A-Za-z_$][A-Za-z0-9_$]*[[:space:]]*=[[:space:]]*any[[:space:]]*([;|&]|\[[[:space:]]*\]|/[/*]|$)'
 case "$EXT" in
-  ts|tsx|mts|cts|js|jsx|mjs|cjs|vue) PATTERN=$TS ;;
+  ts|tsx|mts|cts|js|jsx|mjs|cjs|vue) PATTERN="$TS|$TS_ALIAS" ;;
   py|pyi|ipynb) PATTERN='#[[:space:]]*(type|pyright):[[:space:]]*ignore' ;;
   php)      PATTERN='@(phpstan-ignore|psalm-suppress)' ;;
   rs)       PATTERN='#!?\[allow\((dead_code|unused)' ;;

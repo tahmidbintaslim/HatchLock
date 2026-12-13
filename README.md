@@ -82,6 +82,8 @@ HatchLock checks code at three points:
 | Rust | `#[allow(dead_code)]`, `#[allow(unused…)]` |
 | Go | `//nolint` |
 
+Changing `type User = { id: number };` to `type User = any;` lets callers pass a string where a user object is required. The hosted checker and current source flag new single-line aliases like this. Keep the contract and fix the caller. This check covers direct aliases with simple names. It does not resolve aliases across files or parse generic declarations.
+
 A TypeScript double assertion like `raw as any as User` can silence a compiler error without checking the value. HatchLock flags this pattern and array assertions like `raw as any[]` on a single line. Validate the incoming data before using it. The checker matches text and can also flag examples in comments or strings.
 
 HatchLock checks only **new** suppressions. The source hooks and hosted checker cover TypeScript modules (`.mts` and `.cts`) and skip declaration files (`.d.ts`, `.d.mts` and `.d.cts`).

@@ -69,7 +69,7 @@ node /absolute/path/to/HatchLock/mcp/review.mjs
 {"checked":2,"skipped":0,"count":1,"findings":[{"path":"src/api.ts","line":14,"kind":"exception"}]}
 ```
 
-Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding deleted, unstaged and untracked changes. It skips unsupported file types, symlinks and submodules. It compares exact lines per path, so a rename or whitespace change can surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
+Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding deleted, unstaged and untracked changes. It skips unsupported file types, symlinks and submodules. An exact Git rename keeps existing suppressions when the extension and rules stay the same. Renaming a declaration file to a checked source file triggers a fresh scan. A move with edits or a whitespace change can still surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
 
 The first 50 locations are shown with the full count. Limits are 100 supported files, 1 MiB per Git output, 16 MiB across blobs and a 15-second budget for Git operations. Invalid UTF-8, binary content in supported files and conflicts can make the review incomplete. The scan uses patterns and can match examples in strings or comments.
 

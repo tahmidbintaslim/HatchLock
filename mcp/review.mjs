@@ -1,6 +1,6 @@
 // Review Git objects, never working-tree files or a project's compiler scripts.
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { suppressionPattern } from './hosted/suppressions.js';
 
@@ -15,7 +15,7 @@ export function reviewStaged(cwd) {
   }
   const decode = bytes => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   const records = decode(git('diff', '--cached', '--raw', '-z', '--no-abbrev',
-    '--no-renames', '--no-ext-diff', '--no-textconv', '--diff-filter=d', '--')).split('\0');
+    '--find-renames=100%', '--no-ext-diff', '--no-textconv', '--diff-filter=d', '--')).split('\0');
   const report = { checked: 0, skipped: 0, count: 0, findings: [] };
   let budget = 16 * 1024 * 1024;
   function lines(id) {
@@ -24,24 +24,30 @@ export function reviewStaged(cwd) {
     if (budget < 0 || bytes.includes(0)) throw new Error('Unsupported input');
     return decode(bytes).split(/\r?\n/);
   }
-  for (let i = 0; i < records.length - 1; i += 2) {
-    const [oldMode, mode, before, after, status] = records[i].slice(1).split(' ');
-    const path = records[i + 1];
-    if (!['A', 'M', 'T'].includes(status)) throw new Error('Incomplete Git index');
+  for (let i = 0; i < records.length - 1;) {
+    const [oldMode, mode, before, after, status] = records[i++].slice(1).split(' ');
+    // Raw -z rename records have two paths. Only exact moves share a baseline.
+    const previous = records[i++];
+    const path = status === 'R100' ? records[i++] : previous;
+    if (!['A', 'M', 'T', 'R100'].includes(status)) throw new Error('Incomplete Git index');
     const pattern = suppressionPattern(path);
     if (!mode.startsWith('100') || !pattern) {
       report.skipped++;
       continue;
     }
     if (++report.checked > 100) throw new Error('Too many files');
+    // Read even an unchanged blob so size, binary and UTF-8 checks still apply.
+    const proposed = lines(after);
+    if (status === 'R100' && before === after && oldMode.startsWith('100') &&
+        extname(previous) === extname(path) && suppressionPattern(previous) === pattern) continue;
     // Consume old occurrences individually. Moving a line is fine, copying it is new.
     const existing = new Map();
-    if (oldMode.startsWith('100')) {
+    if (status !== 'R100' && oldMode.startsWith('100')) {
       for (const line of lines(before)) {
         if (pattern.test(line)) existing.set(line, (existing.get(line) ?? 0) + 1);
       }
     }
-    for (const [index, line] of lines(after).entries()) {
+    for (const [index, line] of proposed.entries()) {
       if (!pattern.test(line)) continue;
       if (existing.get(line)) {
         existing.set(line, existing.get(line) - 1);

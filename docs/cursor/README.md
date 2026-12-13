@@ -35,7 +35,7 @@ npm ci --prefix mcp --include=dev
 node mcp/setup.mjs
 ```
 
-The second command starts the local server in a temporary project. It checks tool discovery, a flagged and clean snippet, and a staged change before and after a fix. When those checks pass, it prints JSON with absolute paths for Node and HatchLock. Merge only the `hatchlock` entry into your project’s `.cursor/mcp.json`. Do not redirect output over your settings. The command leaves editor settings untouched.
+The second command starts the local server in a temporary project. It calls all five tools, including a check of a clean shell file and a staged change before and after a fix. When those checks pass, it prints JSON with absolute paths for Node and HatchLock. Merge only the `hatchlock` entry into your project’s `.cursor/mcp.json`. Do not redirect output over your settings. The command leaves editor settings untouched.
 
 For manual setup use [source.json](source.json) and replace the placeholder with the absolute path to `mcp/index.mjs`. Keep machine-specific paths out of shared commits. Restart the server after changing the checkout. Check the connection in Cursor too, since it may have a different PATH.
 

@@ -12,10 +12,11 @@ import { reviewStaged, incomplete } from './review.mjs';
 import * as z from 'zod';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// Published package carries its own copies (see prepack); in the repo, use ../scripts and ../skills.
-const pick = (name) => (existsSync(join(here, name)) ? join(here, name) : join(here, '..', name));
-const SCRIPTS = pick('scripts');
-const SKILLS = pick('skills');
+// setup.mjs is source-only. npm pack leaves ignored copies in mcp/ that
+// can be older than the checkout. Installed packages use only bundled files.
+const root = existsSync(join(here, 'setup.mjs')) ? dirname(here) : here;
+const SCRIPTS = join(root, 'scripts');
+const SKILLS = join(root, 'skills');
 const VERSION = '1.3.1';
 
 // Run one HatchLock script with a hook-style JSON payload on stdin.

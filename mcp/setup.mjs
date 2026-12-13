@@ -36,6 +36,17 @@ try {
     const result = await call('check_suppressions', { path, old_text: '', new_text });
     if (result.status !== expected) throw new Error(expected);
   }
+  step = 'Check that the local verification scripts match this checkout.';
+  const project = await call('verify_project', { project_dir: cwd });
+  if (project.status !== 'unchanged') throw new Error('empty project');
+  const shell = join(cwd, 'sample.sh');
+  writeFileSync(shell, '#!/usr/bin/env bash\necho ok\n');
+  const file = await call('verify_file', { project_dir: cwd, path: shell });
+  if (file.status !== 'passed') throw new Error('clean file');
+  const doctor = await client.callTool({ name: 'doctor', arguments: { project_dir: cwd } });
+  if (doctor.isError || !doctor.content.some(item => item.type === 'text' && item.text.includes('shell'))) {
+    throw new Error('shell diagnostics');
+  }
   step = 'Check that Git can stage and read files in the temporary directory.';
   writeFileSync(path, flagged);
   git('add', 'sample.ts');
@@ -45,7 +56,7 @@ try {
   git('add', 'sample.ts');
   const after = await call('review_staged', { project_dir: cwd });
   if (after.checked !== 1 || after.count !== 0) throw new Error('staged fix');
-  console.error('Found five tools. Snippet and staged checks passed in a temporary project.');
+  console.error('Verified all five tools in a temporary project.');
   console.error('Merge only the hatchlock entry into your editor settings. Keep existing servers.');
   console.log(JSON.stringify({ mcpServers: { hatchlock: server } }, null, 2));
 } catch {

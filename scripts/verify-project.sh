@@ -28,7 +28,7 @@ run() { # run <label> <cmd...>: append output of failing commands to REPORT
   REPORT+="== $label =="$'\n'"$out"$'\n'
 }
 
-if ! lang_disabled typescript && changed 'ts|tsx|js|jsx|mjs|cjs|vue' && [[ -f tsconfig.json && -x node_modules/.bin/tsc ]]; then
+if ! lang_disabled typescript && changed 'ts|tsx|mts|cts|js|jsx|mjs|cjs|vue' && [[ -f tsconfig.json && -x node_modules/.bin/tsc ]]; then
   # Keep the incremental build-info file out of the user's repo.
   CACHE="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}"
   BUILDINFO="$CACHE/hatchlock-$(cksum <<<"$ROOT" | cut -d' ' -f1).tsbuildinfo"

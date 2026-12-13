@@ -175,6 +175,11 @@ chmod +x "$REPO/node_modules/.bin/tsc"
 git -C "$REPO" add -A && git -C "$REPO" -c user.email=t@t -c user.name=t commit -qm init
 CLAUDE_PROJECT_DIR="$REPO" stop 0 "Clean git tree: no project check"  '{"stop_hook_active":false}'
 CLAUDE_PROJECT_DIR="$OUT_DIR" stop 0 "Non-git dir: no project check"   '{"stop_hook_active":false}'
+for ext in mts cts; do
+  echo 'export const n: number = "s";' > "$REPO/a.$ext"
+  CLAUDE_PROJECT_DIR="$REPO" stop 2 "Changed .$ext alone triggers tsc" '{}'
+  rm "$REPO/a.$ext"
+done
 printf 'export const n: number = "s";\n' > "$REPO/a.ts"
 HATCHLOCK_DISABLED_LANGUAGES="TypeScript" CLAUDE_PROJECT_DIR="$REPO" stop 0 "Opt-out: typescript disabled skips tsc" '{"stop_hook_active":false}'
 CLAUDE_PROJECT_DIR="$REPO" stop 2 "Changed .ts with tsc errors fed back" '{"stop_hook_active":false}'
@@ -299,9 +304,18 @@ CURSOR_COMMAND=$(jq -er '.hooks.preToolUse[] | select(.matcher == "Write") | .co
   || fail "Cursor hooks must guard Write"
 cursor_write() {
   local payload
-  payload=$(jq -nc --arg f "$OUT_DIR/example.ts" --arg c "$1" '{tool_name:"Write",tool_input:{file_path:$f,contents:$c}}')
+  payload=$(jq -nc --arg f "$OUT_DIR/example.${2:-ts}" --arg c "$1" '{tool_name:"Write",tool_input:{file_path:$f,contents:$c}}')
   (cd "$OUT_DIR" && CURSOR_PLUGIN_ROOT="$CURSOR_ROOT" bash -c "$CURSOR_COMMAND" <<<"$payload")
 }
+for ext in mts cts; do
+  cursor_status=0
+  cursor_write 'export const x = raw as any;' "$ext" >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+  [[ "$cursor_status" -eq 2 ]] || fail "Cursor missed a new suppression in .$ext"
+  cursor_write 'declare const x: any;' "d.$ext" | jq -e '.permission == "allow"' >/dev/null \
+    || fail "Cursor should skip .d.$ext declarations"
+  HATCHLOCK_DISABLED_LANGUAGES=typescript cursor_write 'const x = raw as any;' "$ext" | jq -e '.permission == "allow"' >/dev/null \
+    || fail "TypeScript opt-out must include .$ext"
+done
 cursor_write 'const x: number = 1;' | jq -e '.permission == "allow"' >/dev/null || fail "Cursor clean write needs JSON allow"
 cursor_status=0
 cursor_write 'const x = y as any;' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?

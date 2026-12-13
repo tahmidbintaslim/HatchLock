@@ -47,6 +47,18 @@ for (const scenario of [...cases.positive, ...cases.negative]) {
   });
 }
 
+test("checks TypeScript modules and skips ambient declarations", async () => {
+  for (const filename of ["user.mts", "user.cts", "user.d.mts", "user.d.cts", "user.d.ts"]) {
+    const response = await request("tools/call", {
+      name: "check_suppressions", arguments: { filename, proposed: "export const x: any = 42;" },
+    });
+    const expected = filename.includes(".d.")
+      ? { status: "unsupported", count: 0, lines: [] }
+      : { status: "found", count: 1, lines: [1] };
+    assert.deepEqual((await response.json()).result.structuredContent, expected, filename);
+  }
+});
+
 test("flags new any casts in chains, arrays and before comments", async () => {
   const original = "const legacy = raw as any as User;";
   const proposed = [

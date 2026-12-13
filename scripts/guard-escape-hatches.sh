@@ -11,15 +11,19 @@ command -v jq >/dev/null 2>&1 || exit 0
 FILE_PATH=$(jq -r '(.tool_input // .toolInput // {}) as $t | $t.file_path // $t.filePath // $t.notebook_path // $t.notebookPath // empty' <<<"$PAYLOAD")
 # shellcheck source=scripts/lang.sh
 . "$(dirname "$0")/lang.sh"
-EXT=$(tr '[:upper:]' '[:lower:]' <<<"${FILE_PATH##*.}")
+LOWER_NAME=$(tr '[:upper:]' '[:lower:]' <<<"${FILE_PATH##*/}")
+EXT=${LOWER_NAME##*.}
 lang_disabled "$(lang_of "$FILE_PATH")" && exit 0
-[[ "$FILE_PATH" == *.d.ts ]] && exit 0  # ambient declarations legitimately use `any`
+# Ambient declarations legitimately use `any`.
+case "$LOWER_NAME" in
+  *.d.ts|*.d.mts|*.d.cts) exit 0 ;;
+esac
 
 # Per-language patterns (POSIX ERE, portable to BSD grep).
 # Match the complete any token in casts, including array types and chained assertions.
 TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+as[[:space:]]|[[:space:]]*([]);,.}]|\[[[:space:]]*\]|/[/*]|$))|:[[:space:]]*any([[:space:]]*[]);,=|>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
 case "$EXT" in
-  ts|tsx|js|jsx|mjs|cjs|vue) PATTERN=$TS ;;
+  ts|tsx|mts|cts|js|jsx|mjs|cjs|vue) PATTERN=$TS ;;
   py|pyi|ipynb) PATTERN='#[[:space:]]*(type|pyright):[[:space:]]*ignore' ;;
   php)      PATTERN='@(phpstan-ignore|psalm-suppress)' ;;
   rs)       PATTERN='#!?\[allow\((dead_code|unused)' ;;

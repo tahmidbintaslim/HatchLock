@@ -3,7 +3,7 @@
 const typescript = /@ts-(?:ignore|expect-error|nocheck)|eslint-disable|(?:^|[^\p{L}\p{N}_])as\s+any(?=\s+as\s|\s*(?:[\]);,.}]|\[\s*\]|\/[/*]|$))|:\s*any(?=\s*(?:[\]);,=|>}\[]|$))|[<,]\s*any\s*[>,]/u;
 const python = /#\s*(?:type|pyright):\s*ignore/u;
 const patterns = new Map([
-  ...["ts", "tsx", "js", "jsx", "mjs", "cjs", "vue"].map(extension => [extension, typescript]),
+  ...["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs", "vue"].map(extension => [extension, typescript]),
   ...["py", "pyi", "ipynb"].map(extension => [extension, python]),
   ["php", /@(?:phpstan-ignore|psalm-suppress)/u],
   ["rs", /#!?\[allow\((?:dead_code|unused)/u],
@@ -14,7 +14,7 @@ const splitLines = text => text.split(/\r?\n/u);
 
 export function suppressionPattern(filename) {
   const extension = filename.split(".").pop().toLowerCase();
-  const pattern = filename.toLowerCase().endsWith(".d.ts") ? undefined : patterns.get(extension);
+  const pattern = /\.d\.[mc]?ts$/iu.test(filename) ? undefined : patterns.get(extension);
   return filename.includes(".") ? pattern : undefined;
 }
 

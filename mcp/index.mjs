@@ -126,21 +126,34 @@ server.registerTool(
   },
 );
 
+const projectMessages = new Map([
+  ['passed', 'The project checks that ran passed.'],
+  ['unchanged', 'Skipped. No changed files in this project.'],
+  ['not_git', 'Skipped. The project is outside a Git working tree.'],
+  ['no_checker', 'Skipped. No enabled project checker was available for the changed files.'],
+]);
+
 server.registerTool(
   'verify_project',
   {
     title: 'Run project compilers',
-    description: 'Call BEFORE saying a task is done. Runs project-wide checks (tsc, cargo check, go vet, ...) for languages with uncommitted git changes.',
+    description: 'Run project checks for languages with uncommitted changes. Compilers read the working tree. Only status passed confirms that checks ran and succeeded. Report unchanged, not_git or no_checker as skipped.',
     inputSchema: z.object({ project_dir: projectDirField }),
-    outputSchema: z.object({ passed: z.boolean() }),
+    outputSchema: z.object({
+      passed: z.boolean(),
+      status: z.enum(['passed', 'failed', 'unchanged', 'not_git', 'no_checker']),
+    }),
     annotations: readOnly,
   },
   async ({ project_dir }) => {
     const dir = projectOf(project_dir);
-    const r = run('verify-project.sh', { stop_hook_active: false }, dir);
+    const r = run('verify-project.sh', { stop_hook_active: false }, dir, ['--report-status']);
     if (!r) return checkFailed();
-    const passed = r.code !== 2;
-    return { content: text(passed ? 'Project checks passed (or nothing changed).' : r.err), structuredContent: { passed } };
+    const status = r.code === 2 ? 'failed' : r.out;
+    const message = status === 'failed' ? r.err : projectMessages.get(status);
+    if (!message) return checkFailed();
+    // Preserve the original non-blocking boolean for existing clients.
+    return { content: text(message), structuredContent: { passed: status !== 'failed', status } };
   },
 );
 

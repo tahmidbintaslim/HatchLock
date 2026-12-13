@@ -275,6 +275,36 @@ test('rejects a path outside the project for verify_file', async () => {
 });
 
 
+test('review_staged distinguishes exact renames from copies and newly checked files', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-rename-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd });
+  const review = async () => (await call('review_staged', { project_dir: cwd })).data;
+  git('init', '-q');
+  git('config', 'diff.renames', 'false');
+  const legacy = '// @ts-ignore legacy\nrun();\n';
+  writeFileSync(join(cwd, 'old file.ts'), legacy);
+  writeFileSync(join(cwd, 'legacy.d.ts'), 'declare const data: any;\n');
+  writeFileSync(join(cwd, 'example.txt'), '// @ts-ignore sample\n');
+  git('add', '.');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base');
+
+  git('mv', 'old file.ts', 'new file.ts');
+  assert.deepEqual(await review(), { checked: 1, skipped: 0, count: 0, findings: [] });
+  git('mv', 'legacy.d.ts', 'runtime.ts');
+  git('mv', 'example.txt', 'example.ts');
+  writeFileSync(join(cwd, 'z.ts'), '// @ts-ignore added\n');
+  git('add', '.');
+  assert.deepEqual((await review()).findings, ['example.ts', 'runtime.ts', 'z.ts'].map(
+    path => ({ path, line: 1, kind: 'suppression' }),
+  ));
+
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'move');
+  writeFileSync(join(cwd, 'copy.ts'), legacy);
+  git('add', 'copy.ts');
+  assert.deepEqual((await review()).findings, [{ path: 'copy.ts', line: 1, kind: 'suppression' }]);
+});
+
 test('review_staged audits the index across languages without returning source', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-index-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

@@ -333,6 +333,11 @@ done
 cursor_status=0
 cursor_write 'function parse(raw: unknown): any { return raw; }' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
 [[ "$cursor_status" -eq 2 ]] || fail "Cursor missed an explicit any return type"
+cursor_status=0
+cursor_write 'export type User = any;' >"$TMP_DIR/cursor-stdout" 2>"$TMP_DIR/cursor-stderr" || cursor_status=$?
+[[ "$cursor_status" -eq 2 ]] || fail "Cursor missed an explicit any type alias"
+cursor_write 'export type User = { id: number };' | jq -e '.permission == "allow"' >/dev/null \
+  || fail "Cursor should allow a concrete type alias"
 cursor_write 'function parse(raw: unknown): unknown { return raw; }' | jq -e '.permission == "allow"' >/dev/null \
   || fail "Cursor should allow unknown return types"
 cursor_write 'const x = raw as anything;' | jq -e '.permission == "allow"' >/dev/null \

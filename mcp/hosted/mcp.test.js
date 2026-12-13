@@ -147,3 +147,25 @@ test("rejects snippets over the published input limit", async () => {
   const body = await response.json();
   assert.ok(body.error || body.result?.isError);
 });
+
+test("checks direct any aliases without flagging old lines or longer identifiers", async () => {
+  const original = "type Legacy = any;";
+  const proposed = [
+    original,
+    "export type User = any;",
+    "  type Items=any[]",
+    "type Result = unknown;",
+    "type Item = anything;",
+    "type Valid = anyValue;",
+    "// type Example = any;",
+    "const type = any;",
+    "type Choice = any | null;",
+    "type WithNote = any // temporary",
+  ].join("\n");
+  const response = await request("tools/call", {
+    name: "check_suppressions", arguments: { filename: "user.ts", original, proposed },
+  });
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 4, lines: [2, 3, 9, 10],
+  });
+});

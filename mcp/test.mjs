@@ -398,3 +398,32 @@ test('review_staged audits the index across languages without returning source',
   assert.equal(error.isError, true);
   assert.match(error.content[0].text, /incomplete/);
 });
+
+test('direct any aliases are reported by local snippets and staged review', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-alias-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd });
+  git('init', '-q');
+  const path = join(cwd, 'user.ts');
+  const old_text = 'type Legacy = any;\n';
+  writeFileSync(path, old_text);
+  git('add', 'user.ts');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'baseline');
+  const new_text = old_text + [
+    'export type User = any;',
+    'type Safe = unknown;',
+    'type Collection = any[];',
+    'type Value = anything;',
+    '// type Example = any;',
+    'type UserId = string;',
+  ].join('\n');
+  const check = await call('check_suppressions', { path, old_text, new_text });
+  assert.equal(check.data.blocked, true);
+  assert.match(check.text, /2:export type User/);
+  assert.match(check.text, /4:type Collection/);
+  assert.doesNotMatch(check.text, /Legacy|Safe|Value|Example|UserId/);
+  writeFileSync(path, new_text);
+  git('add', 'user.ts');
+  const review = await call('review_staged', { project_dir: cwd });
+  assert.deepEqual(review.data.findings, [2, 4].map(line => ({ path: 'user.ts', line, kind: 'suppression' })));
+});

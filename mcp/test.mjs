@@ -222,10 +222,35 @@ test('verify_file passes a clean file', async () => {
   assert.equal(r.data.passed, true);
 });
 
-test('verify_project passes outside a git repo', async () => {
-  const empty = mkdtempSync(join(tmpdir(), 'hatchlock-empty-'));
-  const r = await call('verify_project', { project_dir: empty });
-  assert.equal(r.data.passed, true);
+test('verify_project distinguishes skipped checks from a first staged change', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-first-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd });
+  const verify = async (status) => {
+    const r = await call('verify_project', { project_dir: cwd });
+    assert.deepEqual(r.data, { passed: status !== 'failed', status });
+    if (['not_git', 'unchanged', 'no_checker'].includes(status)) {
+      assert.match(r.text, /Skipped/);
+      assert.doesNotMatch(r.text, /passed/);
+    }
+    return r.text;
+  };
+  await verify('not_git');
+  git('init', '-q');
+  await verify('unchanged');
+  writeFileSync(join(cwd, 'tsconfig.json'), '{}');
+  writeFileSync(join(cwd, 'sample.ts'), 'const n: number = "3";\n');
+  writeFileSync(join(cwd, '.gitignore'), 'node_modules/\n');
+  git('add', '.');
+  await verify('no_checker');
+  const bin = join(cwd, 'node_modules', '.bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'tsc'), '#!/bin/sh\necho TS2322 >&2\nexit 2\n', { mode: 0o755 });
+  assert.match(await verify('failed'), /TS2322/);
+  writeFileSync(join(bin, 'tsc'), '#!/bin/sh\nexit 0\n');
+  await verify('passed');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'first');
+  await verify('unchanged');
 });
 
 test('doctor reports the project languages', async () => {

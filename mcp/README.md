@@ -33,6 +33,16 @@ The current source checkout returns `status` alongside `blocked`. Only `clear` m
 
 Published npm 1.3.1 returns only `blocked`. Its false result alone cannot tell you whether a check ran. The [hosted tool](https://hatchlock.tahmid.space/docs/) uses its own result format.
 
+### Did a project check run?
+
+In the source checkout, call `verify_project` with the project directory and read `status`. The tool considers staged, unstaged and untracked changes, including files staged before the first commit. Compilers read **the current files on disk**. Use `review_staged` separately to inspect the Git index for suppression patterns.
+
+- `passed` means at least one project check ran and all checks that ran succeeded.
+- `failed` includes compiler feedback.
+- `unchanged`, `not_git` and `no_checker` mean no check ran. Check for local changes, a Git working tree and enabled project tools.
+
+The compatibility boolean `passed` remains true for skips. Only the status distinguishes those from a completed check. Published npm 1.3.1 lacks this field.
+
 ### Checking a partial edit with the local server
 
 In this checkout, pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.

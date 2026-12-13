@@ -11,19 +11,36 @@ command -v jq >/dev/null 2>&1 || exit 0
 # Already continuing because of this hook: don't trap Claude in a loop.
 [[ "$(jq -r '.stop_hook_active // .stopHookActive // false' <<<"$PAYLOAD")" == "true" ]] && exit 0
 
+# Stop hooks keep silent success. Local MCP callers also need to know if any
+# compiler actually ran. An absent status signals an incomplete check.
+mode=${1:-}
+finish() {
+  if [[ "$mode" == --report-status ]]; then printf '%s\n' "$1"; fi
+  exit 0
+}
+
 ROOT="${CLAUDE_PROJECT_DIR:-${GROK_WORKSPACE_ROOT:-$PWD}}"
 cd "$ROOT" 2>/dev/null || exit 0
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
+command -v git >/dev/null 2>&1 || exit 0
+[[ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" == true ]] || finish not_git
 
-# --relative: paths relative to $ROOT even when it is a monorepo subdirectory.
-CHANGED=$( { git diff --name-only --relative HEAD 2>/dev/null || git diff --name-only --relative; git ls-files --others --exclude-standard; } | sort -u)
-[[ -n "$CHANGED" ]] || exit 0
+# --cached includes the entire index before the first commit. Keep paths
+# relative to the selected project, including in a monorepo.
+changed_paths() {
+  git diff --cached --name-only --relative -- &&
+    git diff --name-only --relative -- &&
+    git ls-files --others --exclude-standard
+}
+CHANGED=$(changed_paths | sort -u) || exit 0
+[[ -n "$CHANGED" ]] || finish unchanged
 changed() { grep -qE "\.($1)$" <<<"$CHANGED"; }
 has() { command -v "$1" >/dev/null 2>&1; }
 
 REPORT=""
+RESULT=no_checker
 run() { # run <label> <cmd...>: append output of failing commands to REPORT
   local label=$1 out; shift
+  RESULT=passed
   out=$("$@" 2>&1) && return 0
   REPORT+="== $label =="$'\n'"$out"$'\n'
 }
@@ -63,7 +80,7 @@ if ! lang_disabled terraform && changed 'tf|tfvars' && has terraform; then
   done < <(grep -E '\.(tf|tfvars)$' <<<"$CHANGED" | while IFS= read -r f; do dirname "$f"; done | sort -u)
 fi
 
-[[ -z "$REPORT" ]] && exit 0
+[[ -z "$REPORT" ]] && finish "$RESULT"
 
 FEEDBACK=$(head -n 40 <<<"$REPORT" | head -c 7800)
 {

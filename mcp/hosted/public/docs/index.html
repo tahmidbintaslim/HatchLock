@@ -34,6 +34,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/review.css">
+    <script type="module" src="/review.js"></script>
   </head>
   <body>
     <a class="skip btn" href="#main">Skip to content</a>
@@ -59,8 +61,7 @@
         <p class="eyebrow">Developer documentation</p>
         <h1>Connect HatchLock</h1>
         <p class="lede">
-          Install the MCP server, inspect a proposed change and interpret the
-          response.
+          Use the hosted checker for small snippets. Choose local tools if code must stay on your machine.
         </p>
       </div>
       <div class="wrap body guide">
@@ -74,15 +75,13 @@
         </nav>
         <article class="article">
           <section id="connect">
-            <h2>Connect a client</h2>
-            <p>
-              Choose Streamable HTTP and no authentication for the public checker.
-              Use <a href="#local">local tools</a> for code that must stay on your machine.
-            </p>
-            <div class="screen">
-              <div class="screen-head">Remote MCP URL</div>
+            <h2>Start with the hosted checker</h2>
+            <p>Copy the URL, choose your client and follow its steps. Use Streamable HTTP with no authentication. The connection adds a tool your agent can call on request.</p>
+            <div class="screen"><div class="screen-head">Remote MCP URL</div>
               <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
             </div>
+            <div class="jump"><a href="#claude">Claude.ai</a><a href="#editors">Claude Code</a><a href="#cursor">Cursor</a><a href="#cline">Cline</a></div>
+            <p>Want to see the result first? <a href="/hosted-demo/">Compare two edits in your browser.</a></p>
             <div class="sample-check">
               <h3>Test the hosted checker</h3>
               <p>
@@ -138,7 +137,7 @@ const n: number = 3;</code></pre>
               <pre><code>claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp
 claude mcp get hatchlock</code></pre>
             </div>
-            <p>In <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor">Cursor</a>,
+            <h3 id="cursor">Cursor</h3><p>In <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor">Cursor</a>,
               merge this entry with your existing servers. This adds an on-demand tool.
               The automatic Write hook requires the separate plugin.</p>
             <div class="screen">
@@ -151,7 +150,7 @@ claude mcp get hatchlock</code></pre>
   }
 }</code></pre>
             </div>
-            <p>
+            <h3 id="cline">Cline</h3><p>
               In <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/llms-install.md">Cline</a>,
               check for an existing connection before installing. Choose one transport per profile.
             </p>
@@ -289,6 +288,10 @@ claude mcp get hatchlock</code></pre>
                 servers.
               </li>
             </ul>
+            <h3 id="source">Review staged files with the source version</h3>
+            <p>The published npm 1.3.1 package has four tools. For the fifth tool, <code>review_staged</code>, follow the <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#review-staged-changes">local source setup</a>. In a trusted repository, stage your edits and ask your agent to run this check.</p>
+            <div class="screen"><div class="screen-head">Agent prompt</div><pre><code>Run HatchLock review_staged on this project. List new suppressions and exceptions by file and line. Report skipped files. Leave the index and working files unchanged.</code></pre></div>
+            <p>For a separate compiler check, run <code>verify_project</code>. It reads files on disk. In the source version, look for <code>status: passed</code> to confirm checks ran. A skipped check can also return <code>passed: true</code>.</p>
             <p>
               For plugin installation and supported hooks, see the
               <a href="https://github.com/tahmidbintaslim/HatchLock"

@@ -4,7 +4,11 @@
 
 # HatchLock
 
-HatchLock catches new type-checker and linter suppressions in AI-written edits. In Claude Code, a hook can block an edit that adds `@ts-ignore`, `as any`, or `# type: ignore`. Existing suppressions are allowed, so you can adopt HatchLock in a project with legacy code.
+**Did your coding agent fix the error or hide it?** Adding `// @ts-ignore` can make a type error disappear while the code still adds 1 to the string `"3"` and produces `"31"`. HatchLock flags the new comment so you can ask the agent to fix the value.
+
+[Try the live examples](https://hatchlock.tahmid.space/hosted-demo/) in TypeScript, Python and Go. No installation or account required.
+
+Use HatchLock if you want to catch new exceptions during agent edits while leaving existing ones alone. If your lint rules already do that when you need them to, you may not need another tool. Keep your compiler and tests.
 
 [Website](https://hatchlock.tahmid.space/) · [API and MCP docs](https://hatchlock.tahmid.space/docs/) · [Walkthrough](https://hatchlock.tahmid.space/hosted-demo/) · [Privacy](https://hatchlock.tahmid.space/privacy.html) · [Contact](https://hatchlock.tahmid.space/contact/) · [MIT license](LICENSE)
 
@@ -24,7 +28,7 @@ claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp
 
 Call `check_suppressions` with `filename`, `proposed` and optionally `original`. The filename selects language rules and the original snippet establishes which suppressions already exist. Adding `// @ts-ignore` on the first line of a TypeScript edit returns `{"status":"found","count":1,"lines":[1]}`.
 
-[Watch the demo](https://hatchlock.tahmid.space/hosted-demo/) · [Flagged snippet](https://hatchlock.tahmid.space/hosted-demo/flagged.png) · [Clean edit](https://hatchlock.tahmid.space/hosted-demo/clean.png) · [LLM reference](https://hatchlock.tahmid.space/llms.txt)
+[Run the demo](https://hatchlock.tahmid.space/hosted-demo/) · [Flagged snippet](https://hatchlock.tahmid.space/hosted-demo/flagged.png) · [Clean edit](https://hatchlock.tahmid.space/hosted-demo/clean.png) · [LLM reference](https://hatchlock.tahmid.space/llms.txt)
 
 For publisher-managed integrations, the hosted server also supports a token-checked MCPRush gateway and an OAuth resource for deployments with an identity provider. The [deployment guide](mcp/hosted/README.md) covers credentials, scopes and token rotation.
 

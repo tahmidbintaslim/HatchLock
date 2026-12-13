@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock demo — compare hosted MCP results</title>
+    <title>HatchLock demo — Try a live code review</title>
     <meta
       name="description"
-      content="Watch real hosted tool calls, inspect example results and download the video."
+      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
     />
     <meta name="theme-color" content="#24206b" />
     <link rel="canonical" href="https://hatchlock.tahmid.space/hosted-demo/" />
@@ -14,11 +14,11 @@
     <meta property="og:site_name" content="HatchLock" />
     <meta
       property="og:title"
-      content="HatchLock demo — compare hosted MCP results"
+      content="HatchLock demo — Try a live code review"
     />
     <meta
       property="og:description"
-      content="Watch real hosted tool calls, inspect example results and download the video."
+      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
     />
     <meta
       property="og:url"
@@ -37,6 +37,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/review.css" />
+    <script type="module" src="/review.js"></script>
   </head>
   <body>
     <a class="skip btn" href="#main">Skip to content</a>
@@ -58,59 +60,34 @@
       </div>
     </header>
     <main id="main">
-      <div class="wrap page-title">
-        <p class="eyebrow">Hosted MCP demo</p>
-        <h1>Watch the checker run.</h1>
-        <p class="lede">
-          Two real responses from the hosted service, using synthetic
-          TypeScript. The walkthrough has on-screen text and needs no audio.
-        </p>
-      </div>
-      <div class="wrap body">
-        <figure class="media">
-          <video
-            controls
-            playsinline
-            preload="metadata"
-            width="1120"
-            height="630"
-            poster="/hosted-demo/flagged.png"
-            aria-label="HatchLock hosted MCP walkthrough"
-          >
-            <source src="/hosted-demo/walkthrough.mp4" type="video/mp4" />
-            <a href="/hosted-demo/walkthrough.mp4">Download the walkthrough</a>
-          </video>
-        </figure>
-        <p class="caption">
-          <a href="/hosted-demo/walkthrough.mp4" download>Download MP4</a> ·
-          <a href="/docs/#api">Run the example from your terminal</a>
-        </p>
-        <h2>Results from the recording</h2>
-        <div class="panels demo-grid">
-          <figure class="shot">
-            <a href="/hosted-demo/flagged.png"
-              ><img
-                src="/hosted-demo/flagged.png"
-                alt="Proposed code with an added @ts-ignore; the tool reports a finding on line one"
-                width="1120"
-                height="630"
-                loading="lazy"
-            /></a>
-            <figcaption>
-              A new directive produced one finding on line 1.
-            </figcaption>
-          </figure>
-          <figure class="shot">
-            <a href="/hosted-demo/clean.png"
-              ><img
-                src="/hosted-demo/clean.png"
-                alt="A clean proposed edit returns zero findings and an empty list of line numbers"
-                width="1120"
-                height="630"
-                loading="lazy"
-            /></a>
-            <figcaption>The clean edit returned zero findings.</figcaption>
-          </figure>
+      <div class="wrap lab">
+        <p class="eyebrow">Interactive demo • No account required</p>
+        <h1>Which edit hides the error?</h1>
+        <p class="lede">Choose an example. Run both edits to see which one tells the checker to look away.</p>
+        <div id="lab" hidden>
+          <div class="choices" role="group" aria-label="Code example"></div>
+          <div class="bench">
+            <div class="filebar"><strong id="file"></strong><span>HatchLock / Code review</span></div>
+            <div class="pair">
+              <section><h2>01 &nbsp; Hide the error</h2><pre id="before"></pre><div id="left"></div></section>
+              <section><h2>02 &nbsp; Fix the cause</h2><pre id="after"></pre><div id="right"></div></section>
+            </div>
+            <div class="runbar">
+              <button id="run" class="btn">Run both edits →</button>
+              <span role="status" id="state">Only the two examples shown are sent to HatchLock.</span>
+            </div>
+          </div>
+          <div class="takeaway"><strong>What changed?</strong><p id="why"></p></div>
+        </div>
+        <noscript>Enable JavaScript for live checks or watch the video below.</noscript>
+        <div class="proof follow">
+          <div><p class="eyebrow">Watch the walkthrough</p>
+            <h2>Try it in your editor.</h2>
+            <p>The hosted checker looks for patterns. It doesn’t run code or prove the fix works. Use a compiler and tests to verify the result.</p>
+            <a class="btn" href="/docs/#connect">Set up HatchLock →</a>
+          </div>
+          <div><video controls playsinline preload="metadata" poster="/hosted-demo/flagged.png" aria-label="HatchLock code review walkthrough" src="/hosted-demo/walkthrough.mp4"></video>
+          <p class="caption"><a href="/hosted-demo/walkthrough.mp4" download>Download video</a> · <a href="/hosted-demo/flagged.png">Flagged edit</a> · <a href="/hosted-demo/clean.png">Correction</a></p></div>
         </div>
       </div>
     </main>

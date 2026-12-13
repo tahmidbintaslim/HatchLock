@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock — catch suppressed checks</title>
+    <title>HatchLock — Catch type errors hidden by AI edits</title>
     <meta
       name="description"
-      content="Review new type-checker suppressions in AI edits with the hosted MCP checker or run compiler checks locally."
+      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
     />
     <meta name="theme-color" content="#24206b" />
     <link rel="canonical" href="https://hatchlock.tahmid.space/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HatchLock" />
-    <meta property="og:title" content="HatchLock — catch suppressed checks" />
+    <meta property="og:title" content="HatchLock — Catch type errors hidden by AI edits" />
     <meta
       property="og:description"
-      content="Review new type-checker suppressions in AI edits with the hosted MCP checker or run compiler checks locally."
+      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
     />
     <meta property="og:url" content="https://hatchlock.tahmid.space/" />
     <meta
@@ -31,6 +31,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/review.css" />
+    <script type="module" src="/review.js"></script>
   </head>
   <body>
     <a class="skip btn" href="#main">Skip to content</a>
@@ -55,87 +57,76 @@
       <section class="hero">
         <div class="wrap hero-grid">
           <div>
-            <p class="eyebrow">Code review for AI agents</p>
-            <h1>Catch <span>suppressed checks.</span></h1>
-            <p class="lede">
-              See when an AI edit silences a checker. HatchLock flags new
-              suppressions and gives you the exact lines to review.
-            </p>
+            <p class="eyebrow">HatchLock • Open-source code review</p>
+            <h1>Did your AI fix the error <span>or hide it?</span></h1>
+            <p class="lede">HatchLock spots edits that tell a type checker or linter to ignore a problem. See which lines changed, then ask your coding agent to fix the cause.</p>
             <div class="actions">
-              <a class="btn" href="/docs/#connect"
-                >Connect HatchLock <span aria-hidden="true">→</span></a
-              ><a class="btn secondary" href="/hosted-demo/">Try the demo</a>
+              <a class="btn" href="/hosted-demo/">Try a code review →</a>
+              <a class="btn secondary" href="/docs/#connect">Connect your agent</a>
             </div>
           </div>
-          <figure class="visual">
-            <img
-              class="mascot"
-              src="/brand/mascot.webp"
-              width="1100"
-              height="733"
-              alt="HatchLock’s indigo turtle mascot with a padlock shell and two coral slashes"
-            />
-            <figcaption>
-              <span>check_suppressions</span
-              ><span>TypeScript · line 1 flagged</span>
-            </figcaption>
-          </figure>
+          <div class="preview">
+            <div class="filebar"><strong>cart.ts</strong><span>Proposed edit</span></div>
+            <pre><span class="add">+ // @ts-ignore</span>
+  const count: number = "3";
+  console.log(count + 1);</pre>
+            <div class="note"><b>Line 1 · New suppression</b>
+              <p>The comment hides a type error. Adding 1 to the string "3" still gives "31".</p></div>
+            <div class="repair"><b>Fix the value</b>
+              <pre>const count: number = 3;</pre>
+              <span>Now the result is 4.</span></div>
+          </div>
         </div>
       </section>
       <section class="wrap stack">
         <div class="sectionhead">
-          <h2>Choose where the check runs.</h2>
-          <p>
-            Compare two snippets over HTTPS, or let your agent run your own
-            compilers locally.
-          </p>
+          <h2>Where does it fit?</h2>
+          <p>Use HatchLock when you want to catch new shortcuts in an edit without flagging every old exception in a repository.</p>
         </div>
-        <div class="panels">
+        <div class="panels routes">
           <article class="card">
-            <p class="eyebrow">Hosted · Streamable HTTP</p>
-            <h3>Review a proposed edit</h3>
-            <p>
-              Send a filename and the relevant code. The read-only tool reports
-              new suppression patterns with line numbers, including
-              <code>@ts-ignore</code> and <code># type: ignore</code>.
-            </p>
-            <a class="textlink" href="/docs/#connect"
-              >Connect the hosted checker →</a
-            >
+            <p class="eyebrow">01 / Before an edit</p>
+            <h3>Stop an agent’s write</h3>
+            <p>The local plugin can block a supported write that adds a suppression. The agent sees the line and can try again. Shell commands can bypass this hook.</p>
+            <a class="textlink" href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">Try the Cursor plugin →</a>
           </article>
           <article class="card">
-            <p class="eyebrow">Local · stdio</p>
-            <h3>Verify a working tree</h3>
-            <p>
-              Run file and project checks with the compilers installed on your
-              machine. The local MCP package also includes the snippet checker
-              and a toolchain diagnostic.
-            </p>
-            <a class="textlink" href="/docs/#local"
-              >Install the local server →</a
-            >
+            <p class="eyebrow">02 / During review</p>
+            <h3>Compare two snippets</h3>
+            <p>Connect the hosted tool through MCP, the protocol agents use to call tools. Ask it to compare the original code with a proposed edit. It reports line numbers without opening your repository.</p>
+            <a class="textlink" href="/docs/#claude">Connect Claude →</a>
           </article>
+          <article class="card">
+            <p class="eyebrow">03 / Before a commit</p>
+            <h3>Check what Git will save</h3>
+            <p>The local source version checks staged files, including changes made from a terminal. It flags new suppressions and marks exceptions for human review.</p>
+            <a class="textlink" href="/docs/#source">Review staged files →</a>
+          </article>
+        </div>
+      </section>
+      <section class="wrap proof ask">
+        <div>
+          <p class="eyebrow">Your first check</p>
+          <h2>Ask your agent.</h2>
+          <p>After <a href="/docs/#connect">connecting the hosted tool</a>, paste this prompt in a chat. Expect a finding on line 1. Only share code you’re comfortable sending to the hosted server.</p>
+        </div>
+        <div class="screen">
+          <div class="screen-head">Try this prompt</div>
+          <pre><code>Use HatchLock’s check_suppressions on cart.ts.
+Show which line hides the error and suggest a fix.
+
+// @ts-ignore
+const count: number = "3";</code></pre>
         </div>
       </section>
       <section class="tint">
         <div class="wrap stack proof">
+          <img class="mascot" src="/brand/mascot.webp" width="1100" height="733" alt="HatchLock’s turtle with a padlock shell">
           <div>
-            <p class="eyebrow">From the walkthrough</p>
-            <h2>One comment can hide a broken type.</h2>
-            <p>
-              Run a proposed edit through the checker, inspect the flagged
-              line, then compare it with a clean edit.
-            </p>
-            <a class="textlink" href="/hosted-demo/"
-              >Open the live checker →</a
-            >
-          </div>
-          <div class="screen">
-            <div class="screen-head">sample.ts · proposed change</div>
-            <pre><code><span class="flag">// @ts-ignore</span>
-const value: number = input;</code></pre>
-            <div class="screen-head">check_suppressions · result</div>
-            <pre><code>{"status": "found", "count": 1, "lines": [1]}</code></pre>
+            <h2>Already using a linter?</h2>
+            <p>Keep it. If your existing rules catch new suppressions early enough, you may already have what you need.</p>
+            <p>HatchLock helps when you want feedback inside an agent’s editing loop or a focused review of new exceptions. It matches text, so examples in comments or strings can trigger a finding. A clean result doesn’t prove the code works.</p>
+            <a class="textlink" href="/hosted-demo/">See what the checker catches →</a>
           </div>
         </div>
       </section>

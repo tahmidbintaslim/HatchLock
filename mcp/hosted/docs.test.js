@@ -136,3 +136,20 @@ test("docs identify each failed sample and let the user retry", async () => {
     assert.match(status.textContent, fault ? new RegExp("Could not verify sample " + fault) : /2 of 2 passed/);
   }
 });
+
+test("every guide is in the sidebar and legacy setup links still resolve", () => {
+  const guides = [...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+  const sidebar = html.split('id="side"')[1].split("</nav>")[0];
+  const links = [...sidebar.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(links, guides);
+  assert.equal(new Set(guides).size, guides.length);
+  for (const id of ["connect", "connection-test", "claude", "cursor", "cline", "plugin", "api", "auth"]) {
+    assert.ok(guides.includes(id), id);
+  }
+  for (const file of ["index.html", "hosted-demo/index.html", "contact/index.html", "privacy.html", "llms.txt"]) {
+    const source = readFileSync(new URL("./public/" + file, import.meta.url), "utf8");
+    for (const [, id] of source.matchAll(/\/docs\/#([\w-]+)/g)) {
+      assert.ok(guides.includes(id), file + " links to unknown guide " + id);
+    }
+  }
+});

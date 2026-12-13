@@ -95,6 +95,24 @@ test('a missing project directory cannot produce a passing project check', async
   assert.match(result.content[0].text, /project directory/);
 });
 
+test('check_suppressions and review_staged agree on TypeScript module files', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-modules-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd });
+  for (const name of ['a.cts', 'b.mts', 'c.d.cts', 'd.d.mts']) {
+    const path = join(cwd, name);
+    const new_text = 'export declare const value: any;';
+    const check = await call('check_suppressions', { path, new_text });
+    assert.equal(check.data.blocked, !name.includes('.d.'), name);
+    writeFileSync(path, new_text);
+  }
+  execFileSync('git', ['add', '.'], { cwd });
+  const { data } = await call('review_staged', { project_dir: cwd });
+  assert.equal(data.checked, 2);
+  assert.equal(data.skipped, 2);
+  assert.deepEqual(data.findings, ['a.cts', 'b.mts'].map(path => ({ path, line: 1, kind: 'suppression' })));
+});
+
 test('local checks agree on chained casts and preserve legacy lines', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-cast-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

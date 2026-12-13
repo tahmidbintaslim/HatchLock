@@ -80,7 +80,7 @@ HatchLock checks code at three points:
 
 A TypeScript double assertion like `raw as any as User` can silence a compiler error without checking the value. HatchLock flags this pattern and array assertions like `raw as any[]` on a single line. Validate the incoming data before using it. The checker matches text and can also flag examples in comments or strings.
 
-Only **new** suppressions are blocked: ones already in the code Claude is editing are left alone. `.d.ts` declaration files are skipped.
+HatchLock checks only **new** suppressions. The source hooks and hosted checker cover TypeScript modules (`.mts` and `.cts`) and skip declaration files (`.d.ts`, `.d.mts` and `.d.cts`).
 
 **Genuinely need one?** Put `hatchlock-allow: <reason>` on the same line (the reason is required):
 

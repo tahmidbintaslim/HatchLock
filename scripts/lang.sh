@@ -5,7 +5,7 @@
 # the "Disabled languages" setting. Prints nothing for unknown extensions.
 lang_of() {
   case "$(tr '[:upper:]' '[:lower:]' <<<"${1##*.}")" in
-    ts|tsx|js|jsx|mjs|cjs|vue) echo typescript ;;
+    ts|tsx|mts|cts|js|jsx|mjs|cjs|vue) echo typescript ;;
     py|pyi|ipynb) echo python ;;
     rs) echo rust ;;
     go) echo go ;;

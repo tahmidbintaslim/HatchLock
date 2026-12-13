@@ -53,6 +53,8 @@ cursor-agent mcp list-tools hatchlock
 
 Repeat with `const x: number = 3;` to get zero findings or `blocked: false`. The optional baseline is `original` on hosted and `old_text` locally.
 
+With local source, also check `status`. Expect `blocked` then `clear`. Repeat the first example with `example.d.ts` and expect `unsupported`. That file was skipped. The published npm 1.3.1 tool lacks this status field.
+
 If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
 
 ## Review staged changes

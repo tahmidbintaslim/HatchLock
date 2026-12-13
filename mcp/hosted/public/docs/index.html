@@ -83,10 +83,11 @@
             <div class="jump"><a href="#claude">Claude.ai</a><a href="#editors">Claude Code</a><a href="#cursor">Cursor</a><a href="#cline">Cline</a></div>
             <p>Want to see the result first? <a href="/hosted-demo/">Compare two edits in your browser.</a></p>
             <div class="sample-check">
-              <h3>Test the hosted checker</h3>
+              <h3 id="connection-test">Test the hosted connection</h3>
               <p>
-                This sends only the two sample.ts snippets below to HatchLock.
-                It checks the server from this page. Verify your client separately.
+                This page connects to HatchLock, looks for the read-only tool and tests the two
+                sample snippets below. It sends no project files or account credentials.
+                After the check, try the same examples in your client.
               </p>
               <div class="screen">
                 <div class="screen-head">Sample 1 · expect a finding on line 1</div>
@@ -95,7 +96,7 @@ const n: number = "3";</code></pre>
                 <div class="screen-head">Sample 2 · expect zero findings</div>
                 <pre><code><span class="good">const n: number = 3;</span></code></pre>
               </div>
-              <button type="button" id="run-check" class="btn" hidden>Run both samples</button>
+              <button type="button" id="run-check" class="btn" hidden>Test connection and samples</button>
               <p role="status" id="check-status"></p>
               <noscript>Enable JavaScript to run the samples here, or use the API example below.</noscript>
             </div>
@@ -124,7 +125,9 @@ const n: number = 3;</code></pre>
             </div>
             <p>
               Expect line 1, then zero findings. A text answer without tool calls
-              doesn’t verify the connection. If the tool is missing, check
+              doesn’t verify the connection. If the tool is missing,
+              <a href="#connection-test">test the server here</a>. If that passes, check that
+              the connector is enabled in this chat and see
               <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Anthropic’s connector guide</a>.
             </p>
           </section>

@@ -298,6 +298,18 @@ pre 2 "Cursor Write payload (contents) is guarded" "$(jq -nc --arg f "$TMP_DIR/c
 CURSOR_ROOT="$TMP_DIR/cursor plugin"
 mkdir -p "$CURSOR_ROOT"
 cp -R .cursor-plugin .cursor hooks scripts skills assets "$CURSOR_ROOT/"
+# Exercise the user-facing diagnostic from a separate consumer project.
+probe="$CURSOR_ROOT/scripts/check-cursor.sh"
+(cd "$OUT_DIR" && bash "$probe") || fail "Installed Cursor check failed"
+mkdir -p "$TMP_DIR/no-jq"
+if PATH="$TMP_DIR/no-jq" "$BASH" "$probe" >"$TMP_DIR/probe" 2>&1; then
+  fail "Cursor check passed without jq"
+fi
+grep -q 'Install jq' "$TMP_DIR/probe" || fail "Cursor check did not explain missing jq"
+if HATCHLOCK_DISABLED_LANGUAGES=typescript bash "$probe" >"$TMP_DIR/probe" 2>&1; then
+  fail "Cursor check passed while TypeScript was disabled"
+fi
+grep -q 'Expected a denial' "$TMP_DIR/probe" || fail "Cursor check did not explain the skipped denial"
 CURSOR_MANIFEST="$CURSOR_ROOT/.cursor-plugin/plugin.json"
 CURSOR_HOOKS="$CURSOR_ROOT/$(jq -er '.hooks' "$CURSOR_MANIFEST")"
 [[ -f "$CURSOR_HOOKS" ]] || fail "Cursor manifest points to missing hooks: $CURSOR_HOOKS"

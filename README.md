@@ -123,7 +123,7 @@ Everything runs locally with tools you already have installed. A missing tool me
 | R | `parse(file=…)` | — |
 | Kotlin | — | — (no check; `kotlinc` is too slow for a hook) |
 
-Requires `jq`. Without it, every hook exits silently.
+Requires `jq`. Without it, hooks can silently skip checks. For the Cursor plugin, run `bash scripts/check-cursor.sh` from a trusted checkout to verify both allow and deny decisions before trying it in the editor.
 
 ---
 

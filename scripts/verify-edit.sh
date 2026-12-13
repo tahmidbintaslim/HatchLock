@@ -4,26 +4,34 @@
 # Exit 2 shows stderr to Claude; the edit itself has already landed.
 set -uo pipefail
 
+# Hooks stay silent on success. The local MCP adapter requests an explicit result.
+mode=${1:-}
+finish() {
+  if [[ "$mode" == --report-status ]]; then printf '%s\n' "$1"; fi
+  exit 0
+}
+
 PAYLOAD=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0
 
 FILE_PATH=$(jq -r '(.tool_input // .toolInput // {}) as $t | $t.file_path // $t.filePath // empty' <<<"$PAYLOAD")
-[[ -n "$FILE_PATH" && -f "$FILE_PATH" ]] || exit 0
+[[ -L "$FILE_PATH" ]] && finish symlink
+[[ -n "$FILE_PATH" && -f "$FILE_PATH" ]] || finish missing
 
 # Only check files inside the project; never follow "..".
-[[ "$FILE_PATH" == *"/../"* || "$FILE_PATH" == "../"* ]] && exit 0
+[[ "$FILE_PATH" == *"/../"* || "$FILE_PATH" == "../"* ]] && finish outside_project
 # Compare physical paths so trailing slashes and symlinks (macOS /tmp) still match.
 ROOT=$(cd -P "${CLAUDE_PROJECT_DIR:-${GROK_WORKSPACE_ROOT:-$PWD}}" 2>/dev/null && pwd -P) || exit 0
 FILE_DIR=$(cd -P "$(dirname "$FILE_PATH")" 2>/dev/null && pwd -P) || exit 0
-[[ "$FILE_DIR/" == "$ROOT"/* ]] || exit 0
+[[ "$FILE_DIR/" == "$ROOT"/* ]] || finish outside_project
 
 # shellcheck source=scripts/lang.sh
 . "$(dirname "$0")/lang.sh"
-lang_disabled "$(lang_of "$FILE_PATH")" && exit 0
+lang_disabled "$(lang_of "$FILE_PATH")" && finish disabled
 
 has() { command -v "$1" >/dev/null 2>&1; }
 OUTPUT=""
-STATUS=0
+STATUS=""
 
 case "$(tr '[:upper:]' '[:lower:]' <<<"${FILE_PATH##*.}")" in
   py|pyi)
@@ -80,7 +88,8 @@ except (SyntaxError, ValueError) as e:
     if has dart; then OUTPUT=$(dart analyze "$FILE_PATH" 2>&1); STATUS=$?; fi ;;
 esac
 
-[[ $STATUS -eq 0 ]] && exit 0
+[[ -n "$STATUS" ]] || finish no_checker
+[[ $STATUS -eq 0 ]] && finish passed
 
 # Hook feedback over 10k chars is replaced by a file pointer; stay well under.
 HEADER="[HatchLock Compiler Loop] Check failed after editing $FILE_PATH. Fix this before moving on:"

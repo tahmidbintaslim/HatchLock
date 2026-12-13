@@ -235,7 +235,7 @@ test('verify_file reports a shell syntax error', async () => {
   const f = join(project, 'broken.sh');
   writeFileSync(f, 'if true; then\n');
   const r = await call('verify_file', { path: f, project_dir: project });
-  assert.equal(r.data.passed, false);
+  assert.deepEqual(r.data, { passed: false, status: 'failed' });
   assert.match(r.text, /syntax error|SC\d+/);
 });
 
@@ -243,7 +243,23 @@ test('verify_file passes a clean file', async () => {
   const f = join(project, 'ok.sh');
   writeFileSync(f, '#!/usr/bin/env bash\necho ok\n');
   const r = await call('verify_file', { path: f, project_dir: project });
-  assert.equal(r.data.passed, true);
+  assert.deepEqual(r.data, { passed: true, status: 'passed' });
+});
+
+test('verify_file distinguishes skipped files from a successful check', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'hatchlock-file-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'sample.ts'), 'const n: number = "3";\n');
+  writeFileSync(join(dir, 'broken.sh'), 'if true; then\n');
+  symlinkSync('broken.sh', join(dir, 'alias.sh'));
+  for (const [path, status] of [
+    ['missing.sh', 'missing'], ['sample.ts', 'no_checker'], ['alias.sh', 'symlink'],
+  ]) {
+    const r = await call('verify_file', { path, project_dir: dir });
+    assert.deepEqual(r.data, { passed: true, status });
+    assert.match(r.text, /Skipped/);
+    assert.doesNotMatch(r.text, /passed|syntax error/);
+  }
 });
 
 test('verify_project distinguishes skipped checks from a first staged change', async (t) => {
@@ -286,7 +302,8 @@ test('doctor reports the project languages', async () => {
 
 test('rejects a path outside the project for verify_file', async () => {
   const r = await call('verify_file', { path: '/etc/passwd', project_dir: project });
-  assert.equal(r.data.passed, true, 'files outside the project are skipped, never read');
+  assert.deepEqual(r.data, { passed: true, status: 'outside_project' });
+  assert.match(r.text, /Skipped/);
 });
 
 

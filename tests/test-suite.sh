@@ -115,6 +115,10 @@ post 0 "Clean TS file passes"         "$TMP_DIR/clean.ts"
 post 2 "Shell syntax error fed back"  "$TMP_DIR/broken.sh"
 CLAUDE_PROJECT_DIR='' GROK_WORKSPACE_ROOT="$TMP_DIR" check 2 "Grok workspace root + toolInput payload" verify-edit.sh "$(jq -nc --arg f "$TMP_DIR/broken.sh" '{toolName:"Edit",toolInput:{filePath:$f}}')"
 CLAUDE_PLUGIN_OPTION_DISABLED_LANGUAGES="shell" post 0 "Opt-out (legacy userConfig var): shell disabled skips the edit check" "$TMP_DIR/broken.sh"
+disabled_result=$(HATCHLOCK_DISABLED_LANGUAGES=shell ./scripts/verify-edit.sh --report-status <<<"$(write_json "$TMP_DIR/broken.sh")")
+[[ "$disabled_result" == disabled ]] || fail "File check should report a language opt-out"
+[[ -z "$(./scripts/verify-edit.sh <<<"$(write_json "$TMP_DIR/does-not-exist.ts")")" ]] \
+  || fail "Ordinary hooks should skip silently"
 post 0 "Missing file is ignored"      "$TMP_DIR/does-not-exist.ts"
 printf 'const n: number = "s";\n' > "$TMP_DIR/typeerr.ts"
 post 0 "TS type errors deferred to Stop check" "$TMP_DIR/typeerr.ts"

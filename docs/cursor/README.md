@@ -57,6 +57,10 @@ With local source, also check `status`. Expect `blocked` then `clear`. Repeat th
 
 If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
 
+## Confirm that a file check ran
+
+With the local source connection, ask Cursor to call `verify_file` on a missing file in a disposable project. Expect `status: missing`. Check an existing TypeScript file and expect `no_checker` because TypeScript needs a project check. Neither result confirms a successful check, even though the compatibility field `passed` is true. Only `status: passed` confirms success. [Read the local status guide](../../mcp/README.md#did-the-file-check-run).
+
 ## Review staged changes
 
 Only the source connection includes this tool. In a disposable Git repository, create a small staged change and leave a different version on disk.

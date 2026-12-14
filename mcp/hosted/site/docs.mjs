@@ -268,7 +268,7 @@ ${code("Prompt", "Fix the type errors in src/billing.ts without using any or @ts
 ${code("Prompt", "/hatchlock:optimize the /orders endpoint, it's doing one query per line item.")}
 ${code("Prompt", "/hatchlock:clean lib/report_builder.py, then confirm behaviour is unchanged.")}
 <p><code>tight-diff</code> tells the agent to check the docs for the library version your project uses before calling an API. For live library docs, also add a docs server such as <a href="https://github.com/upstash/context7">Context7</a>.</p>
-${note("Credit", "<p>The <code>tight-diff</code> principles are adapted from <a href=\"https://x.com/karpathy/status/2015883857489522876\">Andrej Karpathy’s January 2026 post on LLM coding pitfalls</a>. HatchLock is independent and not affiliated with or endorsed by Andrej Karpathy, Anthropic or OpenAI.</p>")}`,
+`,
 });
 
 add({

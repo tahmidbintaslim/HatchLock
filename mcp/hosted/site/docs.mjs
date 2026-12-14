@@ -57,7 +57,7 @@ ${code("Terminal", "git clone https://github.com/tahmidbintaslim/HatchLock.git\n
 <ul>
 <li><a href="/docs/how-it-works/">How it works</a>: the three checks and when they run.</li>
 <li><a href="/docs/exceptions/">Exceptions and settings</a>: allow a suppression on purpose, or turn languages off.</li>
-<li><a href="/docs/reference/skills/">Skills and commands</a>: <code>tight-diff</code>, <code>/hatchlock:optimize</code> and the rest.</li>
+<li><a href="/docs/reference/commands/">Skills and commands</a>: <code>tight-diff</code>, <code>/hatchlock:optimize</code> and the rest.</li>
 </ul>`,
 });
 
@@ -252,7 +252,7 @@ ${code("Terminal", "claude plugin install typescript-lsp@claude-plugins-official
 });
 
 add({
-  path: "/docs/reference/skills/", title: "Skills and commands",
+  path: "/docs/reference/commands/", title: "Skills and commands",
   lede: "Six skills ship with the plugin. One runs automatically; the rest are commands you call.",
   body: `<h2>Commands</h2>
 ${table(["Command", "What it does"], [

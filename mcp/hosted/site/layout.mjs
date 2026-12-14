@@ -109,7 +109,7 @@ export const DOCS = [
   ["Reference", [
     ["/docs/reference/blocked-patterns/", "Blocked patterns"],
     ["/docs/reference/checks/", "Compiler checks"],
-    ["/docs/reference/skills/", "Skills and commands"],
+    ["/docs/reference/commands/", "Skills and commands"],
     ["/docs/reference/mcp-tools/", "Local MCP tools"],
     ["/docs/reference/hosted-api/", "Hosted API"],
   ]],

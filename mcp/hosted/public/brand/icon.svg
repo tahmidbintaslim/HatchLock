@@ -1,9 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HatchLock">
   <rect width="512" height="512" rx="116" fill="#24206b"/>
-  <!-- shackle -->
-  <path d="M168 232v-52a88 88 0 0 1 176 0v52" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
-  <!-- body -->
-  <rect x="120" y="220" width="272" height="196" rx="44" fill="#fff"/>
-  <!-- the two slashes of a suppression comment, locked inside -->
-  <path d="M226 362l34-88M270 362l34-88" fill="none" stroke="#ef5b4c" stroke-width="26" stroke-linecap="round"/>
+  <g transform="translate(6 18)">
+    <!-- shackle: the shell is a padlock -->
+    <path d="M226 196v-44a54 54 0 0 1 108 0v44" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round"/>
+    <!-- legs -->
+    <rect x="178" y="318" width="54" height="78" rx="27" fill="#d9d6ff"/>
+    <rect x="330" y="318" width="54" height="78" rx="27" fill="#d9d6ff"/>
+    <!-- tail -->
+    <path d="M404 300q36 4 46 22q-22 6-50 0z" fill="#d9d6ff"/>
+    <!-- head and neck -->
+    <path d="M196 300q-34-6-50-30q-30-2-42-30q-10-34 20-50q36-16 62 14q14 18 28 44z" fill="#d9d6ff"/>
+    <circle cx="126" cy="226" r="11" fill="#24206b"/>
+    <!-- shell -->
+    <path d="M168 330q-22 0-16-24q24-112 128-112t128 112q6 24-16 24z" fill="#ffffff"/>
+    <!-- the two slashes of a suppression comment, locked into the shell -->
+    <path d="M254 300l26-70M294 300l26-70" fill="none" stroke="#ef5b4c" stroke-width="24" stroke-linecap="round"/>
+  </g>
 </svg>

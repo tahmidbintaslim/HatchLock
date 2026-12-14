@@ -1,0 +1,227 @@
+/* HatchLock site styles: Tailwind CSS v4 with shadcn/ui tokens and component recipes.
+   Build: cd mcp/hosted/site && npm ci && npm run css */
+@import "tailwindcss" source(none);
+@source "./*.mjs";
+@source "../public/assets/site.js";
+@source "../public/review.js";
+@source "../public/docs/check.js";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.995 0.003 285);
+  --foreground: oklch(0.21 0.07 279);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.967 0.008 285);
+  --muted-foreground: oklch(0.47 0.04 280);
+  --accent: oklch(0.955 0.02 285);
+  --accent-foreground: oklch(0.28 0.12 279);
+  --primary: oklch(0.3 0.13 279);          /* HatchLock indigo */
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.02 285);
+  --secondary-foreground: oklch(0.28 0.12 279);
+  --border: oklch(0.915 0.012 285);
+  --input: oklch(0.915 0.012 285);
+  --ring: oklch(0.52 0.2 279);
+  --destructive: oklch(0.52 0.19 27);      /* held */
+  --destructive-soft: oklch(0.96 0.03 27);
+  --success: oklch(0.5 0.12 155);          /* passed */
+  --success-soft: oklch(0.96 0.035 155);
+  --highlight: oklch(0.88 0.16 97);        /* inspection-slip canary */
+  --coral: oklch(0.67 0.18 30);            /* the two slashes in the mark */
+  --code: oklch(0.19 0.06 280);
+  --code-foreground: oklch(0.93 0.02 285);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.15 0.035 280);
+    --foreground: oklch(0.96 0.01 285);
+    --card: oklch(0.19 0.04 280);
+    --popover: oklch(0.19 0.04 280);
+    --muted: oklch(0.23 0.04 280);
+    --muted-foreground: oklch(0.74 0.03 285);
+    --accent: oklch(0.26 0.06 280);
+    --accent-foreground: oklch(0.95 0.02 285);
+    --primary: oklch(0.8 0.1 282);
+    --primary-foreground: oklch(0.18 0.06 280);
+    --secondary: oklch(0.26 0.05 280);
+    --secondary-foreground: oklch(0.95 0.02 285);
+    --border: oklch(0.3 0.04 280);
+    --input: oklch(0.3 0.04 280);
+    --ring: oklch(0.72 0.14 282);
+    --destructive: oklch(0.72 0.17 27);
+    --destructive-soft: oklch(0.27 0.07 27);
+    --success: oklch(0.76 0.14 155);
+    --success-soft: oklch(0.26 0.05 155);
+    --code: oklch(0.12 0.03 280);
+  }
+}
+
+@theme inline {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-highlight: var(--highlight);
+  --color-coral: var(--coral);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "ss01"; }
+  ::selection { background: color-mix(in oklab, var(--highlight) 70%, transparent); color: var(--foreground); }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  p { text-wrap: pretty; }
+  code, pre, kbd { @apply font-mono; }
+}
+
+@layer components {
+  /* Button (shadcn recipe) */
+  .btn { @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all h-10 px-4 has-[>svg]:px-3.5 disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none cursor-pointer no-underline; }
+  .btn-default { @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary/90; }
+  .btn-outline { @apply border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground; }
+  .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80; }
+  .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+  .btn-lg { @apply h-11 rounded-md px-6 text-[0.95rem]; }
+  .btn-sm { @apply h-8 rounded-md gap-1.5 px-3 text-xs; }
+  .btn-icon { @apply size-9 p-0; }
+
+  /* Badge */
+  .badge { @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+  .badge-outline { @apply text-foreground; }
+  .badge-secondary { @apply border-transparent bg-secondary text-secondary-foreground; }
+  .badge-held { @apply border-transparent bg-destructive-soft text-destructive; }
+  .badge-passed { @apply border-transparent bg-success-soft text-success; }
+
+  /* Card */
+  .card { @apply flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm; }
+  .card-header { @apply grid auto-rows-min items-start gap-1.5 px-6; }
+  .card-title { @apply leading-tight font-semibold; }
+  .card-description { @apply text-sm text-muted-foreground; }
+  .card-content { @apply px-6; }
+  .card-footer { @apply flex items-center px-6; }
+
+  /* Alert */
+  .alert { @apply relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current; }
+  .alert-title { @apply col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight; }
+  .alert-description { @apply col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed; }
+  .alert-held { @apply border-destructive/30 bg-destructive-soft text-destructive [&_.alert-description]:text-destructive/90; }
+  .alert-passed { @apply border-success/30 bg-success-soft text-success [&_.alert-description]:text-success/90; }
+  .alert-note { @apply bg-card; }
+
+  /* Tabs */
+  .tabs-list { @apply inline-flex h-9 w-fit items-center justify-center rounded-lg bg-muted p-[3px] text-muted-foreground; }
+  .tabs-trigger { @apply inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] cursor-pointer hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none; }
+
+  /* Code window (structure from 21st.dev "Split Developer Hero with Interactive Code Terminal") */
+  .window { @apply min-w-0 overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl shadow-primary/10; }
+  .window-bar { @apply flex items-center gap-3 border-b bg-muted/50 px-4 py-2.5; }
+  .window-dots { @apply hidden gap-1.5 sm:flex; }
+  .window-dots span { @apply size-2.5 rounded-full bg-border; }
+  .code-block { @apply relative overflow-hidden rounded-xl border bg-code text-code-foreground; }
+  .code-block pre { @apply overflow-x-auto p-4 pr-24 text-[13px] leading-6; }
+  .code-block .code-label { @apply flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-code-foreground/70; }
+  .copy-btn { @apply inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 text-xs font-medium text-code-foreground/80 transition-colors hover:bg-white/10 hover:text-code-foreground cursor-pointer; }
+  .copy-btn[data-done] { @apply border-success/40 text-success; }
+  .diff-line { @apply flex gap-4 px-4; }
+  .diff-line .ln { @apply w-6 shrink-0 select-none text-right text-muted-foreground/60; }
+  .diff-add { @apply bg-destructive-soft text-destructive; }
+  .diff-fix { @apply bg-success-soft text-success; }
+
+  /* Stamp: the inspection-slip mark that lands on a held or passed edit */
+  .stamp { @apply pointer-events-none inline-block select-none font-sans uppercase; font-weight: 900; font-stretch: 118%; letter-spacing: 0.06em; font-size: 2.5rem; line-height: 1; color: var(--destructive); border: 0.1em solid currentColor; box-shadow: inset 0 0 0 0.05em var(--card), inset 0 0 0 0.09em currentColor; padding: 0.14em 0.3em 0.1em; transform: rotate(-9deg); filter: url(#worn); opacity: 0.92; }
+  .stamp-passed { color: var(--success); font-size: 2rem; transform: rotate(-5deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .stamp.landing { animation: land 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  }
+  @keyframes land { 0% { opacity: 0; scale: 1.7; } 60% { opacity: 0.92; } 100% { scale: 1; } }
+
+  /* Table (shadcn recipe) */
+  .table-wrap { @apply relative my-6 w-full overflow-x-auto rounded-xl border; }
+  .table-wrap table { @apply w-full caption-bottom text-sm; }
+  .table-wrap thead tr { @apply border-b bg-muted/50; }
+  .table-wrap th { @apply h-10 px-4 text-left align-middle font-medium whitespace-nowrap text-foreground; }
+  .table-wrap td, .table-wrap tbody th { @apply p-4 align-top; }
+  .table-wrap tbody th { @apply font-medium whitespace-normal; }
+  .table-wrap tbody tr { @apply border-b transition-colors last:border-0 hover:bg-muted/40; }
+
+  /* Accordion (native details) */
+  .accordion-item { @apply border-b last:border-b-0; }
+  .accordion-item summary { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-[0.95rem] font-medium hover:underline [&::-webkit-details-marker]:hidden; }
+  .accordion-item summary svg { @apply size-4 shrink-0 text-muted-foreground transition-transform duration-200; }
+  .accordion-item[open] summary svg { @apply rotate-180; }
+  .accordion-item .accordion-content { @apply pb-4 text-sm leading-relaxed text-muted-foreground; }
+
+  /* Inline code */
+  :where(p, li, td, th, .alert-description, .card-description) > code,
+  :where(p, li, td, th) code:not(pre code) { @apply rounded-[0.3rem] bg-muted px-[0.3rem] py-[0.15rem] text-[0.85em] font-medium; }
+
+  /* Docs prose */
+  .doc { @apply text-[0.975rem] leading-7; }
+  .doc > h2, .doc > section > h2 { @apply mt-12 scroll-m-24 border-b pb-2 text-2xl font-semibold tracking-tight first:mt-0; }
+  .doc > h3 { @apply mt-8 text-lg font-semibold; }
+  .doc > p, .doc > section > p { @apply my-4; }
+  .doc a:not(.btn):not(.route) { @apply font-medium text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary; }
+  .doc > ul, .doc > ol { @apply my-4 ml-6 [&>li]:mt-2; }
+  .doc > ul { @apply list-disc; }
+  .doc > ol { @apply list-decimal; }
+  .doc > .code-block, .doc > .alert { @apply my-6; }
+  .side-link { @apply block rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground; }
+  .side-link[aria-current] { @apply bg-accent font-medium text-accent-foreground; }
+  .toc-link { @apply block py-1 text-sm text-muted-foreground transition-colors hover:text-foreground; }
+  .toc-link[data-active] { @apply font-medium text-foreground; }
+
+  /* Live check (markup driven by /review.js, which replaces the result class names) */
+  #lab :is(#left, #right) { @apply mt-3 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm font-medium; }
+  #lab :is(#left, #right).pending { @apply border-dashed text-muted-foreground; }
+  #lab :is(#left, #right).found { @apply border-transparent bg-destructive-soft text-destructive; }
+  #lab :is(#left, #right).clear { @apply border-transparent bg-success-soft text-success; }
+  #lab .choices { @apply h-auto flex-wrap; }
+  #lab .choices button { @apply inline-flex h-7 items-center rounded-md border border-transparent px-3 text-sm font-medium cursor-pointer hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm disabled:opacity-60; }
+
+  /* Prose pages (privacy) */
+  .prose-page { @apply text-[0.975rem] leading-7; }
+  .prose-page h2 { @apply mt-10 border-b pb-2 text-xl font-semibold first:mt-0; }
+  .prose-page h3 { @apply mt-6 font-semibold; }
+  .prose-page p, .prose-page ul { @apply my-3; }
+  .prose-page ul { @apply ml-6 list-disc [&>li]:mt-1.5; }
+  .prose-page a { @apply font-medium text-primary underline underline-offset-4; }
+}
+
+/* State switches for the hero demo */
+[data-state="held"] .when-passed, [data-state="passed"] .when-held { display: none !important; }
+.defs { position: absolute; width: 0; height: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

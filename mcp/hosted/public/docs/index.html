@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HatchLock docs · HatchLock docs</title>
     <meta name="description" content="HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.">
-    <meta name="theme-color" content="#f6da4f">
+    <meta name="theme-color" content="#24206b">
+    <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://hatchlock.tahmid.space/docs/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HatchLock">
@@ -16,6 +17,7 @@
     <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
     <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,98 +25,124 @@
     <script type="module" src="/assets/site.js"></script>
     
   </head>
-  <body class="is-docs">
-    <a class="skip" href="#main">Skip to content</a>
-    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.45" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
-    <header class="strip ">
-  <div class="strip-in">
-    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
-    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  <body>
+    <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-default" href="#main">Skip to content</a>
+    <svg class="defs" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.4" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in"/></filter></svg>
+    <header class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5 text-[1.05rem] font-bold tracking-tight"><img src="/brand/icon.svg" alt="" class="size-7 rounded-md" width="28" height="28"><span>HatchLock</span></a>
+    <nav aria-label="Main" class="ml-4 hidden items-center gap-1 md:flex"><a href="/docs/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-foreground" aria-current="page">Docs</a><a href="/docs/quickstart/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Quickstart</a><a href="/hosted-demo/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Live check</a></nav>
+    <div class="ml-auto flex items-center gap-2">
+      <a href="https://github.com/tahmidbintaslim/HatchLock" class="btn btn-ghost btn-sm hidden sm:inline-flex" aria-label="HatchLock on GitHub"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
+      <a href="/docs/quickstart/" class="btn btn-default btn-sm hidden sm:inline-flex">Install</a>
+      <details class="relative md:hidden" data-menu>
+        <summary class="btn btn-outline btn-icon list-none [&::-webkit-details-marker]:hidden" aria-label="Open menu"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></summary>
+        <nav aria-label="Mobile" class="absolute right-0 top-11 z-50 grid w-56 gap-1 rounded-xl border bg-popover p-2 shadow-lg">
+          <a href="/docs/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-foreground" aria-current="page">Docs</a>
+          <a href="/docs/quickstart/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Quickstart</a>
+          <a href="/hosted-demo/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Live check</a>
+          <a href="https://github.com/tahmidbintaslim/HatchLock" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+          <a href="/docs/quickstart/" class="btn btn-default btn-sm mt-1">Install</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
-    <div class="docs">
-  <details class="side-toggle"><summary>Docs menu · Overview</summary><nav aria-label="Documentation" class="side side-mobile">
-      <div class="side-group">
-        <p class="lab">Get started</p>
-        <a href="/docs/" aria-current="page">Overview</a>
-        <a href="/docs/quickstart/">Quickstart</a>
-        <a href="/docs/how-it-works/">How it works</a>
-        <a href="/docs/exceptions/">Exceptions and settings</a>
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_12rem]">
+  <aside class="hidden lg:block">
+    <nav aria-label="Documentation" class="sticky top-20 grid max-h-[calc(100vh-6rem)] gap-6 overflow-y-auto py-10 pr-2">
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Get started</p>
+        <a class="side-link" href="/docs/" aria-current="page">Overview</a>
+        <a class="side-link" href="/docs/quickstart/">Quickstart</a>
+        <a class="side-link" href="/docs/how-it-works/">How it works</a>
+        <a class="side-link" href="/docs/exceptions/">Exceptions and settings</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Guides</p>
-        <a href="/docs/guides/connect/">Connect an MCP client</a>
-        <a href="/docs/guides/cursor/">Cursor</a>
-        <a href="/docs/guides/other-agents/">Other agents</a>
-        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Guides</p>
+        <a class="side-link" href="/docs/guides/connect/">Connect an MCP client</a>
+        <a class="side-link" href="/docs/guides/cursor/">Cursor</a>
+        <a class="side-link" href="/docs/guides/other-agents/">Other agents</a>
+        <a class="side-link" href="/docs/guides/staged-review/">Review staged changes</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Reference</p>
-        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
-        <a href="/docs/reference/checks/">Compiler checks</a>
-        <a href="/docs/reference/commands/">Skills and commands</a>
-        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
-        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Reference</p>
+        <a class="side-link" href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a class="side-link" href="/docs/reference/checks/">Compiler checks</a>
+        <a class="side-link" href="/docs/reference/commands/">Skills and commands</a>
+        <a class="side-link" href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a class="side-link" href="/docs/reference/hosted-api/">Hosted API</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Help</p>
-        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Help</p>
+        <a class="side-link" href="/docs/troubleshooting/">Troubleshooting</a>
       </div>
-    </nav></details>
-  <nav aria-label="Documentation" class="side side-wide">
-      <div class="side-group">
-        <p class="lab">Get started</p>
-        <a href="/docs/" aria-current="page">Overview</a>
-        <a href="/docs/quickstart/">Quickstart</a>
-        <a href="/docs/how-it-works/">How it works</a>
-        <a href="/docs/exceptions/">Exceptions and settings</a>
+    </nav>
+  </aside>
+  <main id="main" class="min-w-0 py-8 lg:py-10">
+    <details class="mb-6 rounded-xl border lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">Menu · Overview<svg class="size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+      <nav aria-label="Documentation" class="grid gap-5 border-t px-2 py-4">
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Get started</p>
+        <a class="side-link" href="/docs/" aria-current="page">Overview</a>
+        <a class="side-link" href="/docs/quickstart/">Quickstart</a>
+        <a class="side-link" href="/docs/how-it-works/">How it works</a>
+        <a class="side-link" href="/docs/exceptions/">Exceptions and settings</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Guides</p>
-        <a href="/docs/guides/connect/">Connect an MCP client</a>
-        <a href="/docs/guides/cursor/">Cursor</a>
-        <a href="/docs/guides/other-agents/">Other agents</a>
-        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Guides</p>
+        <a class="side-link" href="/docs/guides/connect/">Connect an MCP client</a>
+        <a class="side-link" href="/docs/guides/cursor/">Cursor</a>
+        <a class="side-link" href="/docs/guides/other-agents/">Other agents</a>
+        <a class="side-link" href="/docs/guides/staged-review/">Review staged changes</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Reference</p>
-        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
-        <a href="/docs/reference/checks/">Compiler checks</a>
-        <a href="/docs/reference/commands/">Skills and commands</a>
-        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
-        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Reference</p>
+        <a class="side-link" href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a class="side-link" href="/docs/reference/checks/">Compiler checks</a>
+        <a class="side-link" href="/docs/reference/commands/">Skills and commands</a>
+        <a class="side-link" href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a class="side-link" href="/docs/reference/hosted-api/">Hosted API</a>
       </div>
-      <div class="side-group">
-        <p class="lab">Help</p>
-        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      <div>
+        <p class="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Help</p>
+        <a class="side-link" href="/docs/troubleshooting/">Troubleshooting</a>
       </div>
-  </nav>
-  <main id="main" class="article">
-    <h1>HatchLock docs</h1>
-    <p class="lede">HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.</p>
+      </nav>
+    </details>
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">HatchLock docs</h1>
+    <p class="mt-3 max-w-2xl text-lg text-muted-foreground">HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.</p>
+    <div class="doc mt-10 max-w-3xl">
     <h2 id="what-hatchlock-does">What HatchLock does</h2>
 <p>When an agent can’t make a type error go away, it’s tempting for it to add <code>// @ts-ignore</code>, <code>as any</code> or <code># type: ignore</code> and move on. The error disappears from the checker, but the bug is still there. HatchLock catches the new suppression before the edit is written and tells the agent to fix the type instead.</p>
 <p>It only looks at <strong>new</strong> suppressions, so existing code keeps working. When an exception is genuinely needed, <code>hatchlock-allow: &lt;reason&gt;</code> on the same line lets it through.</p>
 <h2 id="choose-how-to-run-it">Choose how to run it</h2>
-<div class="routes-list"><a class="field route" href="/docs/quickstart/"><span class="lab">Claude Code plugin</span><span>Holds edits before they’re written and runs your compilers. Start here.</span></a><a class="field route" href="/docs/guides/cursor/"><span class="lab">Cursor</span><span>A Write hook plugin, or MCP tools you call.</span></a><a class="field route" href="/docs/guides/other-agents/"><span class="lab">Other agents</span><span>Copilot CLI, Grok Build, Devin, Junie, Antigravity, ChatGPT and Codex.</span></a><a class="field route" href="/docs/guides/connect/"><span class="lab">Hosted check over MCP</span><span>Claude.ai, Cline or any MCP client. Send a snippet, get the lines back.</span></a><a class="field route" href="/docs/guides/staged-review/"><span class="lab">Before a commit</span><span>Check staged files, including edits made from a terminal.</span></a><a class="field route" href="/docs/reference/hosted-api/"><span class="lab">Hosted API</span><span>Call the checker directly with JSON-RPC.</span></a></div>
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2"><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/quickstart/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></svg></span><span class="card-title">Claude Code plugin</span><span class="card-description">Holds edits before they’re written and runs your compilers. Start here.</span></div></a><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/guides/cursor/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /><path d="M20.054 15.987H3.946" /></svg></span><span class="card-title">Cursor</span><span class="card-description">A Write hook plugin, or MCP tools you call.</span></div></a><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/guides/other-agents/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg></span><span class="card-title">Other agents</span><span class="card-description">Copilot CLI, Grok Build, Devin, Junie, Antigravity, ChatGPT and Codex.</span></div></a><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/guides/connect/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /><path d="M15 8V2" /><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /><path d="M9 8V2" /></svg></span><span class="card-title">Hosted check over MCP</span><span class="card-description">Claude.ai, Cline or any MCP client. Send a snippet, get the lines back.</span></div></a><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/guides/staged-review/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><line x1="3" x2="9" y1="12" y2="12" /><line x1="15" x2="21" y1="12" y2="12" /></svg></span><span class="card-title">Before a commit</span><span class="card-description">Check staged files, including edits made from a terminal.</span></div></a><a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="/docs/reference/hosted-api/"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg></span><span class="card-title">Hosted API</span><span class="card-description">Call the checker directly with JSON-RPC.</span></div></a></div>
 <h2 id="what-it-isn-t">What it isn’t</h2>
 <p>HatchLock matches text patterns before a write and runs the compilers you already have. It doesn’t replace your type checker, linter or tests, and a clean result doesn’t prove the code works. Edits made through shell commands can bypass the before-write hook, which is why <a href="/docs/guides/staged-review/">staged review</a> exists.</p>
-    <nav class="pager" aria-label="Previous and next">
-        <span></span>
-        <a class="field next" href="/docs/quickstart/"><span class="lab">Next</span>Quickstart</a>
-      </nav>
-    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
-  </main>
-  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#what-hatchlock-does">What HatchLock does</a><a href="#choose-how-to-run-it">Choose how to run it</a><a href="#what-it-isn-t">What it isn’t</a></nav>
-</div>
-    <footer class="foot">
-  <div class="foot-in">
-    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
-    <nav aria-label="Footer">
-      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </div>
+    <nav class="mt-14 grid max-w-3xl gap-3 sm:grid-cols-2" aria-label="Previous and next">
+      <span></span>
+      <a href="/docs/quickstart/" class="group flex flex-col gap-1 rounded-xl border p-4 transition-colors hover:bg-accent items-end text-right"><span class="text-xs text-muted-foreground">Next</span><span class="font-medium">Quickstart</span></a>
     </nav>
-    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
-    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+    <p class="mt-8 text-sm"><a class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site"><svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Edit this page on GitHub</a></p>
+  </main>
+  <aside class="hidden xl:block"><nav class="sticky top-20 py-10" aria-label="On this page"><p class="mb-2 text-sm font-semibold">On this page</p><a class="toc-link" href="#what-hatchlock-does">What HatchLock does</a><a class="toc-link" href="#choose-how-to-run-it">Choose how to run it</a><a class="toc-link" href="#what-it-isn-t">What it isn’t</a></nav></aside>
+</div>
+    <footer class="border-t bg-muted/30">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div class="max-w-xs">
+      <a href="/" class="flex items-center gap-2.5 font-bold tracking-tight"><img src="/brand/icon.svg" alt="" class="size-7 rounded-md" width="28" height="28"><span>HatchLock</span></a>
+      <p class="mt-3 text-sm text-muted-foreground">Stops AI coding agents from hiding type errors. Free and MIT licensed.</p>
+      <a class="mt-4 inline-block" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+    </div>
+    <div><p class="text-sm font-semibold">Product</p><ul class="mt-3 space-y-2 text-sm"><li><a href="/docs/quickstart/" class="text-muted-foreground transition-colors hover:text-foreground">Install</a></li><li><a href="/hosted-demo/" class="text-muted-foreground transition-colors hover:text-foreground">Live check</a></li><li><a href="/docs/how-it-works/" class="text-muted-foreground transition-colors hover:text-foreground">How it works</a></li><li><a href="/docs/reference/blocked-patterns/" class="text-muted-foreground transition-colors hover:text-foreground">What gets held</a></li></ul></div>
+    <div><p class="text-sm font-semibold">Developers</p><ul class="mt-3 space-y-2 text-sm"><li><a href="/docs/" class="text-muted-foreground transition-colors hover:text-foreground">Documentation</a></li><li><a href="/docs/reference/hosted-api/" class="text-muted-foreground transition-colors hover:text-foreground">Hosted API</a></li><li><a href="/docs/reference/mcp-tools/" class="text-muted-foreground transition-colors hover:text-foreground">Local MCP tools</a></li><li><a href="/llms.txt" class="text-muted-foreground transition-colors hover:text-foreground">llms.txt</a></li></ul></div>
+    <div><p class="text-sm font-semibold">Project</p><ul class="mt-3 space-y-2 text-sm"><li><a href="https://github.com/tahmidbintaslim/HatchLock" class="text-muted-foreground transition-colors hover:text-foreground">GitHub</a></li><li><a href="https://github.com/tahmidbintaslim/HatchLock/issues" class="text-muted-foreground transition-colors hover:text-foreground">Issues</a></li><li><a href="/privacy.html" class="text-muted-foreground transition-colors hover:text-foreground">Privacy</a></li><li><a href="/contact/" class="text-muted-foreground transition-colors hover:text-foreground">Contact</a></li></ul></div>
+  </div>
+  <div class="border-t">
+    <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE" class="underline underline-offset-4">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
   </div>
 </footer>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>

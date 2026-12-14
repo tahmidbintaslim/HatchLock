@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>HatchLock — Stop your coding agent from hiding type errors</title>
     <meta name="description" content="HatchLock checks each edit before it’s written. When an AI agent adds @ts-ignore, as any or # type: ignore, the edit is held and the agent fixes the type instead.">
-    <meta name="theme-color" content="#f6da4f">
+    <meta name="theme-color" content="#24206b">
+    <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://hatchlock.tahmid.space/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HatchLock">
@@ -16,6 +17,7 @@
     <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
     <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,195 +25,338 @@
     <script type="module" src="/assets/site.js"></script>
     <script type="module" src="/review.js"></script>
   </head>
-  <body class="is-home">
-    <a class="skip" href="#main">Skip to content</a>
-    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.45" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
-    <header class="strip on-canary">
-  <div class="strip-in">
-    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
-    <nav aria-label="Main"><a href="/docs/">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  <body>
+    <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-default" href="#main">Skip to content</a>
+    <svg class="defs" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.4" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in"/></filter></svg>
+    <header class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5 text-[1.05rem] font-bold tracking-tight"><img src="/brand/icon.svg" alt="" class="size-7 rounded-md" width="28" height="28"><span>HatchLock</span></a>
+    <nav aria-label="Main" class="ml-4 hidden items-center gap-1 md:flex"><a href="/docs/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Docs</a><a href="/docs/quickstart/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Quickstart</a><a href="/hosted-demo/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Live check</a></nav>
+    <div class="ml-auto flex items-center gap-2">
+      <a href="https://github.com/tahmidbintaslim/HatchLock" class="btn btn-ghost btn-sm hidden sm:inline-flex" aria-label="HatchLock on GitHub"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
+      <a href="/docs/quickstart/" class="btn btn-default btn-sm hidden sm:inline-flex">Install</a>
+      <details class="relative md:hidden" data-menu>
+        <summary class="btn btn-outline btn-icon list-none [&::-webkit-details-marker]:hidden" aria-label="Open menu"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></summary>
+        <nav aria-label="Mobile" class="absolute right-0 top-11 z-50 grid w-56 gap-1 rounded-xl border bg-popover p-2 shadow-lg">
+          <a href="/docs/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Docs</a>
+          <a href="/docs/quickstart/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Quickstart</a>
+          <a href="/hosted-demo/" class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground">Live check</a>
+          <a href="https://github.com/tahmidbintaslim/HatchLock" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+          <a href="/docs/quickstart/" class="btn btn-default btn-sm mt-1">Install</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
     <main id="main">
-  <section class="sheet canary first" aria-labelledby="title">
-    <div class="sheet-in">
-    <div class="form slip" data-state="held">
-      <div class="cell title">
-        <h1 id="title">Stop your coding agent from hiding type&nbsp;errors.</h1>
-        <p class="lede">HatchLock checks each edit before it’s written. If the agent adds <code>@ts-ignore</code>, <code>as any</code> or <code># type: ignore</code> to make an error go away, the edit is held and the agent fixes the type instead.</p>
-      </div>
-      <div class="cell action">
-        <div class="field install" data-copy>
-          <span class="lab" id="install-top">Install in Claude Code</span>
-          <pre aria-labelledby="install-top"><code>claude plugin marketplace add tahmidbintaslim/HatchLock
-claude plugin install hatchlock@hatchlock-marketplace</code></pre>
+  <section class="relative isolate overflow-hidden" aria-labelledby="title">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(60%_60%_at_70%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)]"></div>
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-24">
+      <div class="min-w-0">
+        <h1 id="title" class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-[3.6rem] lg:leading-[1.04]">Stop your coding agent from hiding type&nbsp;errors.</h1>
+        <p class="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">HatchLock checks each edit before it’s written. If the agent adds <code>@ts-ignore</code>, <code>as any</code> or <code># type: ignore</code> to make an error go away, the edit is held and the agent fixes the type instead.</p>
+        <div class="mt-8 max-w-xl"><div data-tabs class="code-block">
+  <div class="flex items-center gap-2 border-b border-white/10 px-2 py-1.5">
+    <div role="tablist" aria-label="install" class="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+      <button type="button" role="tab" id="install-t0" aria-controls="install-p0" aria-selected="true" tabindex="0" class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-code-foreground/60 transition-colors hover:text-code-foreground aria-selected:bg-white/10 aria-selected:text-code-foreground cursor-pointer">Claude Code</button><button type="button" role="tab" id="install-t1" aria-controls="install-p1" aria-selected="false" tabindex="-1" class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-code-foreground/60 transition-colors hover:text-code-foreground aria-selected:bg-white/10 aria-selected:text-code-foreground cursor-pointer">Copilot CLI</button><button type="button" role="tab" id="install-t2" aria-controls="install-p2" aria-selected="false" tabindex="-1" class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-code-foreground/60 transition-colors hover:text-code-foreground aria-selected:bg-white/10 aria-selected:text-code-foreground cursor-pointer">Cursor</button><button type="button" role="tab" id="install-t3" aria-controls="install-p3" aria-selected="false" tabindex="-1" class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-code-foreground/60 transition-colors hover:text-code-foreground aria-selected:bg-white/10 aria-selected:text-code-foreground cursor-pointer">MCP</button>
+    </div>
+    <span data-copy-slot></span>
+  </div>
+  <div role="tabpanel" id="install-p0" aria-labelledby="install-t0" data-copy><pre class="!pr-4"><code>claude plugin marketplace add tahmidbintaslim/HatchLock
+claude plugin install hatchlock@hatchlock-marketplace</code></pre></div>
+  <div role="tabpanel" id="install-p1" aria-labelledby="install-t1" hidden data-copy><pre class="!pr-4"><code>copilot plugin marketplace add tahmidbintaslim/HatchLock
+copilot plugin install hatchlock@hatchlock-marketplace</code></pre></div>
+  <div role="tabpanel" id="install-p2" aria-labelledby="install-t2" hidden data-copy><pre class="!pr-4"><code>git clone https://github.com/tahmidbintaslim/HatchLock.git
+cursor-agent --plugin-dir &quot;$PWD/HatchLock&quot;</code></pre></div>
+  <div role="tabpanel" id="install-p3" aria-labelledby="install-t3" hidden data-copy><pre class="!pr-4"><code>claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp</code></pre></div>
+</div></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/docs/quickstart/" class="btn btn-default btn-lg">Read the quickstart<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          <a href="/hosted-demo/" class="btn btn-outline btn-lg"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Try the live check</a>
         </div>
-        <p class="aside">Free and MIT licensed. Runs on your machine with the compilers you already have. <a href="/docs/guides/other-agents/">Using another agent?</a></p>
+        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <li class="flex items-center gap-2"><svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" /><path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /><path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M7 21h10" /></svg>Free, MIT licensed</li>
+          <li class="flex items-center gap-2"><svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /><path d="M20.054 15.987H3.946" /></svg>Runs on your machine</li>
+          <li class="flex items-center gap-2"><svg class="size-4 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></svg>No telemetry</li>
+        </ul>
       </div>
-      <div class="cell change">
-        <span class="lab">Change from agent · src/cart.ts</span>
-        <pre class="typed diff"><span class="when-held">+ // @ts-ignore
-+ const count: number = "3";</span><span class="when-passed">+ const count: number = 3;</span></pre>
-      </div>
-      <div class="cell meta"><span class="lab">Checkpoint</span><span class="typed">Before write</span></div>
-      <div class="cell decision">
-        <span class="lab">Decision</span>
-        <span class="stamp held when-held" aria-hidden="true">Held</span>
-        <span class="stamp passed when-passed" aria-hidden="true">Passed</span>
-        <span class="visually-hidden" aria-live="polite"><span class="when-held">Held</span><span class="when-passed">Passed</span></span>
-        <button type="button" class="btn ghost flip" aria-pressed="false" hidden>Show the fix</button>
-        <p class="release"><span class="lab">To release on purpose</span><code>hatchlock-allow: &lt;reason&gt;</code> on the same line. The reason is required.</p>
-      </div>
-      <div class="cell message">
-        <span class="lab">What the agent is told</span>
-        <pre class="typed when-held">[HatchLock Guardrail] Blocked: this edit would hide a type error in src/cart.ts:
+
+      <div class="relative min-w-0">
+        <div aria-hidden="true" class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-tr from-primary/15 via-transparent to-coral/15 blur-2xl"></div>
+        <figure class="window slip" data-state="held">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"><svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></svg><span class="truncate font-mono">src/cart.ts · agent edit</span></span>
+            <span class="ml-auto"><span class="badge badge-held when-held"><svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 9-6 6" /><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z" /><path d="m9 9 6 6" /></svg>Held before write</span><span class="badge badge-passed when-passed"><svg class="size-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" /></svg>Written</span></span>
+          </div>
+          <div class="relative py-3 font-mono text-[13px] leading-7">
+            <div class="when-held"><div class="diff-line diff-add"><span class="ln">1</span><span>+ // @ts-ignore</span></div><div class="diff-line diff-add"><span class="ln">2</span><span>+ const count: number = "3";</span></div></div>
+            <div class="when-passed"><div class="diff-line diff-fix"><span class="ln">1</span><span>+ const count: number = 3;</span></div></div>
+            <div class="diff-line"><span class="ln">3</span><span class="text-muted-foreground">  console.log(count + 1);</span></div>
+            <span class="absolute right-5 top-3 when-held"><span class="stamp landing" aria-hidden="true">Held</span></span>
+            <span class="absolute right-5 top-2 when-passed"><span class="stamp stamp-passed landing" aria-hidden="true">Passed</span></span>
+          </div>
+          <div class="border-t p-4">
+            <div class="alert alert-held when-held"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16h.01" /><path d="M12 8v4" /><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" /></svg><div class="alert-title">What the agent is told</div><div class="alert-description"><pre class="whitespace-pre-wrap font-mono text-[12px] leading-5">[HatchLock Guardrail] Blocked: this edit would hide a type error in src/cart.ts:
 1:// @ts-ignore
-Fix the type instead. Only add &quot;hatchlock-allow: &lt;reason&gt;&quot; on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check.</pre>
-        <p class="typed when-passed">Nothing. The edit is written, and HatchLock stays quiet.</p>
-      </div>
-    </div>
-    </div>
-  </section>
-
-  <section class="sheet white" aria-labelledby="how">
-    <div class="sheet-in">
-      <h2 id="how">Three checks. No setup.</h2>
-      <p class="intro">HatchLock runs at three points in every agent turn. You don’t configure anything, and you only hear from it when something is wrong.</p>
-      <table class="form-table checks">
-        <thead><tr><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Before each write</th><td>The new text is scanned for suppressions. If it adds one, the write is held and the agent is told to fix the type.</td></tr>
-          <tr><th scope="row">After each edit</th><td>A quick check runs on that one file, such as <code>pyright</code>, <code>php -l</code> or <code>gofmt -e</code>. Errors go back to the agent.</td></tr>
-          <tr><th scope="row">End of the turn</th><td>Your project compilers run once, such as <code>tsc --noEmit</code>, <code>cargo check</code> or <code>go vet</code>. If they fail, the agent gets one more round to fix them.</td></tr>
-        </tbody>
-      </table>
-      <p class="note-line">Everything runs locally. A missing tool skips that check instead of failing. HatchLock makes no network calls and sends no telemetry. <a href="/docs/how-it-works/">How it works</a></p>
-    </div>
-  </section>
-
-  <section class="sheet blue" aria-labelledby="held">
-    <div class="sheet-in">
-      <h2 id="held">What gets held</h2>
-      <p class="intro">New suppressions in these languages. Existing ones keep working, so you can add HatchLock to an old repository today.</p>
-      <table class="form-table patterns">
-        <thead><tr><th scope="col">Language</th><th scope="col">Held when an edit adds</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">TypeScript, JavaScript, Vue</th><td><code class="list">@ts-ignore · @ts-expect-error · @ts-nocheck · eslint-disable · as any · : any · &lt;any&gt; · Record&lt;string, any&gt;</code></td></tr>
-          <tr><th scope="row">Python and notebooks</th><td><code class="list"># type: ignore · # pyright: ignore</code></td></tr>
-          <tr><th scope="row">PHP</th><td><code class="list">@phpstan-ignore · @psalm-suppress</code></td></tr>
-          <tr><th scope="row">Rust</th><td><code class="list">#[allow(dead_code)] · #[allow(unused…)]</code></td></tr>
-          <tr><th scope="row">Go</th><td><code class="list">//nolint</code></td></tr>
-        </tbody>
-      </table>
-      <div class="split-note">
-        <div class="field">
-          <span class="lab">Need one on purpose?</span>
-          <p>Put <code>hatchlock-allow:</code> and a reason on the same line. The reason is required, and the agent is told never to add one just to get past the check.</p>
-          <pre class="typed">// @ts-expect-error hatchlock-allow: asserting this call is a type error</pre>
-        </div>
-        <div class="field">
-          <span class="lab">Keep every exception for review</span>
-          <p>Start your agent with <code>HATCHLOCK_ALLOW_INLINE=0</code> and new suppressions are held even with a reason. <a href="/docs/exceptions/">Exceptions and settings</a></p>
-        </div>
+Fix the type instead. Only add &quot;hatchlock-allow: &lt;reason&gt;&quot; on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check.</pre></div></div>
+            <div class="alert alert-passed when-passed"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" /></svg><div class="alert-title">Nothing. The edit is written.</div><div class="alert-description"><p>HatchLock stays quiet when an edit is fine. Adding 1 now gives 4, not "31".</p></div></div>
+          </div>
+          <figcaption class="flex items-center justify-between gap-3 border-t bg-muted/40 px-4 py-3">
+            <span class="text-xs text-muted-foreground">The real message from HatchLock’s guardrail</span>
+            <button type="button" class="btn btn-outline btn-sm flip" aria-pressed="false" hidden>Show the fix</button>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <section class="sheet white" aria-labelledby="differ">
-    <div class="sheet-in two-col">
-      <div>
-        <h2 id="differ">Keep your linter. This works at a different moment.</h2>
+  <section class="border-y bg-muted/30" aria-label="Works with">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-6 sm:px-6">
+      <span class="text-sm font-medium text-muted-foreground">Works with</span>
+      <span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Claude Code</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Cursor</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">GitHub Copilot CLI</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Grok Build</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Devin</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">JetBrains Junie</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Google Antigravity</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Cline</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">Claude.ai</span><span class="badge badge-outline bg-background px-2.5 py-1 text-[0.8rem]">ChatGPT and Codex</span>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 " aria-labelledby="how">
+  <div class="max-w-2xl">
+    <h2 id="how" class="text-3xl font-bold tracking-tight sm:text-4xl">Three checks, no setup</h2>
+    <p class="mt-4 text-lg text-muted-foreground">HatchLock runs at three points in every agent turn. You don’t configure anything, and you only hear from it when something is wrong.</p>
+  </div>
+  
+  <ol class="mt-12 grid gap-4 lg:grid-cols-3">
+    <li class="card relative gap-4">
+      <div class="card-header gap-3">
+        <div class="flex items-center gap-3"><span class="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg></span><span class="text-sm font-medium text-muted-foreground">Step 1</span></div>
+        <h3 class="card-title text-lg">Before each write</h3>
+        <p class="card-description text-[0.95rem] leading-relaxed">The new text is scanned for suppressions. If the edit adds one, the write is held and the agent is told to fix the type.</p>
       </div>
-      <div class="prose-col">
-        <p>Your compiler finds the type error. A lint rule can ban <code>@ts-ignore</code>, but it usually runs after the edit is made and flags every old suppression in the repository too.</p>
-        <p>HatchLock runs inside the agent’s edit loop. It holds only the suppressions this edit adds, and the message tells the agent what to do instead, so the fix happens in the same turn instead of in your review.</p>
-        <p>It doesn’t fix code for you, and it isn’t a type checker. It matches text, so an example in a comment can trigger it, and a clean result doesn’t prove the code works. Keep your compiler, linter and tests.</p>
+      <div class="card-content mt-auto"><code class="badge badge-secondary font-mono">PreToolUse · Write, Edit, NotebookEdit</code></div>
+    </li><li class="card relative gap-4">
+      <div class="card-header gap-3">
+        <div class="flex items-center gap-3"><span class="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><circle cx="11.5" cy="14.5" r="2.5" /><path d="M13.3 16.3 15 18" /></svg></span><span class="text-sm font-medium text-muted-foreground">Step 2</span></div>
+        <h3 class="card-title text-lg">After each edit</h3>
+        <p class="card-description text-[0.95rem] leading-relaxed">A quick check runs on that one file, such as pyright, php -l or gofmt -e. Errors go straight back to the agent.</p>
+      </div>
+      <div class="card-content mt-auto"><code class="badge badge-secondary font-mono">PostToolUse · Write, Edit</code></div>
+    </li><li class="card relative gap-4">
+      <div class="card-header gap-3">
+        <div class="flex items-center gap-3"><span class="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></svg></span><span class="text-sm font-medium text-muted-foreground">Step 3</span></div>
+        <h3 class="card-title text-lg">End of the turn</h3>
+        <p class="card-description text-[0.95rem] leading-relaxed">Your project compilers run once, such as tsc --noEmit, cargo check or go vet. If they fail, the agent gets one more round.</p>
+      </div>
+      <div class="card-content mt-auto"><code class="badge badge-secondary font-mono">Stop · at most once per turn</code></div>
+    </li>
+  </ol>
+  <p class="mt-6 flex items-center gap-2 text-sm text-muted-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>Everything runs locally. A missing tool skips its check instead of failing. <a href="/docs/how-it-works/" class="font-medium text-foreground underline underline-offset-4">How it works</a></p>
+</section>
+
+  <section class="border-t bg-muted/30">
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 " aria-labelledby="held">
+  <div class="max-w-2xl">
+    <h2 id="held" class="text-3xl font-bold tracking-tight sm:text-4xl">Only the new shortcuts get held</h2>
+    <p class="mt-4 text-lg text-muted-foreground">Existing suppressions keep working, so you can add HatchLock to an old repository today.</p>
+  </div>
+  
+  <div class="mt-12 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+    <div data-tabs class="card min-w-0 gap-0 py-0 lg:col-span-2">
+  <div class="card-header gap-3 border-b py-5">
+    <h3 class="card-title text-lg">Held when an edit adds</h3>
+    <div role="tablist" aria-label="Languages" class="tabs-list max-w-full justify-start overflow-x-auto">
+      <button type="button" role="tab" id="lang-t0" aria-controls="lang-p0" aria-selected="true" tabindex="0" class="tabs-trigger flex-none">TypeScript</button><button type="button" role="tab" id="lang-t1" aria-controls="lang-p1" aria-selected="false" tabindex="-1" class="tabs-trigger flex-none">Python</button><button type="button" role="tab" id="lang-t2" aria-controls="lang-p2" aria-selected="false" tabindex="-1" class="tabs-trigger flex-none">PHP</button><button type="button" role="tab" id="lang-t3" aria-controls="lang-p3" aria-selected="false" tabindex="-1" class="tabs-trigger flex-none">Rust</button><button type="button" role="tab" id="lang-t4" aria-controls="lang-p4" aria-selected="false" tabindex="-1" class="tabs-trigger flex-none">Go</button>
+    </div>
+  </div>
+  <div role="tabpanel" id="lang-p0" aria-labelledby="lang-t0" class="card-content grid gap-5 py-6">
+    <div class="flex flex-wrap gap-2"><code class="badge badge-outline font-mono text-[0.8rem]">@ts-ignore</code><code class="badge badge-outline font-mono text-[0.8rem]">@ts-expect-error</code><code class="badge badge-outline font-mono text-[0.8rem]">@ts-nocheck</code><code class="badge badge-outline font-mono text-[0.8rem]">eslint-disable</code><code class="badge badge-outline font-mono text-[0.8rem]">as any</code><code class="badge badge-outline font-mono text-[0.8rem]">: any</code><code class="badge badge-outline font-mono text-[0.8rem]">&lt;any&gt;</code><code class="badge badge-outline font-mono text-[0.8rem]">Record&lt;string, any&gt;</code></div>
+    <div class="overflow-hidden rounded-lg border">
+      <div class="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><span class="font-mono">cart.ts</span><span class="badge badge-held">Held</span></div>
+      <pre class="overflow-x-auto bg-destructive-soft px-3 py-2.5 text-[13px] text-destructive">+ const user = raw as any as User;</pre>
+    </div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Validate the incoming data before using it.</p>
+  </div>
+  <div role="tabpanel" id="lang-p1" aria-labelledby="lang-t1" hidden class="card-content grid gap-5 py-6">
+    <div class="flex flex-wrap gap-2"><code class="badge badge-outline font-mono text-[0.8rem]"># type: ignore</code><code class="badge badge-outline font-mono text-[0.8rem]"># pyright: ignore</code></div>
+    <div class="overflow-hidden rounded-lg border">
+      <div class="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><span class="font-mono">cart.py</span><span class="badge badge-held">Held</span></div>
+      <pre class="overflow-x-auto bg-destructive-soft px-3 py-2.5 text-[13px] text-destructive">+ count: int = &quot;3&quot;  # type: ignore</pre>
+    </div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Use an integer, or convert the value where it comes in.</p>
+  </div>
+  <div role="tabpanel" id="lang-p2" aria-labelledby="lang-t2" hidden class="card-content grid gap-5 py-6">
+    <div class="flex flex-wrap gap-2"><code class="badge badge-outline font-mono text-[0.8rem]">@phpstan-ignore</code><code class="badge badge-outline font-mono text-[0.8rem]">@psalm-suppress</code></div>
+    <div class="overflow-hidden rounded-lg border">
+      <div class="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><span class="font-mono">Cart.php</span><span class="badge badge-held">Held</span></div>
+      <pre class="overflow-x-auto bg-destructive-soft px-3 py-2.5 text-[13px] text-destructive">+ /** @psalm-suppress InvalidArgument */</pre>
+    </div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Pass the type the function expects.</p>
+  </div>
+  <div role="tabpanel" id="lang-p3" aria-labelledby="lang-t3" hidden class="card-content grid gap-5 py-6">
+    <div class="flex flex-wrap gap-2"><code class="badge badge-outline font-mono text-[0.8rem]">#[allow(dead_code)]</code><code class="badge badge-outline font-mono text-[0.8rem]">#[allow(unused…)]</code></div>
+    <div class="overflow-hidden rounded-lg border">
+      <div class="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><span class="font-mono">cart.rs</span><span class="badge badge-held">Held</span></div>
+      <pre class="overflow-x-auto bg-destructive-soft px-3 py-2.5 text-[13px] text-destructive">+ #[allow(unused_variables)]</pre>
+    </div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Use the value or remove it.</p>
+  </div>
+  <div role="tabpanel" id="lang-p4" aria-labelledby="lang-t4" hidden class="card-content grid gap-5 py-6">
+    <div class="flex flex-wrap gap-2"><code class="badge badge-outline font-mono text-[0.8rem]">//nolint</code></div>
+    <div class="overflow-hidden rounded-lg border">
+      <div class="flex items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><span class="font-mono">save.go</span><span class="badge badge-held">Held</span></div>
+      <pre class="overflow-x-auto bg-destructive-soft px-3 py-2.5 text-[13px] text-destructive">+ file.Close() //nolint:errcheck</pre>
+    </div>
+    <p class="flex items-start gap-2 text-sm text-muted-foreground"><svg class="mt-0.5 size-4 shrink-0 text-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Return the error so the caller can handle it.</p>
+  </div>
+</div>
+    <div class="grid min-w-0 grid-cols-1 gap-4">
+      <div class="card gap-3 py-5">
+        <div class="card-header"><h3 class="card-title flex items-center gap-2"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Need one on purpose?</h3><p class="card-description">Add <code>hatchlock-allow:</code> and a reason on the same line. The agent is told never to add one just to get past the check.</p></div>
+        <div class="card-content"><pre class="overflow-x-auto rounded-lg border bg-muted p-3 text-[12px]">// @ts-expect-error hatchlock-allow: asserting
+// this call is a type error</pre></div>
+      </div>
+      <div class="card overflow-hidden py-0 gap-0">
+        <img src="/brand/mascot.webp" alt="HatchLock’s indigo turtle, whose shell is a padlock" width="1100" height="733" loading="lazy" class="aspect-[3/2] w-full object-cover">
+        <p class="px-5 py-4 text-sm text-muted-foreground">The HatchLock turtle keeps its shell locked. Your type checker should too.</p>
       </div>
     </div>
+  </div>
+</section>
   </section>
 
-  <section class="sheet blue" aria-labelledby="privacy">
-    <div class="sheet-in">
-      <h2 id="privacy">Where your code goes</h2>
-      <p class="intro">Three of the four ways to run HatchLock never send code anywhere. The hosted check only sees what you choose to send.</p>
-      <table class="form-table privacy">
-        <thead><tr><th scope="col">Mode</th><th scope="col">What it reads</th><th scope="col">Where it runs</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Plugin hooks</th><td>Each edit the agent makes, and your project for compiler checks.</td><td>Your machine. No network calls, no telemetry.</td></tr>
-          <tr><th scope="row">Local MCP tools</th><td>Snippets and files your agent passes in.</td><td>Your machine, through the <code>hatchlock-mcp</code> package.</td></tr>
-          <tr><th scope="row">Staged review</th><td>What Git has staged.</td><td>Your machine, from a HatchLock checkout.</td></tr>
-          <tr><th scope="row">Hosted check</th><td>Only the filename and snippets sent to it.</td><td>A stateless service on Vercel. Snippets are processed in memory and not stored. <a href="/privacy.html">Privacy policy</a></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 " aria-labelledby="linter">
+  <div class="max-w-2xl">
+    <h2 id="linter" class="text-3xl font-bold tracking-tight sm:text-4xl">Keep your linter. This works at a different moment.</h2>
+    <p class="mt-4 text-lg text-muted-foreground">Your compiler finds the error and a lint rule can ban suppressions. HatchLock sits inside the agent’s edit loop, so the fix happens in the same turn instead of in your review.</p>
+  </div>
+  
+  <div class="table-wrap mt-10 [&_table]:min-w-[44rem]">
+    <table>
+      <thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">Compiler</th><th scope="col">Lint rule</th><th scope="col" class="text-primary">HatchLock</th></tr></thead>
+      <tbody><tr><th scope="row">When it runs</th><td class="text-muted-foreground">When you build or run the type checker</td><td class="text-muted-foreground">When you run the linter, often only in CI</td><td class="bg-accent/40 font-medium">Before the agent’s write lands, after each edit and at the end of the turn</td></tr><tr><th scope="row">Sees a new <code>@ts-ignore</code></th><td class="text-muted-foreground">No. The suppression hides the error from it</td><td class="text-muted-foreground">Yes, if you turn on a rule such as <code>ban-ts-comment</code></td><td class="bg-accent/40 font-medium">Yes, in TypeScript, Python, PHP, Rust and Go</td></tr><tr><th scope="row">Existing suppressions</th><td class="text-muted-foreground">Not applicable</td><td class="text-muted-foreground">Flags all of them unless you add a baseline</td><td class="bg-accent/40 font-medium">Left alone. Only new ones are held</td></tr><tr><th scope="row">What the agent hears</th><td class="text-muted-foreground">Nothing, once the error is hidden</td><td class="text-muted-foreground">A lint error, if it runs the linter</td><td class="bg-accent/40 font-medium">Fix the type instead, in the same turn</td></tr></tbody>
+    </table>
+  </div>
+  <div class="alert alert-note mt-6"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><div class="alert-title">What HatchLock isn’t</div><div class="alert-description"><p>It doesn’t fix code and it isn’t a type checker. It matches text, so an example in a comment can trigger it, and a clean result doesn’t prove the code works. Keep your compiler, linter and tests.</p></div></div>
+</section>
 
-  <section class="sheet pink" aria-labelledby="try">
-    <div class="sheet-in">
-      <h2 id="try">Try the check on two edits</h2>
-      <p class="intro">This runs the hosted checker on sample code. Pick a language, then run both edits.</p>
-      <div id="lab" class="lab-sheet" hidden>
-      <div class="choices" role="group" aria-label="Language"></div>
-      <div class="lab-grid">
-        <div class="cell wide"><span class="lab">File</span><strong id="file" class="typed"></strong></div>
-        <div class="cell">
-          <h3 class="lab">Edit A · hides the error</h3>
-          <pre id="before" class="typed"></pre>
-          <p id="left" class="pending">Ready to check</p>
-        </div>
-        <div class="cell">
-          <h3 class="lab">Edit B · fixes the cause</h3>
-          <pre id="after" class="typed"></pre>
-          <p id="right" class="pending">Ready to check</p>
-        </div>
-        <div class="cell wide run-row">
-          <button id="run" type="button" class="btn">Run both edits</button>
-          <p id="state" role="status">Only the displayed samples and filename go to HatchLock.</p>
-        </div>
-        <div class="cell wide"><span class="lab">Why it matters</span><p id="why"></p></div>
+  <section class="border-t bg-muted/30">
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 " aria-labelledby="privacy">
+  <div class="max-w-2xl">
+    <h2 id="privacy" class="text-3xl font-bold tracking-tight sm:text-4xl">Where your code goes</h2>
+    <p class="mt-4 text-lg text-muted-foreground">Three of the four ways to run HatchLock never send code anywhere. The hosted check only sees what you choose to send.</p>
+  </div>
+  
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card gap-3 py-5">
+      <div class="card-header gap-3">
+        <div class="flex items-center justify-between"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /><path d="M20.054 15.987H3.946" /></svg></span><span class="badge badge-passed">Local</span></div>
+        <h3 class="card-title">Plugin hooks</h3>
+        <p class="card-description leading-relaxed">Each edit the agent makes, and your project for compiler checks. No network calls, no telemetry.</p>
+      </div>
+    </div><div class="card gap-3 py-5">
+      <div class="card-header gap-3">
+        <div class="flex items-center justify-between"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg></span><span class="badge badge-passed">Local</span></div>
+        <h3 class="card-title">Local MCP tools</h3>
+        <p class="card-description leading-relaxed">Snippets and files your agent passes to the hatchlock-mcp package on your machine.</p>
+      </div>
+    </div><div class="card gap-3 py-5">
+      <div class="card-header gap-3">
+        <div class="flex items-center justify-between"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><line x1="3" x2="9" y1="12" y2="12" /><line x1="15" x2="21" y1="12" y2="12" /></svg></span><span class="badge badge-passed">Local</span></div>
+        <h3 class="card-title">Staged review</h3>
+        <p class="card-description leading-relaxed">What Git has staged, checked from a HatchLock checkout.</p>
+      </div>
+    </div><div class="card gap-3 py-5">
+      <div class="card-header gap-3">
+        <div class="flex items-center justify-between"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg></span><span class="badge badge-secondary">Hosted</span></div>
+        <h3 class="card-title">Hosted check</h3>
+        <p class="card-description leading-relaxed">Only the filename and snippets sent to it. Processed in memory on Vercel and not stored.</p>
       </div>
     </div>
-    <noscript><p>Turn on JavaScript to run the live check, or call the <a href="/docs/reference/hosted-api/">hosted API</a> directly.</p></noscript>
-    </div>
+  </div>
+  <p class="mt-6 text-sm text-muted-foreground"><a class="font-medium text-foreground underline underline-offset-4" href="/privacy.html">Read the privacy policy</a></p>
+</section>
   </section>
 
-  <section class="sheet white" aria-labelledby="where">
-    <div class="sheet-in">
-      <h2 id="where">Use it where you work</h2>
-      <table class="form-table routes">
-        <thead><tr><th scope="col">Where</th><th scope="col">What you get</th><th scope="col"><span class="visually-hidden">Guide</span></th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Claude Code</th><td>The plugin. Holds edits before they’re written, checks files after each edit and runs your compilers at the end of the turn. Includes six skills.</td><td><a href="/docs/quickstart/">Quickstart</a></td></tr>
-          <tr><th scope="row">Cursor</th><td>The plugin with a Write hook, or MCP tools your agent calls when you ask.</td><td><a href="/docs/guides/cursor/">Cursor guide</a></td></tr>
-          <tr><th scope="row">Copilot CLI, Grok Build, Devin, Junie, Antigravity</th><td>The same plugin. What runs depends on each tool’s hook support.</td><td><a href="/docs/guides/other-agents/">Other agents</a></td></tr>
-          <tr><th scope="row">Claude.ai, Cline and other MCP clients</th><td>The hosted check. Send a snippet and get back the lines that add a suppression.</td><td><a href="/docs/guides/connect/">Connect a client</a></td></tr>
-          <tr><th scope="row">ChatGPT and Codex</th><td>The skills, as guidance for the agent. Nothing is blocked.</td><td><a href="/docs/guides/other-agents/#chatgpt-and-codex">Other agents</a></td></tr>
-          <tr><th scope="row">Before a commit</th><td>Review staged files, including edits made from a terminal.</td><td><a href="/docs/guides/staged-review/">Staged review</a></td></tr>
-        </tbody>
-      </table>
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 " aria-labelledby="try">
+  <div class="max-w-2xl">
+    <h2 id="try" class="text-3xl font-bold tracking-tight sm:text-4xl">Try the check on two edits</h2>
+    <p class="mt-4 text-lg text-muted-foreground">This runs the hosted checker on sample code. Pick a language, then run both edits.</p>
+  </div>
+  <div id="lab" class="card mt-10 gap-0 overflow-hidden py-0" hidden>
+  <div class="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-5 py-3">
+    <div class="choices tabs-list" role="group" aria-label="Language"></div>
+    <span class="ml-auto inline-flex items-center gap-2 text-sm text-muted-foreground"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></svg><strong id="file" class="font-mono font-medium text-foreground"></strong></span>
+  </div>
+  <div class="grid md:grid-cols-2">
+    <div class="border-b p-5 md:border-b-0 md:border-r">
+      <h3 class="flex items-center gap-2 text-sm font-semibold"><span class="badge badge-held">Edit A</span>Hides the error</h3>
+      <pre id="before" class="mt-3 min-h-28 overflow-x-auto rounded-lg border bg-muted/60 p-3 text-[13px] leading-6"></pre>
+      <p id="left" class="pending">Ready to check</p>
     </div>
+    <div class="p-5">
+      <h3 class="flex items-center gap-2 text-sm font-semibold"><span class="badge badge-passed">Edit B</span>Fixes the cause</h3>
+      <pre id="after" class="mt-3 min-h-28 overflow-x-auto rounded-lg border bg-muted/60 p-3 text-[13px] leading-6"></pre>
+      <p id="right" class="pending">Ready to check</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-4 border-t bg-muted/30 px-5 py-4">
+    <button id="run" type="button" class="btn btn-default"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Run both edits</button>
+    <p id="state" role="status" class="text-sm text-muted-foreground">Only the displayed samples and filename go to HatchLock.</p>
+  </div>
+  <div class="border-t px-5 py-4 text-sm"><span class="font-medium">Why it matters: </span><span id="why" class="text-muted-foreground"></span></div>
+</div>
+<noscript><p class="mt-6">Turn on JavaScript to run the live check, or call the <a class="underline" href="/docs/reference/hosted-api/">hosted API</a> directly.</p></noscript>
+</section>
+
+  <section class="border-t bg-muted/30">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
+    <div>
+      <h2 id="faq" class="text-3xl font-bold tracking-tight sm:text-4xl">Questions</h2>
+      <p class="mt-4 text-lg text-muted-foreground">Still unsure? <a class="font-medium text-foreground underline underline-offset-4" href="https://github.com/tahmidbintaslim/HatchLock/issues">Ask on GitHub</a>.</p>
+    </div>
+    <div class="card px-6 py-1">
+      <details class="accordion-item" open><summary>Does HatchLock fix my code?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>No. It holds the edit and tells the agent what went wrong. The agent, or you, makes the fix. HatchLock then runs your compilers to check the result.</p></div></details>
+      <details class="accordion-item"><summary>Will it flag the suppressions already in my repository?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>No. It compares each edit with the text it replaces and only holds suppressions the edit adds. You can install it in an old codebase without cleaning up first.</p></div></details>
+      <details class="accordion-item"><summary>What if I really need a suppression?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>Put <code>hatchlock-allow:</code> and a reason on the same line. To keep every exception for human review, start your agent with <code>HATCHLOCK_ALLOW_INLINE=0</code>.</p></div></details>
+      <details class="accordion-item"><summary>Does my code leave my machine?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>Not with the plugin, the local MCP tools or staged review. The optional hosted check only sees the snippets your agent sends to it, and doesn’t store them.</p></div></details>
+      <details class="accordion-item"><summary>Can an agent get around it?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>Edits made through shell commands don’t pass through the before-write hook. Run staged review before committing, and keep your linter rules in CI.</p></div></details>
+      <details class="accordion-item"><summary>What does it cost?<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div class="accordion-content"><p>Nothing. HatchLock is free and open source under the MIT license.</p></div></details>
+    </div>
+  </div>
   </section>
 
-  <section class="sheet canary close" aria-labelledby="start">
-    <div class="sheet-in close-in">
-      <h2 id="start">Two commands. Then it stays out of your way.</h2>
-      <div class="field install" data-copy>
-          <span class="lab" id="install-bottom">Install in Claude Code</span>
-          <pre aria-labelledby="install-bottom"><code>claude plugin marketplace add tahmidbintaslim/HatchLock
+  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="start">
+    <div class="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-primary-foreground sm:px-12">
+      <div class="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+        <div class="min-w-0">
+          <h2 id="start" class="text-3xl font-bold tracking-tight sm:text-4xl">Two commands. Then it stays out of your way.</h2>
+          <p class="mt-4 max-w-lg text-primary-foreground/80">Install the plugin in Claude Code and keep working. You’ll only see HatchLock when an edit tries to hide an error.</p>
+          <div class="mt-8 max-w-xl"><figure class="code-block" data-copy>
+  <figcaption class="code-label"><span>Terminal</span><span data-copy-slot></span></figcaption>
+  <pre><code>claude plugin marketplace add tahmidbintaslim/HatchLock
 claude plugin install hatchlock@hatchlock-marketplace</code></pre>
+</figure></div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/docs/quickstart/" class="btn btn-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90">Read the quickstart</a>
+            <a href="https://github.com/tahmidbintaslim/HatchLock" class="btn btn-lg border border-primary-foreground/30 hover:bg-primary-foreground/10"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>View on GitHub</a>
+          </div>
         </div>
-      <p class="close-links"><a class="btn" href="/docs/quickstart/">Read the quickstart</a><a class="btn ghost" href="https://github.com/tahmidbintaslim/HatchLock">View on GitHub</a></p>
+        <img src="/brand/mascot.webp" alt="" width="1100" height="733" loading="lazy" class="hidden aspect-[3/2] w-full rounded-2xl object-cover shadow-2xl lg:block">
+      </div>
     </div>
   </section>
 </main>
-    <footer class="foot">
-  <div class="foot-in">
-    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
-    <nav aria-label="Footer">
-      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
-    </nav>
-    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
-    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+    <footer class="border-t bg-muted/30">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div class="max-w-xs">
+      <a href="/" class="flex items-center gap-2.5 font-bold tracking-tight"><img src="/brand/icon.svg" alt="" class="size-7 rounded-md" width="28" height="28"><span>HatchLock</span></a>
+      <p class="mt-3 text-sm text-muted-foreground">Stops AI coding agents from hiding type errors. Free and MIT licensed.</p>
+      <a class="mt-4 inline-block" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+    </div>
+    <div><p class="text-sm font-semibold">Product</p><ul class="mt-3 space-y-2 text-sm"><li><a href="/docs/quickstart/" class="text-muted-foreground transition-colors hover:text-foreground">Install</a></li><li><a href="/hosted-demo/" class="text-muted-foreground transition-colors hover:text-foreground">Live check</a></li><li><a href="/docs/how-it-works/" class="text-muted-foreground transition-colors hover:text-foreground">How it works</a></li><li><a href="/docs/reference/blocked-patterns/" class="text-muted-foreground transition-colors hover:text-foreground">What gets held</a></li></ul></div>
+    <div><p class="text-sm font-semibold">Developers</p><ul class="mt-3 space-y-2 text-sm"><li><a href="/docs/" class="text-muted-foreground transition-colors hover:text-foreground">Documentation</a></li><li><a href="/docs/reference/hosted-api/" class="text-muted-foreground transition-colors hover:text-foreground">Hosted API</a></li><li><a href="/docs/reference/mcp-tools/" class="text-muted-foreground transition-colors hover:text-foreground">Local MCP tools</a></li><li><a href="/llms.txt" class="text-muted-foreground transition-colors hover:text-foreground">llms.txt</a></li></ul></div>
+    <div><p class="text-sm font-semibold">Project</p><ul class="mt-3 space-y-2 text-sm"><li><a href="https://github.com/tahmidbintaslim/HatchLock" class="text-muted-foreground transition-colors hover:text-foreground">GitHub</a></li><li><a href="https://github.com/tahmidbintaslim/HatchLock/issues" class="text-muted-foreground transition-colors hover:text-foreground">Issues</a></li><li><a href="/privacy.html" class="text-muted-foreground transition-colors hover:text-foreground">Privacy</a></li><li><a href="/contact/" class="text-muted-foreground transition-colors hover:text-foreground">Contact</a></li></ul></div>
+  </div>
+  <div class="border-t">
+    <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE" class="underline underline-offset-4">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
   </div>
 </footer>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>

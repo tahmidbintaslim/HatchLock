@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import home from "./home.mjs";
-import { demo, contact } from "./pages.mjs";
+import { demo, contact, plainHead } from "./pages.mjs";
 import { pages as docs } from "./docs.mjs";
 import { page, DOCS } from "./layout.mjs";
 
@@ -14,15 +14,11 @@ const privacy = page({
   path: "/privacy.html",
   title: "Privacy · HatchLock",
   description: "How HatchLock processes snippet checks and website requests.",
-  bodyClass: "is-plain",
-  body: `<main id="main">
-  <section class="sheet white plain-head" aria-labelledby="title">
-    <div class="sheet-in narrow prose">
-      <h1 id="title">Privacy</h1>
-      <p class="intro">How HatchLock processes snippet checks and website requests.</p>
-      ${readFileSync(join(here, "privacy-body.html"), "utf8").trim()}
-    </div>
-  </section>
+  body: `<main id="main" aria-labelledby="title">
+  ${plainHead("Privacy", "How HatchLock processes snippet checks and website requests.")}
+  <article class="prose-page mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    ${readFileSync(join(here, "privacy-body.html"), "utf8").trim()}
+  </article>
 </main>`,
 });
 

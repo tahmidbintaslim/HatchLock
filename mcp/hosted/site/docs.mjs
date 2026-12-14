@@ -1,13 +1,14 @@
 import { docsPage, code, esc, INSTALL, REPO } from "./layout.mjs";
+import { icon } from "./icons.mjs";
 import { HELD_MESSAGE } from "./home.mjs";
 
 const URL_MCP = "https://hatchlock.tahmid.space/mcp";
-const note = (label, html) => `<div class="field callout"><span class="lab">${label}</span>${html}</div>`;
-const table = (head, rows) => `<div class="table-wrap"><table class="form-table">
+const note = (label, html) => `<div class="alert alert-note">${icon("info")}<div class="alert-title">${label}</div><div class="alert-description">${html}</div></div>`;
+const table = (head, rows) => `<div class="table-wrap"><table>
   <thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
   <tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody>
 </table></div>`;
-const cards = items => `<div class="routes-list">${items.map(([href, title, text]) => `<a class="field route" href="${href}"><span class="lab">${title}</span><span>${text}</span></a>`).join("")}</div>`;
+const cards = items => `<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">${items.map(([href, title, text, ic]) => `<a class="route card gap-3 py-5 no-underline transition-colors hover:bg-accent/60" href="${href}"><div class="card-header gap-2"><span class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">${icon(ic || "arrow-right")}</span><span class="card-title">${title}</span><span class="card-description">${text}</span></div></a>`).join("")}</div>`;
 
 export const pages = [];
 const add = p => pages.push(docsPage(p));
@@ -20,12 +21,12 @@ add({
 <p>It only looks at <strong>new</strong> suppressions, so existing code keeps working. When an exception is genuinely needed, <code>hatchlock-allow: &lt;reason&gt;</code> on the same line lets it through.</p>
 <h2>Choose how to run it</h2>
 ${cards([
-  ["/docs/quickstart/", "Claude Code plugin", "Holds edits before they’re written and runs your compilers. Start here."],
-  ["/docs/guides/cursor/", "Cursor", "A Write hook plugin, or MCP tools you call."],
-  ["/docs/guides/other-agents/", "Other agents", "Copilot CLI, Grok Build, Devin, Junie, Antigravity, ChatGPT and Codex."],
-  ["/docs/guides/connect/", "Hosted check over MCP", "Claude.ai, Cline or any MCP client. Send a snippet, get the lines back."],
-  ["/docs/guides/staged-review/", "Before a commit", "Check staged files, including edits made from a terminal."],
-  ["/docs/reference/hosted-api/", "Hosted API", "Call the checker directly with JSON-RPC."],
+  ["/docs/quickstart/", "Claude Code plugin", "Holds edits before they’re written and runs your compilers. Start here.", "rocket"],
+  ["/docs/guides/cursor/", "Cursor", "A Write hook plugin, or MCP tools you call.", "laptop"],
+  ["/docs/guides/other-agents/", "Other agents", "Copilot CLI, Grok Build, Devin, Junie, Antigravity, ChatGPT and Codex.", "cpu"],
+  ["/docs/guides/connect/", "Hosted check over MCP", "Claude.ai, Cline or any MCP client. Send a snippet, get the lines back.", "plug"],
+  ["/docs/guides/staged-review/", "Before a commit", "Check staged files, including edits made from a terminal.", "git-commit-horizontal"],
+  ["/docs/reference/hosted-api/", "Hosted API", "Call the checker directly with JSON-RPC.", "terminal"],
 ])}
 <h2>What it isn’t</h2>
 <p>HatchLock matches text patterns before a write and runs the compilers you already have. It doesn’t replace your type checker, linter or tests, and a clean result doesn’t prove the code works. Edits made through shell commands can bypass the before-write hook, which is why <a href="/docs/guides/staged-review/">staged review</a> exists.</p>`,
@@ -300,15 +301,19 @@ ${code("Remote MCP URL", URL_MCP)}
 <section class="sample-check" aria-labelledby="test-the-hosted-connection">
 <h2>Test the hosted connection</h2>
 <p>This page connects to HatchLock, looks for the read-only tool and checks the two samples below. It sends no project files or account credentials.</p>
-<div class="field samples">
-<span class="lab">Sample 1 · expect a finding on line 1</span>
-<pre><code><span class="flag">// @ts-ignore</span>
-const n: number = "3";</code></pre>
-<span class="lab">Sample 2 · expect zero findings</span>
-<pre><code><span class="good">const n: number = 3;</span></code></pre>
+<div class="card my-6 gap-4 py-5">
+<div class="card-content grid gap-4 sm:grid-cols-2">
+<div><span class="badge badge-held">Sample 1 · expect a finding on line 1</span>
+<div class="mt-2 rounded-lg border bg-muted p-3 text-[13px]"><pre><code><span class="text-destructive font-semibold">// @ts-ignore</span>
+const n: number = "3";</code></pre></div></div>
+<div><span class="badge badge-passed">Sample 2 · expect zero findings</span>
+<div class="mt-2 rounded-lg border bg-muted p-3 text-[13px]"><pre><code><span class="text-success font-semibold">const n: number = 3;</span></code></pre></div></div>
 </div>
-<button type="button" id="run-check" class="btn" hidden>Test connection and samples</button>
-<p role="status" id="check-status"></p>
+<div class="card-footer flex-wrap gap-3">
+<button type="button" id="run-check" class="btn btn-default" hidden>Test connection and samples</button>
+<p role="status" id="check-status" class="text-sm text-muted-foreground"></p>
+</div>
+</div>
 <noscript><p>Turn on JavaScript to run the samples here, or use the curl example below.</p></noscript>
 </section>
 <h2>Tool input</h2>

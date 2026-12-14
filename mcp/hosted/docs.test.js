@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { POST } from "./api/mcp.js";
 import { setupCheck } from "./public/docs/check.js";
 
-const html = readFileSync(new URL("./public/docs/index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("./public/docs/reference/hosted-api/index.html", import.meta.url), "utf8");
 
 function controls(send) {
   const button = {

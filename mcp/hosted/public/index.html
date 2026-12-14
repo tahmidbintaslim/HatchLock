@@ -1,172 +1,216 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock — Catch type errors hidden by AI edits</title>
-    <meta
-      name="description"
-      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
-    />
-    <meta name="theme-color" content="#24206b" />
-    <link rel="canonical" href="https://hatchlock.tahmid.space/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HatchLock" />
-    <meta property="og:title" content="HatchLock — Catch type errors hidden by AI edits" />
-    <meta
-      property="og:description"
-      content="Catch new @ts-ignore, as any and other shortcuts in AI edits. Compare snippets, block supported writes or review staged Git changes."
-    />
-    <meta property="og:url" content="https://hatchlock.tahmid.space/" />
-    <meta
-      property="og:image"
-      content="https://hatchlock.tahmid.space/brand/social.jpg"
-    />
-    <meta
-      property="og:image:alt"
-      content="HatchLock and its indigo turtle mascot"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HatchLock — Stop your coding agent from hiding type errors</title>
+    <meta name="description" content="HatchLock checks each edit before it’s written. When an AI agent adds @ts-ignore, as any or # type: ignore, the edit is held and the agent fixes the type instead.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="HatchLock — Stop your coding agent from hiding type errors">
+    <meta property="og:description" content="HatchLock checks each edit before it’s written. When an AI agent adds @ts-ignore, as any or # type: ignore, the edit is held and the agent fixes the type instead.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
     <script type="module" src="/review.js"></script>
   </head>
-  <body>
-    <a class="skip btn" href="#main">Skip to content</a>
-    <header class="bar">
-      <div class="wrap head">
-        <a class="wordmark" href="/"
-          ><img
-            src="/brand/icon.svg"
-            alt=""
-            width="33"
-            height="33"
-          />HatchLock</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
-          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
-          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
-        </nav>
-      </div>
-    </header>
+  <body class="is-home">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip on-canary">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
     <main id="main">
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <p class="eyebrow">HatchLock • Open-source code review</p>
-            <h1>Did your AI fix the error <span>or hide it?</span></h1>
-            <p class="lede">HatchLock spots edits that tell a type checker or linter to ignore a problem. See which lines changed, then ask your coding agent to fix the cause.</p>
-            <div class="actions">
-              <a class="btn" href="/hosted-demo/">Try a code review →</a>
-              <a class="btn secondary" href="/docs/#connect">Connect your agent</a>
-            </div>
-          </div>
-          <div class="preview">
-            <div class="filebar"><strong>cart.ts</strong><span>Proposed edit</span></div>
-            <pre><span class="add">+ // @ts-ignore</span>
-  const count: number = "3";
-  console.log(count + 1);</pre>
-            <div class="note"><b>Line 1 · New suppression</b>
-              <p>The comment hides a type error. Adding 1 to the string "3" still gives "31".</p></div>
-            <div class="repair"><b>Fix the value</b>
-              <pre>const count: number = 3;</pre>
-              <span>Now the result is 4.</span></div>
-          </div>
+  <section class="sheet canary first" aria-labelledby="title">
+    <div class="form slip" data-state="held">
+      <div class="cell title">
+        <h1 id="title">Stop your coding agent from hiding type&nbsp;errors.</h1>
+        <p class="lede">HatchLock checks each edit before it’s written. If the agent adds <code>@ts-ignore</code>, <code>as any</code> or <code># type: ignore</code> to make an error go away, the edit is held and the agent fixes the type instead.</p>
+      </div>
+      <div class="cell action">
+        <div class="field install" data-copy>
+          <span class="lab" id="install-top">Install in Claude Code</span>
+          <pre aria-labelledby="install-top"><code>claude plugin marketplace add tahmidbintaslim/HatchLock
+claude plugin install hatchlock@hatchlock-marketplace</code></pre>
         </div>
-      </section>
-      <section class="wrap stack">
-        <div class="sectionhead">
-          <h2>Where does it fit?</h2>
-          <p>Use HatchLock when you want to catch new shortcuts in an edit without flagging every old exception in a repository.</p>
-        </div>
-        <div class="panels routes">
-          <article class="card">
-            <p class="eyebrow">01 / Before an edit</p>
-            <h3>Stop an agent’s write</h3>
-            <p>The local plugin can block a supported write that adds a suppression. The agent sees the line and can try again. Shell commands can bypass this hook.</p>
-            <a class="textlink" href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">Try the Cursor plugin →</a>
-          </article>
-          <article class="card">
-            <p class="eyebrow">02 / During review</p>
-            <h3>Compare two snippets</h3>
-            <p>Connect the hosted tool through MCP, the protocol agents use to call tools. Ask it to compare the original code with a proposed edit. It reports line numbers without opening your repository.</p>
-            <a class="textlink" href="/docs/#claude">Connect Claude →</a>
-          </article>
-          <article class="card">
-            <p class="eyebrow">03 / Before a commit</p>
-            <h3>Check what Git will save</h3>
-            <p>The local source version checks staged files, including changes made from a terminal. It flags new suppressions and marks exceptions for human review.</p>
-            <a class="textlink" href="/docs/#source">Review staged files →</a>
-          </article>
-        </div>
-      </section>
-      <section class="wrap proof ask">
-        <div>
-          <p class="eyebrow">Your first check</p>
-          <h2>Ask your agent.</h2>
-          <p>After <a href="/docs/#connect">connecting the hosted tool</a>, paste this prompt in a chat. Expect a finding on line 1. Only share code you’re comfortable sending to the hosted server.</p>
-        </div>
-        <div class="screen">
-          <div class="screen-head">Try this prompt</div>
-          <pre><code>Use HatchLock’s check_suppressions on cart.ts.
-Show which line hides the error and suggest a fix.
+        <p class="aside">Free and MIT licensed. Runs on your machine with the compilers you already have. <a href="/docs/guides/other-agents/">Using another agent?</a></p>
+      </div>
+      <div class="cell change">
+        <span class="lab">Change from agent · src/cart.ts</span>
+        <pre class="typed diff"><span class="when-held">+ // @ts-ignore
++ const count: number = "3";</span><span class="when-passed">+ const count: number = 3;</span></pre>
+      </div>
+      <div class="cell meta"><span class="lab">Checkpoint</span><span class="typed">Before write</span></div>
+      <div class="cell decision">
+        <span class="lab">Decision</span>
+        <span class="stamp held when-held" aria-hidden="true">Held</span>
+        <span class="stamp passed when-passed" aria-hidden="true">Passed</span>
+        <span class="visually-hidden" aria-live="polite"><span class="when-held">Held</span><span class="when-passed">Passed</span></span>
+        <button type="button" class="btn ghost flip" aria-pressed="false" hidden>Show the fix</button>
+      </div>
+      <div class="cell message">
+        <span class="lab">What the agent is told</span>
+        <pre class="typed when-held">[HatchLock Guardrail] Blocked: this edit would hide a type error in src/cart.ts:
+1:// @ts-ignore
+Fix the type instead. Only add &quot;hatchlock-allow: &lt;reason&gt;&quot; on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check.</pre>
+        <p class="typed when-passed">Nothing. The edit is written, and HatchLock stays quiet.</p>
+      </div>
+    </div>
+  </section>
 
-// @ts-ignore
-const count: number = "3";</code></pre>
+  <section class="sheet white" aria-labelledby="how">
+    <div class="sheet-in">
+      <h2 id="how">Three checks. No setup.</h2>
+      <p class="intro">HatchLock runs at three points in every agent turn. You don’t configure anything, and you only hear from it when something is wrong.</p>
+      <table class="form-table checks">
+        <thead><tr><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Before each write</th><td>The new text is scanned for suppressions. If it adds one, the write is held and the agent is told to fix the type.</td></tr>
+          <tr><th scope="row">After each edit</th><td>A quick check runs on that one file, such as <code>pyright</code>, <code>php -l</code> or <code>gofmt -e</code>. Errors go back to the agent.</td></tr>
+          <tr><th scope="row">End of the turn</th><td>Your project compilers run once, such as <code>tsc --noEmit</code>, <code>cargo check</code> or <code>go vet</code>. If they fail, the agent gets one more round to fix them.</td></tr>
+        </tbody>
+      </table>
+      <p class="note-line">Everything runs locally. A missing tool skips that check instead of failing. HatchLock makes no network calls and sends no telemetry. <a href="/docs/how-it-works/">How it works</a></p>
+    </div>
+  </section>
+
+  <section class="sheet blue" aria-labelledby="held">
+    <div class="sheet-in">
+      <h2 id="held">What gets held</h2>
+      <p class="intro">New suppressions in these languages. Existing ones keep working, so you can add HatchLock to an old repository today.</p>
+      <table class="form-table patterns">
+        <thead><tr><th scope="col">Language</th><th scope="col">Held when an edit adds</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">TypeScript, JavaScript, Vue</th><td><code class="list">@ts-ignore · @ts-expect-error · @ts-nocheck · eslint-disable · as any · : any · &lt;any&gt; · Record&lt;string, any&gt;</code></td></tr>
+          <tr><th scope="row">Python and notebooks</th><td><code class="list"># type: ignore · # pyright: ignore</code></td></tr>
+          <tr><th scope="row">PHP</th><td><code class="list">@phpstan-ignore · @psalm-suppress</code></td></tr>
+          <tr><th scope="row">Rust</th><td><code class="list">#[allow(dead_code)] · #[allow(unused…)]</code></td></tr>
+          <tr><th scope="row">Go</th><td><code class="list">//nolint</code></td></tr>
+        </tbody>
+      </table>
+      <div class="split-note">
+        <div class="field">
+          <span class="lab">Need one on purpose?</span>
+          <p>Put <code>hatchlock-allow:</code> and a reason on the same line. The reason is required, and the agent is told never to add one just to get past the check.</p>
+          <pre class="typed">// @ts-expect-error hatchlock-allow: asserting this call is a type error</pre>
         </div>
-      </section>
-      <section class="tint">
-        <div class="wrap stack proof">
-          <img class="mascot" src="/brand/mascot.webp" width="1100" height="733" alt="HatchLock’s turtle with a padlock shell">
-          <div>
-            <h2>Already using a linter?</h2>
-            <p>Keep it. If your existing rules catch new suppressions early enough, you may already have what you need.</p>
-            <p>HatchLock helps when you want feedback inside an agent’s editing loop or a focused review of new exceptions. It matches text, so examples in comments or strings can trigger a finding. A clean result doesn’t prove the code works.</p>
-            <a class="textlink" href="/hosted-demo/">See what the checker catches →</a>
-          </div>
-        </div>
-      </section>
-    </main>
-    <footer class="foot">
-      <div class="wrap">
-        <div class="foot-top">
-          <a class="wordmark" href="/"
-            ><img
-              src="/brand/icon.svg"
-              alt=""
-              width="33"
-              height="33"
-            />HatchLock</a
-          >
-          <nav aria-label="Footer navigation">
-            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
-            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
-            ><a href="/llms.txt">llms.txt</a>
-          </nav>
-        </div>
-        <div class="foot-end">
-          <span
-            >Built by Tahmid Bin Taslim Rafi ·
-            <a
-              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
-              >MIT license</a
-            ></span
-          ><a
-            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
-            ><img
-              src="https://serverdex.io/brand/badge.svg"
-              alt="HatchLock — listed on Serverdex"
-              width="123"
-              height="40"
-              loading="lazy"
-          /></a>
+        <div class="field">
+          <span class="lab">Keep every exception for review</span>
+          <p>Start your agent with <code>HATCHLOCK_ALLOW_INLINE=0</code> and new suppressions are held even with a reason. <a href="/docs/exceptions/">Exceptions and settings</a></p>
         </div>
       </div>
-    </footer>
+    </div>
+  </section>
+
+  <section class="sheet white" aria-labelledby="differ">
+    <div class="sheet-in two-col">
+      <div>
+        <h2 id="differ">Keep your linter. This works at a different moment.</h2>
+      </div>
+      <div class="prose-col">
+        <p>Your compiler finds the type error. A lint rule can ban <code>@ts-ignore</code>, but it usually runs after the edit is made and flags every old suppression in the repository too.</p>
+        <p>HatchLock runs inside the agent’s edit loop. It holds only the suppressions this edit adds, and the message tells the agent what to do instead, so the fix happens in the same turn instead of in your review.</p>
+        <p>It doesn’t fix code for you, and it isn’t a type checker. It matches text, so an example in a comment can trigger it, and a clean result doesn’t prove the code works. Keep your compiler, linter and tests.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet blue" aria-labelledby="privacy">
+    <div class="sheet-in">
+      <h2 id="privacy">Where your code goes</h2>
+      <p class="intro">Three of the four ways to run HatchLock never send code anywhere. The hosted check only sees what you choose to send.</p>
+      <table class="form-table privacy">
+        <thead><tr><th scope="col">Mode</th><th scope="col">What it reads</th><th scope="col">Where it runs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Plugin hooks</th><td>Each edit the agent makes, and your project for compiler checks.</td><td>Your machine. No network calls, no telemetry.</td></tr>
+          <tr><th scope="row">Local MCP tools</th><td>Snippets and files your agent passes in.</td><td>Your machine, through the <code>hatchlock-mcp</code> package.</td></tr>
+          <tr><th scope="row">Staged review</th><td>What Git has staged.</td><td>Your machine, from a HatchLock checkout.</td></tr>
+          <tr><th scope="row">Hosted check</th><td>Only the filename and snippets sent to it.</td><td>A stateless service on Vercel. Snippets are processed in memory and not stored. <a href="/privacy.html">Privacy policy</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sheet pink" aria-labelledby="try">
+    <div class="sheet-in">
+      <h2 id="try">Try the check on two edits</h2>
+      <p class="intro">This runs the hosted checker on sample code. Pick a language, then run both edits.</p>
+      <div id="lab" class="lab-sheet" hidden>
+      <div class="choices" role="group" aria-label="Language"></div>
+      <div class="lab-grid">
+        <div class="cell wide"><span class="lab">File</span><strong id="file" class="typed"></strong></div>
+        <div class="cell">
+          <h3 class="lab">Edit A · hides the error</h3>
+          <pre id="before" class="typed"></pre>
+          <p id="left" class="pending">Ready to check</p>
+        </div>
+        <div class="cell">
+          <h3 class="lab">Edit B · fixes the cause</h3>
+          <pre id="after" class="typed"></pre>
+          <p id="right" class="pending">Ready to check</p>
+        </div>
+        <div class="cell wide run-row">
+          <button id="run" type="button" class="btn">Run both edits</button>
+          <p id="state" role="status">Only the displayed samples and filename go to HatchLock.</p>
+        </div>
+        <div class="cell wide"><span class="lab">Why it matters</span><p id="why"></p></div>
+      </div>
+    </div>
+    <noscript><p>Turn on JavaScript to run the live check, or call the <a href="/docs/reference/hosted-api/">hosted API</a> directly.</p></noscript>
+    </div>
+  </section>
+
+  <section class="sheet white" aria-labelledby="where">
+    <div class="sheet-in">
+      <h2 id="where">Use it where you work</h2>
+      <table class="form-table routes">
+        <thead><tr><th scope="col">Where</th><th scope="col">What you get</th><th scope="col"><span class="visually-hidden">Guide</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Claude Code</th><td>The plugin. Holds edits before they’re written, checks files after each edit and runs your compilers at the end of the turn. Includes six skills.</td><td><a href="/docs/quickstart/">Quickstart</a></td></tr>
+          <tr><th scope="row">Cursor</th><td>The plugin with a Write hook, or MCP tools your agent calls when you ask.</td><td><a href="/docs/guides/cursor/">Cursor guide</a></td></tr>
+          <tr><th scope="row">Copilot CLI, Grok Build, Devin, Junie, Antigravity</th><td>The same plugin. What runs depends on each tool’s hook support.</td><td><a href="/docs/guides/other-agents/">Other agents</a></td></tr>
+          <tr><th scope="row">Claude.ai, Cline and other MCP clients</th><td>The hosted check. Send a snippet and get back the lines that add a suppression.</td><td><a href="/docs/guides/connect/">Connect a client</a></td></tr>
+          <tr><th scope="row">ChatGPT and Codex</th><td>The skills, as guidance for the agent. Nothing is blocked.</td><td><a href="/docs/guides/other-agents/#chatgpt-and-codex">Other agents</a></td></tr>
+          <tr><th scope="row">Before a commit</th><td>Review staged files, including edits made from a terminal.</td><td><a href="/docs/guides/staged-review/">Staged review</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sheet canary close" aria-labelledby="start">
+    <div class="sheet-in close-in">
+      <h2 id="start">Two commands. Then it stays out of your way.</h2>
+      <div class="field install" data-copy>
+          <span class="lab" id="install-bottom">Install in Claude Code</span>
+          <pre aria-labelledby="install-bottom"><code>claude plugin marketplace add tahmidbintaslim/HatchLock
+claude plugin install hatchlock@hatchlock-marketplace</code></pre>
+        </div>
+      <p class="close-links"><a class="btn" href="/docs/quickstart/">Read the quickstart</a><a class="btn ghost" href="https://github.com/tahmidbintaslim/HatchLock">View on GitHub</a></p>
+    </div>
+  </section>
+</main>
+    <footer class="foot">
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
   </body>
 </html>

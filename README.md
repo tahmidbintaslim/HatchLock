@@ -213,11 +213,13 @@ Maintainers: listing steps for every store are in [docs/LAUNCH.md](docs/LAUNCH.m
 
 ## Website
 
-The landing page lives in `site/` (Astro). Design notes are in `DESIGN.md` and `PRODUCT.md`.
+The website at hatchlock.tahmid.space is static HTML in `mcp/hosted/public/`, served by Vercel next to the hosted MCP endpoint. Its pages are generated from `mcp/hosted/site/`; edit the source there, then regenerate and test:
 
 ```bash
-cd site && npm install && npm run dev
+cd mcp/hosted && npm ci && npm run site && npm test
 ```
+
+`site/` (Astro) only redirects the old GitHub Pages address. Design notes are in `DESIGN.md` and `PRODUCT.md`.
 
 ## Development
 

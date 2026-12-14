@@ -1,132 +1,88 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock demo — Try a live code review</title>
-    <meta
-      name="description"
-      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
-    />
-    <meta name="theme-color" content="#24206b" />
-    <link rel="canonical" href="https://hatchlock.tahmid.space/hosted-demo/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HatchLock" />
-    <meta
-      property="og:title"
-      content="HatchLock demo — Try a live code review"
-    />
-    <meta
-      property="og:description"
-      content="Run TypeScript, Python and Go examples through the hosted MCP checker. Compare a hidden error with a corrected edit."
-    />
-    <meta
-      property="og:url"
-      content="https://hatchlock.tahmid.space/hosted-demo/"
-    />
-    <meta
-      property="og:image"
-      content="https://hatchlock.tahmid.space/brand/social.jpg"
-    />
-    <meta
-      property="og:image:alt"
-      content="HatchLock and its indigo turtle mascot"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live check · HatchLock</title>
+    <meta name="description" content="Run HatchLock’s hosted checker on two sample edits in TypeScript, Python or Go. No account needed.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/hosted-demo/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="Live check · HatchLock">
+    <meta property="og:description" content="Run HatchLock’s hosted checker on two sample edits in TypeScript, Python or Go. No account needed.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/hosted-demo/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
     <script type="module" src="/review.js"></script>
   </head>
-  <body>
-    <a class="skip btn" href="#main">Skip to content</a>
-    <header class="bar">
-      <div class="wrap head">
-        <a class="wordmark" href="/"
-          ><img
-            src="/brand/icon.svg"
-            alt=""
-            width="33"
-            height="33"
-          />HatchLock</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
-          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
-          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
-        </nav>
-      </div>
-    </header>
+  <body class="is-plain">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/">Docs</a><a href="/hosted-demo/" aria-current="page">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
     <main id="main">
-      <div class="wrap lab">
-        <p class="eyebrow">Interactive demo • No account required</p>
-        <h1>Which edit hides the error?</h1>
-        <p class="lede">Choose an example. Run both edits to see which one tells the checker to look away.</p>
-        <div id="lab" hidden>
-          <div class="choices" role="group" aria-label="Code example"></div>
-          <div class="bench">
-            <div class="filebar"><strong id="file"></strong><span>HatchLock / Code review</span></div>
-            <div class="pair">
-              <section><h2>01 &nbsp; Hide the error</h2><pre id="before"></pre><div id="left"></div></section>
-              <section><h2>02 &nbsp; Fix the cause</h2><pre id="after"></pre><div id="right"></div></section>
-            </div>
-            <div class="runbar">
-              <button id="run" class="btn">Run both edits →</button>
-              <span role="status" id="state">Only the two examples shown are sent to HatchLock.</span>
-            </div>
-          </div>
-          <div class="takeaway"><strong>What changed?</strong><p id="why"></p></div>
+  <section class="sheet pink plain-head" aria-labelledby="title">
+    <div class="sheet-in">
+      <h1 id="title">Which edit hides the error?</h1>
+      <p class="intro">Each pair makes the same error disappear. One fixes it, the other tells the checker to look away. Run both and see which one HatchLock holds.</p>
+      <div id="lab" class="lab-sheet" hidden>
+      <div class="choices" role="group" aria-label="Language"></div>
+      <div class="lab-grid">
+        <div class="cell wide"><span class="lab">File</span><strong id="file" class="typed"></strong></div>
+        <div class="cell">
+          <h2 class="lab">Edit A · hides the error</h2>
+          <pre id="before" class="typed"></pre>
+          <p id="left" class="pending">Ready to check</p>
         </div>
-        <noscript>Enable JavaScript for live checks or watch the video below.</noscript>
-        <div class="proof follow">
-          <div><p class="eyebrow">Watch the walkthrough</p>
-            <h2>Try it in your editor.</h2>
-            <p>The hosted checker looks for patterns. It doesn’t run code or prove the fix works. Use a compiler and tests to verify the result.</p>
-            <a class="btn" href="/docs/#connect">Set up HatchLock →</a>
-          </div>
-          <div><video controls playsinline preload="metadata" poster="/hosted-demo/flagged.png" aria-label="HatchLock code review walkthrough" src="/hosted-demo/walkthrough.mp4"></video>
-          <p class="caption"><a href="/hosted-demo/walkthrough.mp4" download>Download video</a> · <a href="/hosted-demo/flagged.png">Flagged edit</a> · <a href="/hosted-demo/clean.png">Correction</a></p></div>
+        <div class="cell">
+          <h2 class="lab">Edit B · fixes the cause</h2>
+          <pre id="after" class="typed"></pre>
+          <p id="right" class="pending">Ready to check</p>
         </div>
+        <div class="cell wide run-row">
+          <button id="run" type="button" class="btn">Run both edits</button>
+          <p id="state" role="status">Only the displayed samples and filename go to HatchLock.</p>
+        </div>
+        <div class="cell wide"><span class="lab">Why it matters</span><p id="why"></p></div>
       </div>
-    </main>
+    </div>
+    <noscript><p>Turn on JavaScript to run the live check, or call the <a href="/docs/reference/hosted-api/">hosted API</a> directly.</p></noscript>
+    </div>
+  </section>
+  <section class="sheet white" aria-labelledby="walk">
+    <div class="sheet-in walk">
+      <div>
+        <h2 id="walk">The same check inside a chat</h2>
+        <p>This recording shows the hosted checker connected to an agent. It flags the line, the agent fixes the value, and the second check comes back clear.</p>
+        <p>The hosted checker matches patterns. It doesn’t run your code, so keep your compiler and tests. For blocking inside the agent’s edit loop, <a href="/docs/quickstart/">install the plugin</a>.</p>
+        <p class="note-line"><a href="/hosted-demo/walkthrough.mp4" download>Download video</a> · <a href="/hosted-demo/flagged.png">Flagged edit</a> · <a href="/hosted-demo/clean.png">Correction</a></p>
+      </div>
+      <div class="field video"><span class="lab">Walkthrough · synthetic code</span><video controls playsinline preload="metadata" poster="/hosted-demo/flagged.png" aria-label="HatchLock code review walkthrough" src="/hosted-demo/walkthrough.mp4"></video></div>
+    </div>
+  </section>
+</main>
     <footer class="foot">
-      <div class="wrap">
-        <div class="foot-top">
-          <a class="wordmark" href="/"
-            ><img
-              src="/brand/icon.svg"
-              alt=""
-              width="33"
-              height="33"
-            />HatchLock</a
-          >
-          <nav aria-label="Footer navigation">
-            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
-            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
-            ><a href="/llms.txt">llms.txt</a>
-          </nav>
-        </div>
-        <div class="foot-end">
-          <span
-            >Built by Tahmid Bin Taslim Rafi ·
-            <a
-              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
-              >MIT license</a
-            ></span
-          ><a
-            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
-            ><img
-              src="https://serverdex.io/brand/badge.svg"
-              alt="HatchLock — listed on Serverdex"
-              width="123"
-              height="40"
-              loading="lazy"
-          /></a>
-        </div>
-      </div>
-    </footer>
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
   </body>
 </html>

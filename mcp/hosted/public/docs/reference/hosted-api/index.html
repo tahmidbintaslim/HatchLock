@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hosted API · HatchLock docs</title>
+    <meta name="description" content="A stateless MCP endpoint with one read-only tool. It accepts JSON-RPC 2.0 over HTTP POST, with no account and no storage.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/reference/hosted-api/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="Hosted API · HatchLock docs">
+    <meta property="og:description" content="A stateless MCP endpoint with one read-only tool. It accepts JSON-RPC 2.0 over HTTP POST, with no account and no storage.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/reference/hosted-api/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+    <script type="module" src="/docs/check.js"></script>
+  </head>
+  <body class="is-docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
+    <div class="docs">
+  <details class="side-toggle"><summary>Docs menu · Hosted API</summary><nav aria-label="Documentation" class="side side-mobile">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/" aria-current="page">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+    </nav></details>
+  <nav aria-label="Documentation" class="side side-wide">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/" aria-current="page">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+  </nav>
+  <main id="main" class="article">
+    <h1>Hosted API</h1>
+    <p class="lede">A stateless MCP endpoint with one read-only tool. It accepts JSON-RPC 2.0 over HTTP POST, with no account and no storage.</p>
+    <h2 id="endpoint">Endpoint</h2>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Remote MCP URL</figcaption>
+  <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
+</figure>
+<p>MCP clients initialize the connection, discover tools with <code>tools/list</code>, then call the checker with <code>tools/call</code>.</p>
+<section class="sample-check" aria-labelledby="test-the-hosted-connection">
+<h2 id="test-the-hosted-connection">Test the hosted connection</h2>
+<p>This page connects to HatchLock, looks for the read-only tool and checks the two samples below. It sends no project files or account credentials.</p>
+<div class="field samples">
+<span class="lab">Sample 1 · expect a finding on line 1</span>
+<pre><code><span class="flag">// @ts-ignore</span>
+const n: number = "3";</code></pre>
+<span class="lab">Sample 2 · expect zero findings</span>
+<pre><code><span class="good">const n: number = 3;</span></code></pre>
+</div>
+<button type="button" id="run-check" class="btn" hidden>Test connection and samples</button>
+<p role="status" id="check-status"></p>
+<noscript><p>Turn on JavaScript to run the samples here, or use the curl example below.</p></noscript>
+</section>
+<h2 id="tool-input">Tool input</h2>
+<div class="table-wrap"><table class="form-table">
+  <thead><tr><th scope="col">Field</th><th scope="col">Description</th></tr></thead>
+  <tbody><tr><th scope="row"><code>filename</code></th><td>Required basename, up to 128 characters, such as <code>sample.ts</code>. The extension chooses the rule set.</td></tr><tr><th scope="row"><code>proposed</code></th><td>Required proposed text, up to 20,000 characters.</td></tr><tr><th scope="row"><code>original</code></th><td>Optional baseline text with the same limit. Each matching line in the original covers one occurrence. Extra copies count as new.</td></tr></tbody>
+</table></div>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>curl -sS https://hatchlock.tahmid.space/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data '{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;check_suppressions&quot;,&quot;arguments&quot;:{&quot;filename&quot;:&quot;sample.ts&quot;,&quot;original&quot;:&quot;const value: number = input;&quot;,&quot;proposed&quot;:&quot;// @ts-ignore\nconst value: number = input;&quot;}}}'</code></pre>
+</figure>
+<h2 id="result">Result</h2>
+<p>Read <code>result.structuredContent</code>. The status is <code>found</code>, <code>clear</code> or <code>unsupported</code>. The count includes every flagged line, and up to ten one-based line numbers are returned.</p>
+<figure class="field code" data-copy>
+  <figcaption class="lab">result.structuredContent</figcaption>
+  <pre><code>{&quot;status&quot;:&quot;found&quot;,&quot;count&quot;:1,&quot;lines&quot;:[1]}</code></pre>
+</figure>
+<p>JavaScript, TypeScript, Vue, Python, PHP, Rust and Go have rules. An unsupported extension or a TypeScript declaration file returns <code>unsupported</code>.</p>
+<h2 id="repeated-suppressions">Repeated suppressions</h2>
+<p>Each exact suppression line in <code>original</code> accounts for one occurrence in <code>proposed</code>, in order. Moving a line or changing CRLF to LF keeps it. Additional copies count as new.</p>
+<h2 id="for-agents">For agents</h2>
+<p>Call the checker when a user asks you to inspect a proposed edit. Send only the relevant original and proposed lines. Review each finding in context, then run the project’s compiler and tests before reporting that a change works. A <a href="/llms.txt">plain-text summary</a> is available for assistants and documentation indexes.</p>
+<h2 id="publisher-gateways">Publisher gateways</h2>
+<p>Direct clients use <code>/mcp</code> without credentials. The MCPRush route at <code>/mcp/mcprush</code> requires a marketplace-issued <code>x-mcprush-token</code> header, which MCPRush supplies in its gateway. An OAuth-protected resource at <code>/api/oauth-mcp</code> serves the same checker for deployments with an identity provider. The <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/mcp/hosted/README.md">deployment guide</a> covers both.</p>
+<h2 id="privacy">Privacy</h2>
+<p>The service processes snippets in memory and keeps no snippet database. See the <a href="/privacy.html">privacy policy</a>.</p>
+    <nav class="pager" aria-label="Previous and next">
+        <a class="field" href="/docs/reference/mcp-tools/"><span class="lab">Previous</span>Local MCP tools</a>
+        <a class="field next" href="/docs/troubleshooting/"><span class="lab">Next</span>Troubleshooting</a>
+      </nav>
+    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#endpoint">Endpoint</a><a href="#test-the-hosted-connection">Test the hosted connection</a><a href="#tool-input">Tool input</a><a href="#result">Result</a><a href="#repeated-suppressions">Repeated suppressions</a><a href="#for-agents">For agents</a><a href="#publisher-gateways">Publisher gateways</a><a href="#privacy">Privacy</a></nav>
+</div>
+    <footer class="foot">
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+  </body>
+</html>

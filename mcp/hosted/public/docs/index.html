@@ -1,362 +1,122 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HatchLock documentation — MCP, API and agents</title>
-    <meta
-      name="description"
-      content="Remote and local MCP setup, tool inputs and results, authentication, and agent integration examples."
-    />
-    <meta name="theme-color" content="#24206b" />
-    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HatchLock" />
-    <meta
-      property="og:title"
-      content="HatchLock documentation — MCP, API and agents"
-    />
-    <meta
-      property="og:description"
-      content="Remote and local MCP setup, tool inputs and results, authentication, and agent integration examples."
-    />
-    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/" />
-    <meta
-      property="og:image"
-      content="https://hatchlock.tahmid.space/brand/social.jpg"
-    />
-    <meta
-      property="og:image:alt"
-      content="HatchLock and its indigo turtle mascot"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/review.css">
-    <script type="module" src="/review.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HatchLock docs · HatchLock docs</title>
+    <meta name="description" content="HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="HatchLock docs · HatchLock docs">
+    <meta property="og:description" content="HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+    
   </head>
-  <body>
-    <a class="skip btn" href="#main">Skip to content</a>
-    <header class="bar">
-      <div class="wrap head">
-        <a class="wordmark" href="/"
-          ><img
-            src="/brand/icon.svg"
-            alt=""
-            width="33"
-            height="33"
-          />HatchLock</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
-          ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a
-          ><a class="navcta" href="/docs/#connect">Connect MCP</a>
-        </nav>
+  <body class="is-docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
+    <div class="docs">
+  <details class="side-toggle"><summary>Docs menu · Overview</summary><nav aria-label="Documentation" class="side side-mobile">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/" aria-current="page">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
       </div>
-    </header>
-    <main id="main">
-      <div class="wrap page-title">
-        <p class="eyebrow">Developer documentation</p>
-        <h1>Connect HatchLock</h1>
-        <p class="lede">
-          Use the hosted checker for small snippets. Choose local tools if code must stay on your machine.
-        </p>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
       </div>
-      <div class="wrap body guide">
-        <nav aria-label="Documentation sections" class="toc">
-          <a href="#connect">Connect a client</a>
-          <a href="#claude">Claude.ai</a>
-          <a href="#editors">Code editors</a>
-          <a href="#api">API reference</a
-          ><a href="#agents">Agent integration</a
-          ><a href="#auth">Authentication</a><a href="#local">Local tools</a>
-        </nav>
-        <article class="article">
-          <section id="connect">
-            <h2>Start with the hosted checker</h2>
-            <p>Copy the URL, choose your client and follow its steps. Use Streamable HTTP with no authentication. The connection adds a tool your agent can call on request.</p>
-            <div class="screen"><div class="screen-head">Remote MCP URL</div>
-              <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
-            </div>
-            <div class="jump"><a href="#claude">Claude.ai</a><a href="#editors">Claude Code</a><a href="#cursor">Cursor</a><a href="#cline">Cline</a></div>
-            <p>Want to see the result first? <a href="/hosted-demo/">Compare two edits in your browser.</a></p>
-            <div class="sample-check">
-              <h3 id="connection-test">Test the hosted connection</h3>
-              <p>
-                This page connects to HatchLock, looks for the read-only tool and tests the two
-                sample snippets below. It sends no project files or account credentials.
-                After the check, try the same examples in your client.
-              </p>
-              <div class="screen">
-                <div class="screen-head">Sample 1 · expect a finding on line 1</div>
-                <pre><code><span class="flag">// @ts-ignore</span>
-const n: number = "3";</code></pre>
-                <div class="screen-head">Sample 2 · expect zero findings</div>
-                <pre><code><span class="good">const n: number = 3;</span></code></pre>
-              </div>
-              <button type="button" id="run-check" class="btn" hidden>Test connection and samples</button>
-              <p role="status" id="check-status"></p>
-              <noscript>Enable JavaScript to run the samples here, or use the API example below.</noscript>
-            </div>
-          </section>
-          <section id="claude">
-            <h2>Claude.ai</h2>
-            <p>On a personal Pro or Max plan, open <strong>Customize → Connectors</strong>.</p>
-            <ol>
-              <li>Look for HatchLock first. Reuse it if the URL matches the public endpoint above.</li>
-              <li>If it’s missing, choose <strong>+ Add → Add custom connector</strong>.
-                Enter <code>https://hatchlock.tahmid.space/mcp</code> and continue.
-                Confirm the name and <strong>No sign-in</strong>, then select <strong>Add</strong>.</li>
-              <li>Open a chat and enable HatchLock under <strong>+ → Connectors</strong>.
-                Try this prompt and expand the tool calls to check both results.</li>
-            </ol>
-            <div class="screen">
-              <div class="screen-head">Try in Claude · synthetic code only</div>
-              <pre><code>Use HatchLock’s check_suppressions twice for sample.ts. Send each snippet separately as proposed, with no original. Show the count and lines from each tool result.
-
-First snippet:
-// @ts-ignore
-const n: number = "3";
-
-Second snippet:
-const n: number = 3;</code></pre>
-            </div>
-            <p>
-              Expect line 1, then zero findings. A text answer without tool calls
-              doesn’t verify the connection. If the tool is missing,
-              <a href="#connection-test">test the server here</a>. If that passes, check that
-              the connector is enabled in this chat and see
-              <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Anthropic’s connector guide</a>.
-            </p>
-          </section>
-          <section id="editors">
-            <h2>Claude Code, Cursor and Cline</h2>
-            <p>In Claude Code, run <code>claude mcp get hatchlock</code> first.
-              If no server is configured, add it and check for <strong>Connected</strong>.</p>
-            <div class="screen">
-              <div class="screen-head">Claude Code · terminal</div>
-              <pre><code>claude mcp add --transport http hatchlock https://hatchlock.tahmid.space/mcp
-claude mcp get hatchlock</code></pre>
-            </div>
-            <h3 id="cursor">Cursor</h3><p>In <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor">Cursor</a>,
-              merge this entry with your existing servers. This adds an on-demand tool.
-              The automatic Write hook requires the separate plugin.</p>
-            <div class="screen">
-              <div class="screen-head">Cursor · .cursor/mcp.json</div>
-              <pre><code>{
-  &quot;mcpServers&quot;: {
-    &quot;hatchlock&quot;: {
-      &quot;url&quot;: &quot;https://hatchlock.tahmid.space/mcp&quot;
-    }
-  }
-}</code></pre>
-            </div>
-            <p><strong>Want automatic checks before a write?</strong> From a trusted HatchLock checkout,
-              run <code>bash scripts/check-cursor.sh</code> with Bash and jq. This offline test checks that
-              the plugin allows a typed value and refuses an <code>as any</code> rewrite.
-              Then <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#try-the-plugin-from-source">verify the plugin inside Cursor</a>.</p>
-            <h3 id="cline">Cline</h3><p>
-              In <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/llms-install.md">Cline</a>,
-              check for an existing connection before installing. Choose one transport per profile.
-            </p>
-            <div class="screen">
-              <div class="screen-head">Cline · terminal</div>
-              <pre><code>cline mcp install hatchlock --transport http https://hatchlock.tahmid.space/mcp</code></pre>
-            </div>
-            <p>
-              Use your client’s tool picker to locate
-              <code>check_suppressions</code>.
-            </p>
-          </section>
-          <section id="api">
-            <h2>API reference</h2>
-            <p>
-              The stateless endpoint accepts JSON-RPC 2.0 over HTTP POST. MCP
-              clients initialize the connection, discover tools with
-              <code>tools/list</code>, then invoke the checker with
-              <code>tools/call</code>.
-            </p>
-            <h3>Tool input</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Field</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>filename</td>
-                  <td>
-                    Required basename, up to 128 characters, e.g.
-                    <code>sample.ts</code>. The extension chooses the rule set.
-                  </td>
-                </tr>
-                <tr>
-                  <td>proposed</td>
-                  <td>Required proposed text, up to 20,000 characters.</td>
-                </tr>
-                <tr>
-                  <td>original</td>
-                  <td>
-                    Optional baseline text with the same size limit. Each matching line
-                    in the original covers one occurrence. Extra copies count as new.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="screen">
-              <div class="screen-head">Terminal · direct example</div>
-              <pre><code>curl -sS https://hatchlock.tahmid.space/mcp \
-  -H &#x27;Content-Type: application/json&#x27; \
-  -H &#x27;Accept: application/json, text/event-stream&#x27; \
-  --data &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;check_suppressions&quot;,&quot;arguments&quot;:{&quot;filename&quot;:&quot;sample.ts&quot;,&quot;original&quot;:&quot;const value: number = input;&quot;,&quot;proposed&quot;:&quot;// @ts-ignore\nconst value: number = input;&quot;}}}&#x27;</code></pre>
-            </div>
-            <h3>Reading the result</h3>
-            <p>
-              Read <code>result.structuredContent</code>. The status is
-              <code>found</code>, <code>clear</code> or
-              <code>unsupported</code>. The count includes all flagged lines.
-              The response returns up to ten one-based line numbers.
-            </p>
-            <div class="screen">
-              <div class="screen-head">result.structuredContent</div>
-              <pre><code>{&quot;status&quot;:&quot;found&quot;,&quot;count&quot;:1,&quot;lines&quot;:[1]}</code></pre>
-            </div>
-            <p>
-              JavaScript, TypeScript, Vue, Python, PHP, Rust and Go have pattern
-              rules. An unsupported extension or a TypeScript declaration file
-              returns <code>unsupported</code>.
-            </p>
-          </section>
-          <section id="agents">
-            <h2>Agent integration</h2>
-            <p>
-              Call the hosted checker when a user asks you to inspect a proposed
-              edit. Select only the relevant original and proposed lines. Review
-              each finding in context, then run the project’s compiler and tests
-              before reporting that a change works.
-            </p>
-            <div class="screen">
-              <div class="screen-head">Example prompt</div>
-              <pre><code>Compare these two versions of sample.ts with HatchLock. Show which lines add a suppression and explain what the compiler would otherwise check.</code></pre>
-            </div>
-            <p>
-              Use the <a href="/llms.txt">plain-text integration summary</a> for
-              assistants and documentation indexes.
-            </p>
-          </section>
-          <section id="auth">
-            <h2>Authentication</h2>
-            <p>
-              Direct clients can use the public, read-only snippet checker
-              without an account. Clients choose which text to send. Use local
-              mode for code that must remain on your machine.
-            </p>
-            <p>
-              The dedicated MCPRush route at <code>/mcp/mcprush</code> requires
-              a marketplace-issued <code>x-mcprush-token</code> header. MCPRush
-              supplies this credential in its gateway. Direct clients use
-              <code>/mcp</code>.
-            </p>
-          </section>
-          <section id="local">
-            <h2>Local tools</h2>
-            <p>
-              Install Node.js 20 or later, Bash and jq, and configure your MCP
-              client to launch the published npm package over stdio.
-            </p>
-            <div class="screen">
-              <div class="screen-head">Local MCP configuration</div>
-              <pre><code>{
-  &quot;mcpServers&quot;: {
-    &quot;hatchlock&quot;: {
-      &quot;command&quot;: &quot;npx&quot;,
-      &quot;args&quot;: [
-        &quot;-y&quot;,
-        &quot;hatchlock-mcp@1.3.1&quot;
-      ]
-    }
-  }
-}</code></pre>
-            </div>
-            <ul>
-              <li><code>check_suppressions</code> reviews proposed changes.</li>
-              <li>
-                <code>verify_file</code> runs an available checker for a file.
-              </li>
-              <li>
-                <code>verify_project</code> runs available project compilers.
-              </li>
-              <li>
-                <code>doctor</code> reports available compilers and language
-                servers.
-              </li>
-            </ul>
-            <h3 id="source">Review staged files with the source version</h3>
-            <p>For the fifth tool, <code>review_staged</code>, use a trusted
-              <a href="https://github.com/tahmidbintaslim/HatchLock">HatchLock checkout</a>
-              and recent Git with <code>--no-lazy-fetch</code>. Run these commands from the repository root.</p>
-            <div class="screen"><div class="screen-head">Local source · terminal</div>
-              <pre><code>npm ci --prefix mcp --include=dev
-node mcp/setup.mjs</code></pre>
-            </div>
-            <p>Setup calls all five tools in a temporary project before printing settings.
-              Merge only the <code>hatchlock</code>
-              entry into <code>mcpServers</code> in Cursor, Claude Desktop or Cline.
-              Keep other servers intact. Restart the connection and
-              <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#review-staged-changes">try the staged review demo</a>.</p>
-            <div class="screen"><div class="screen-head">Agent prompt</div><pre><code>Run HatchLock review_staged on this project. List new suppressions and exceptions by file and line. Report skipped files. Leave the index and working files unchanged.</code></pre></div>
-            <p>For a separate compiler check, run <code>verify_project</code>. It reads files on disk. In the source version, look for <code>status: passed</code> to confirm checks ran. A skipped check can also return <code>passed: true</code>.</p>
-            <p>
-              For plugin installation and supported hooks, see the
-              <a href="https://github.com/tahmidbintaslim/HatchLock"
-                >source repository</a
-              >.
-            </p>
-          </section>
-        </article>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
       </div>
-    </main>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+    </nav></details>
+  <nav aria-label="Documentation" class="side side-wide">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/" aria-current="page">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+  </nav>
+  <main id="main" class="article">
+    <h1>HatchLock docs</h1>
+    <p class="lede">HatchLock stops AI coding agents from hiding type errors. These docs cover installing it, what it checks and every way to run it.</p>
+    <h2 id="what-hatchlock-does">What HatchLock does</h2>
+<p>When an agent can’t make a type error go away, it’s tempting for it to add <code>// @ts-ignore</code>, <code>as any</code> or <code># type: ignore</code> and move on. The error disappears from the checker, but the bug is still there. HatchLock catches the new suppression before the edit is written and tells the agent to fix the type instead.</p>
+<p>It only looks at <strong>new</strong> suppressions, so existing code keeps working. When an exception is genuinely needed, <code>hatchlock-allow: &lt;reason&gt;</code> on the same line lets it through.</p>
+<h2 id="choose-how-to-run-it">Choose how to run it</h2>
+<div class="routes-list"><a class="field route" href="/docs/quickstart/"><span class="lab">Claude Code plugin</span><span>Holds edits before they’re written and runs your compilers. Start here.</span></a><a class="field route" href="/docs/guides/cursor/"><span class="lab">Cursor</span><span>A Write hook plugin, or MCP tools you call.</span></a><a class="field route" href="/docs/guides/other-agents/"><span class="lab">Other agents</span><span>Copilot CLI, Grok Build, Devin, Junie, Antigravity, ChatGPT and Codex.</span></a><a class="field route" href="/docs/guides/connect/"><span class="lab">Hosted check over MCP</span><span>Claude.ai, Cline or any MCP client. Send a snippet, get the lines back.</span></a><a class="field route" href="/docs/guides/staged-review/"><span class="lab">Before a commit</span><span>Check staged files, including edits made from a terminal.</span></a><a class="field route" href="/docs/reference/hosted-api/"><span class="lab">Hosted API</span><span>Call the checker directly with JSON-RPC.</span></a></div>
+<h2 id="what-it-isn-t">What it isn’t</h2>
+<p>HatchLock matches text patterns before a write and runs the compilers you already have. It doesn’t replace your type checker, linter or tests, and a clean result doesn’t prove the code works. Edits made through shell commands can bypass the before-write hook, which is why <a href="/docs/guides/staged-review/">staged review</a> exists.</p>
+    <nav class="pager" aria-label="Previous and next">
+        <span></span>
+        <a class="field next" href="/docs/quickstart/"><span class="lab">Next</span>Quickstart</a>
+      </nav>
+    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#what-hatchlock-does">What HatchLock does</a><a href="#choose-how-to-run-it">Choose how to run it</a><a href="#what-it-isn-t">What it isn’t</a></nav>
+</div>
     <footer class="foot">
-      <div class="wrap">
-        <div class="foot-top">
-          <a class="wordmark" href="/"
-            ><img
-              src="/brand/icon.svg"
-              alt=""
-              width="33"
-              height="33"
-            />HatchLock</a
-          >
-          <nav aria-label="Footer navigation">
-            <a href="/docs/">Documentation</a><a href="/hosted-demo/">Demo</a
-            ><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a
-            ><a href="/llms.txt">llms.txt</a>
-          </nav>
-        </div>
-        <div class="foot-end">
-          <span
-            >Built by Tahmid Bin Taslim Rafi ·
-            <a
-              href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE"
-              >MIT license</a
-            ></span
-          ><a
-            href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"
-            ><img
-              src="https://serverdex.io/brand/badge.svg"
-              alt="HatchLock — listed on Serverdex"
-              width="123"
-              height="40"
-              loading="lazy"
-          /></a>
-        </div>
-      </div>
-    </footer>
-    <script type="module" src="/docs/check.js"></script>
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
   </body>
 </html>

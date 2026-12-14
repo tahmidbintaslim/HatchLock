@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compiler checks · HatchLock docs</title>
+    <meta name="description" content="What the plugin runs after each edit and at the end of each turn. Everything is local, and a missing tool skips its check.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/reference/checks/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="Compiler checks · HatchLock docs">
+    <meta property="og:description" content="What the plugin runs after each edit and at the end of each turn. Everything is local, and a missing tool skips its check.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/reference/checks/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+    
+  </head>
+  <body class="is-docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
+    <div class="docs">
+  <details class="side-toggle"><summary>Docs menu · Compiler checks</summary><nav aria-label="Documentation" class="side side-mobile">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/" aria-current="page">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+    </nav></details>
+  <nav aria-label="Documentation" class="side side-wide">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/" aria-current="page">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+  </nav>
+  <main id="main" class="article">
+    <h1>Compiler checks</h1>
+    <p class="lede">What the plugin runs after each edit and at the end of each turn. Everything is local, and a missing tool skips its check.</p>
+    <h2 id="by-language">By language</h2>
+<div class="table-wrap"><table class="form-table">
+  <thead><tr><th scope="col">Language</th><th scope="col">After each edit (that file)</th><th scope="col">End of turn (project)</th></tr></thead>
+  <tbody><tr><th scope="row">TypeScript, JavaScript, Vue</th><td>—</td><td><code>tsc --noEmit --incremental</code> from <code>node_modules/.bin</code>, needs <code>tsconfig.json</code></td></tr><tr><th scope="row">Python</th><td><code>pyright &lt;file&gt;</code>, falls back to a <code>python3</code> compile check</td><td>—</td></tr><tr><th scope="row">Rust</th><td>—</td><td><code>cargo check</code>, needs <code>Cargo.toml</code></td></tr><tr><th scope="row">Go</th><td><code>gofmt -e</code></td><td><code>go vet ./...</code>, needs <code>go.mod</code></td></tr><tr><th scope="row">C and C++</th><td><code>clang-check -p</code>, only with <code>compile_commands.json</code></td><td>—</td></tr><tr><th scope="row">Zig</th><td><code>zig ast-check</code></td><td>—</td></tr><tr><th scope="row">Java</th><td>—</td><td><code>javac -Xlint:all</code> on changed files, skipped for Maven and Gradle projects</td></tr><tr><th scope="row">C#</th><td>—</td><td><code>dotnet build --no-restore</code>, needs <code>*.csproj</code></td></tr><tr><th scope="row">PHP</th><td><code>php -l</code></td><td>—</td></tr><tr><th scope="row">Ruby</th><td><code>ruby -c</code></td><td>—</td></tr><tr><th scope="row">Elixir</th><td>Parse with <code>Code.string_to_quoted!</code></td><td>—</td></tr><tr><th scope="row">Swift</th><td>—</td><td><code>swift build</code>, needs <code>Package.swift</code></td></tr><tr><th scope="row">Dart</th><td><code>dart analyze &lt;file&gt;</code></td><td>—</td></tr><tr><th scope="row">Lua</th><td><code>luac -p</code></td><td>—</td></tr><tr><th scope="row">Bash and shell</th><td><code>shellcheck -S warning</code>, falls back to <code>bash -n</code></td><td>—</td></tr><tr><th scope="row">Terraform</th><td>—</td><td><code>terraform validate</code> in changed, initialized directories</td></tr><tr><th scope="row">R</th><td><code>parse(file=…)</code></td><td>—</td></tr><tr><th scope="row">Kotlin</th><td>—</td><td>No check, because <code>kotlinc</code> is too slow for a hook</td></tr></tbody>
+</table></div>
+<h2 id="language-servers">Language servers</h2>
+<p>HatchLock bundles language server settings only where Anthropic doesn’t ship an official plugin: Zig (<code>zls</code>), Elixir (<code>elixir-ls</code>), Dart, Bash (<code>bash-language-server</code>), Terraform (<code>terraform-ls</code>) and R (<code>languageserver</code>). For TypeScript, Python, Rust, Go and others, install Anthropic’s official plugins:</p>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>claude plugin install typescript-lsp@claude-plugins-official</code></pre>
+</figure>
+<p>Run <code>/hatchlock:doctor</code> to see what’s installed and what to add.</p>
+    <nav class="pager" aria-label="Previous and next">
+        <a class="field" href="/docs/reference/blocked-patterns/"><span class="lab">Previous</span>Blocked patterns</a>
+        <a class="field next" href="/docs/reference/skills/"><span class="lab">Next</span>Skills and commands</a>
+      </nav>
+    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#by-language">By language</a><a href="#language-servers">Language servers</a></nav>
+</div>
+    <footer class="foot">
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+  </body>
+</html>

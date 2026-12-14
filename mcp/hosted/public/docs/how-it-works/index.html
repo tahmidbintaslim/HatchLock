@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How it works · HatchLock docs</title>
+    <meta name="description" content="The plugin checks an agent’s work at three points in every turn, using only tools on your machine.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/how-it-works/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="How it works · HatchLock docs">
+    <meta property="og:description" content="The plugin checks an agent’s work at three points in every turn, using only tools on your machine.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/how-it-works/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+    
+  </head>
+  <body class="is-docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
+    <div class="docs">
+  <details class="side-toggle"><summary>Docs menu · How it works</summary><nav aria-label="Documentation" class="side side-mobile">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/" aria-current="page">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+    </nav></details>
+  <nav aria-label="Documentation" class="side side-wide">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/" aria-current="page">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+  </nav>
+  <main id="main" class="article">
+    <h1>How it works</h1>
+    <p class="lede">The plugin checks an agent’s work at three points in every turn, using only tools on your machine.</p>
+    <h2 id="three-checkpoints">Three checkpoints</h2>
+<div class="table-wrap"><table class="form-table">
+  <thead><tr><th scope="col">Stage</th><th scope="col">Hook</th><th scope="col">What happens</th></tr></thead>
+  <tbody><tr><th scope="row">Before each write</th><td><code>PreToolUse</code> on Write, Edit and NotebookEdit</td><td>The new text is scanned for suppressions. If one is new, the write is <strong>held</strong> and the agent is told to fix the type instead.</td></tr><tr><th scope="row">After each edit</th><td><code>PostToolUse</code> on Write and Edit</td><td>A fast syntax or type check runs on that one file. Errors go back to the agent.</td></tr><tr><th scope="row">End of each turn</th><td><code>Stop</code></td><td>Project compilers run once for each language with uncommitted changes. Errors make the agent continue and fix them, at most once per turn, never in a loop.</td></tr></tbody>
+</table></div>
+<p>See <a href="/docs/reference/blocked-patterns/">Blocked patterns</a> for what the first check looks for, and <a href="/docs/reference/checks/">Compiler checks</a> for what the other two run in each language.</p>
+<h2 id="only-new-suppressions">Only new suppressions</h2>
+<p>HatchLock compares the edit with the text it replaces. A suppression that was already there and stays unchanged is fine. Copying it onto another line counts as new. This means you can add HatchLock to a large existing codebase without cleaning it up first.</p>
+<h2 id="quiet-when-things-are-fine">Quiet when things are fine</h2>
+<p>A passing edit produces no output. You only see HatchLock in the transcript when it holds a write or reports a compiler error, and both the agent and you can read the message.</p>
+<h2 id="local-and-private">Local and private</h2>
+<p>Everything runs on your machine with tools you already have installed. A missing tool means that check is skipped, never a failure. The plugin makes no network calls and sends no telemetry. The <a href="/docs/reference/hosted-api/">hosted checker</a> is a separate, optional service.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The before-write check matches text, so an example in a comment or string can trigger it.</li>
+<li>Shell commands and other editors write outside the hook. Use <a href="/docs/guides/staged-review/">staged review</a> before committing and keep your linter rules in CI.</li>
+<li>Organizations that set <code>allowManagedHooksOnly</code> in managed settings disable plugin hooks, including HatchLock’s. Skills and language servers still work.</li>
+<li>Claude Code doesn’t start language servers in cloud sessions. The hooks still run.</li>
+</ul>
+    <nav class="pager" aria-label="Previous and next">
+        <a class="field" href="/docs/quickstart/"><span class="lab">Previous</span>Quickstart</a>
+        <a class="field next" href="/docs/exceptions/"><span class="lab">Next</span>Exceptions and settings</a>
+      </nav>
+    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#three-checkpoints">Three checkpoints</a><a href="#only-new-suppressions">Only new suppressions</a><a href="#quiet-when-things-are-fine">Quiet when things are fine</a><a href="#local-and-private">Local and private</a><a href="#limits">Limits</a></nav>
+</div>
+    <footer class="foot">
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+  </body>
+</html>

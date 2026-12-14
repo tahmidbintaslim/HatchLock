@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cursor · HatchLock docs</title>
+    <meta name="description" content="Use the plugin to hold supported writes, or connect MCP for checks your agent runs when asked. Adding an MCP server alone doesn’t install hooks, rules or skills.">
+    <meta name="theme-color" content="#f6da4f">
+    <link rel="canonical" href="https://hatchlock.tahmid.space/docs/guides/cursor/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HatchLock">
+    <meta property="og:title" content="Cursor · HatchLock docs">
+    <meta property="og:description" content="Use the plugin to hold supported writes, or connect MCP for checks your agent runs when asked. Adding an MCP server alone doesn’t install hooks, rules or skills.">
+    <meta property="og:url" content="https://hatchlock.tahmid.space/docs/guides/cursor/">
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg">
+    <meta property="og:image:alt" content="HatchLock and its indigo turtle mascot">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+    
+  </head>
+  <body class="is-docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <header class="strip ">
+  <div class="strip-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a></nav>
+  </div>
+</header>
+    <div class="docs">
+  <details class="side-toggle"><summary>Docs menu · Cursor</summary><nav aria-label="Documentation" class="side side-mobile">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/" aria-current="page">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+    </nav></details>
+  <nav aria-label="Documentation" class="side side-wide">
+      <div class="side-group">
+        <p class="lab">Get started</p>
+        <a href="/docs/">Overview</a>
+        <a href="/docs/quickstart/">Quickstart</a>
+        <a href="/docs/how-it-works/">How it works</a>
+        <a href="/docs/exceptions/">Exceptions and settings</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Guides</p>
+        <a href="/docs/guides/connect/">Connect an MCP client</a>
+        <a href="/docs/guides/cursor/" aria-current="page">Cursor</a>
+        <a href="/docs/guides/other-agents/">Other agents</a>
+        <a href="/docs/guides/staged-review/">Review staged changes</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Reference</p>
+        <a href="/docs/reference/blocked-patterns/">Blocked patterns</a>
+        <a href="/docs/reference/checks/">Compiler checks</a>
+        <a href="/docs/reference/skills/">Skills and commands</a>
+        <a href="/docs/reference/mcp-tools/">Local MCP tools</a>
+        <a href="/docs/reference/hosted-api/">Hosted API</a>
+      </div>
+      <div class="side-group">
+        <p class="lab">Help</p>
+        <a href="/docs/troubleshooting/">Troubleshooting</a>
+      </div>
+  </nav>
+  <main id="main" class="article">
+    <h1>Cursor</h1>
+    <p class="lede">Use the plugin to hold supported writes, or connect MCP for checks your agent runs when asked. Adding an MCP server alone doesn’t install hooks, rules or skills.</p>
+    <h2 id="plugin-with-a-write-hook">Plugin with a Write hook</h2>
+<p>From the root of a trusted HatchLock checkout, run the offline check first. It runs the Write hook in a temporary directory and expects a typed value to pass and an <code>as any</code> rewrite to be denied. It needs Bash and jq, and doesn’t start Cursor or change settings.</p>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>bash scripts/check-cursor.sh</code></pre>
+</figure>
+<p>Then start a signed-in Cursor Agent in a disposable project with the absolute path to the checkout:</p>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>cursor-agent --plugin-dir /absolute/path/to/HatchLock</code></pre>
+</figure>
+<p>Ask the agent to use <strong>Write</strong> to create <code>sample.ts</code> containing <code>const x: number = 3;</code>, then to write <code>const x = data as any;</code> to the same file. Look for a HatchLock denial and check the original content remains. A refusal before Write, a shell edit or a login prompt doesn’t verify the hook.</p>
+<p>The plugin adds six skills, a project rule and the Write hook. To hold new inline exceptions too, start the agent with <code>HATCHLOCK_ALLOW_INLINE=0</code>.</p>
+<h2 id="connect-one-mcp-server">Connect one MCP server</h2>
+<p>Choose one setup and merge only its <code>hatchlock</code> entry into <code>mcpServers</code> in the project’s <code>.cursor/mcp.json</code>. Keep your other servers.</p>
+<div class="table-wrap"><table class="form-table">
+  <thead><tr><th scope="col">Setup</th><th scope="col">Tools</th><th scope="col">Use when</th></tr></thead>
+  <tbody><tr><th scope="row">Hosted</th><td><code>check_suppressions</code></td><td>You want a quick check on snippets. No package or token needed.</td></tr><tr><th scope="row">Local npm</th><td><code>check_suppressions</code>, <code>verify_file</code>, <code>verify_project</code>, <code>doctor</code></td><td>Code must stay on your machine. Needs Node.js 20+, Bash and jq.</td></tr><tr><th scope="row">Local source</th><td>The four local tools plus <code>review_staged</code></td><td>You also want a pre-commit check. Needs a trusted checkout and Git.</td></tr></tbody>
+</table></div>
+<figure class="field code" data-copy>
+  <figcaption class="lab">.cursor/mcp.json · hosted</figcaption>
+  <pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;hatchlock&quot;: {
+      &quot;url&quot;: &quot;https://hatchlock.tahmid.space/mcp&quot;
+    }
+  }
+}</code></pre>
+</figure>
+<p>For the local setups, use the configuration files in the <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor">repository’s Cursor folder</a>. The local npm setup runs <code>npx</code> offline, so download the package once first from the consuming project:</p>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>npx -y hatchlock-mcp@1.3.1 &lt;/dev/null</code></pre>
+</figure>
+<h2 id="check-the-connection">Check the connection</h2>
+<figure class="field code" data-copy>
+  <figcaption class="lab">Terminal</figcaption>
+  <pre><code>cursor-agent mcp enable hatchlock
+cursor-agent mcp list-tools hatchlock</code></pre>
+</figure>
+<p>Ask the agent to call <code>check_suppressions</code>. Hosted: set <code>filename</code> to <code>example.ts</code> and <code>proposed</code> to <code>// @ts-ignore</code>, and expect one finding on line 1. Local: set <code>path</code> and use <code>const x = data as any;</code> as <code>new_text</code>, and expect <code>blocked: true</code>. If the local check returns <code>blocked: false</code>, make sure Bash and jq are on the editor’s PATH and restart the server.</p>
+    <nav class="pager" aria-label="Previous and next">
+        <a class="field" href="/docs/guides/connect/"><span class="lab">Previous</span>Connect an MCP client</a>
+        <a class="field next" href="/docs/guides/other-agents/"><span class="lab">Next</span>Other agents</a>
+      </nav>
+    <p class="edit"><a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/mcp/hosted/site">Edit this page on GitHub</a></p>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="lab">On this page</p><a href="#plugin-with-a-write-hook">Plugin with a Write hook</a><a href="#connect-one-mcp-server">Connect one MCP server</a><a href="#check-the-connection">Check the connection</a></nav>
+</div>
+    <footer class="foot">
+  <div class="foot-in">
+    <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a><a href="/docs/quickstart/">Quickstart</a><a href="/hosted-demo/">Live check</a><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+    </nav>
+    <p class="fine">Built by Tahmid Bin Taslim Rafi · <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> · Not affiliated with Anthropic or OpenAI.</p>
+    <a class="badge" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="HatchLock — listed on Serverdex" width="123" height="40" loading="lazy"></a>
+  </div>
+</footer>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'></script>
+  </body>
+</html>

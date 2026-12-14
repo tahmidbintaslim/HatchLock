@@ -25,7 +25,7 @@
   </head>
   <body class="is-home">
     <a class="skip" href="#main">Skip to content</a>
-    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.55" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="worn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.45" result="speckle"/><feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/><feDisplacementMap in="inked" in2="warp" scale="2.2"/></filter></svg>
     <header class="strip on-canary">
   <div class="strip-in">
     <a class="mark" href="/"><img src="/brand/icon.svg" alt="" width="30" height="30"><span>HatchLock</span></a>
@@ -34,6 +34,7 @@
 </header>
     <main id="main">
   <section class="sheet canary first" aria-labelledby="title">
+    <div class="sheet-in">
     <div class="form slip" data-state="held">
       <div class="cell title">
         <h1 id="title">Stop your coding agent from hiding type&nbsp;errors.</h1>
@@ -59,6 +60,7 @@ claude plugin install hatchlock@hatchlock-marketplace</code></pre>
         <span class="stamp passed when-passed" aria-hidden="true">Passed</span>
         <span class="visually-hidden" aria-live="polite"><span class="when-held">Held</span><span class="when-passed">Passed</span></span>
         <button type="button" class="btn ghost flip" aria-pressed="false" hidden>Show the fix</button>
+        <p class="release"><span class="lab">To release on purpose</span><code>hatchlock-allow: &lt;reason&gt;</code> on the same line. The reason is required.</p>
       </div>
       <div class="cell message">
         <span class="lab">What the agent is told</span>
@@ -67,6 +69,7 @@ claude plugin install hatchlock@hatchlock-marketplace</code></pre>
 Fix the type instead. Only add &quot;hatchlock-allow: &lt;reason&gt;&quot; on the same line if the user explicitly asked for this suppression or the line is a test that expects a type error; never add it on your own to get past this check.</pre>
         <p class="typed when-passed">Nothing. The edit is written, and HatchLock stays quiet.</p>
       </div>
+    </div>
     </div>
   </section>
 

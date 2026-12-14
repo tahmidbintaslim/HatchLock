@@ -1,126 +1,90 @@
 ---
 name: HatchLock
-description: Stop your AI from hiding type errors.
+description: Stop your coding agent from hiding type errors.
 colors:
-  ground: "#f7f8fe"
-  ink: "#1b1850"
-  text: "#2d2b5c"
-  muted: "#5a5885"
-  line: "#dfe1f3"
-  card: "#ffffff"
-  panel: "#24206b"
-  panel-text: "#e9e8ff"
-  panel-muted: "#b9b6ee"
-  accent: "#4a43d8"
-  blocked: "#c23a2c"
-  blocked-soft: "#fdecea"
-  pass: "#17734a"
-  pass-soft: "#e5f5ec"
-  wash-periwinkle: "#cfd3ff"
-  wash-peach: "#ffe1d6"
+  white: "#ffffff"
+  canary: "#f6da4f"
+  pink: "#f7c3cd"
+  blue: "#c4dbf5"
+  ink: "#142060"
+  text: "#121628"
+  held: "#a8161f"
+  passed: "#0b5f2e"
   icon-slash: "#ef5b4c"
 typography:
   display:
-    fontFamily: "Onest Variable, system-ui, sans-serif"
-    fontSize: "5.75rem"
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontWeight: 800
+    fontStretch: "84%"
+    fontSize: "clamp(2.5rem, 6vw, 5rem)"
+    lineHeight: 0.98
+    letterSpacing: "-0.028em"
   heading:
-    fontFamily: "Onest Variable, system-ui, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "-0.022em"
+    fontFamily: "Archivo"
+    fontWeight: 780
+    fontStretch: "88%"
+    fontSize: "clamp(2rem, 4.4vw, 3.25rem)"
+    lineHeight: 1.04
+  label:
+    fontFamily: "Archivo"
+    fontWeight: 650
+    fontStretch: "78%"
+    fontSize: "0.6875rem"
+    letterSpacing: "0.09em"
+    textTransform: uppercase
   body:
-    fontFamily: "Onest Variable, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
+    fontFamily: "Archivo"
+    fontSize: "1.0625rem"
     lineHeight: 1.6
   code:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "0.8125rem"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "0.875rem"
 rounded:
-  code: "8px"
-  card: "16px"
-  panel: "35px"
-  pill: "999px"
+  all: "0"
 spacing:
-  gutter: "1.25rem"
-  section: "6.5rem"
-  page-max: "72rem"
-components:
-  button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "#ffffff"
-    rounded: "{rounded.pill}"
-    padding: "0.95rem 1.6rem"
-  window-card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.card}"
-  checks-panel:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.panel-text}"
-    rounded: "{rounded.panel}"
-  status-blocked:
-    backgroundColor: "{colors.blocked-soft}"
-    textColor: "{colors.blocked}"
-  status-pass:
-    backgroundColor: "{colors.pass-soft}"
-    textColor: "{colors.pass}"
+  rule: "1.5px"
+  sheet-block: "clamp(3.5rem, 8vw, 6.5rem)"
+  page-max: "76rem"
 ---
 
 # HatchLock design system
 
-## Overview
+## World
 
-The landing page follows the layout and manner of shiplight.ai, at the owner's request, using HatchLock's own colours and icon: a white page with a faint grid, a very large medium-weight headline with one phrase in the accent colour, a ribbon of fine lines, square-cornered buttons, a dark tabbed install box, a strip of pastel feature cards over an accent band of numbers, numbered "how it works" rows with dark terminals, a two-column FAQ and a navy footer with a giant faded wordmark.
+Every edit an AI agent makes is goods at a checkpoint, and HatchLock is the inspector who stamps it **HELD** or **PASSED**. The site is built from multipart carbonless inspection forms: canary, pink and blue copies over a white original, printed in dropout-blue ink, with typed fill-ins and rubber stamps.
 
-Voice: easy and customer-friendly. Lead with what the reader gets. Short sentences, plain words, no hype and no superlatives. Never claim users, ratings, logos or numbers that do not exist: the reference site's customer logos and testimonials are deliberately not reproduced.
+Voice stays as PRODUCT.md sets it: plain, short sentences, no hype, no superlatives, no invented numbers.
 
-## Colors
+## Colour
 
-- Page `#ffffff`, tinted sections `#f6f7fd`, hairlines `#e3e5f4`.
-- **Ink** `#1b1850` for headings; **text** `#2d2b5c`; **muted** `#5a5885`.
-- **Accent** `#4a43d8` for the highlighted headline phrase, primary buttons, links, the numbers band and step numbers.
-- **Navy** `#171448` for the footer; **terminal** `#14122e` for install and example boxes.
-- Pastel cards: lavender `#e2e4ff`, mint `#d6efe0`, rose `#fddcd7`, peach `#ffe9d2`.
-- Terminal status colours: coral `#ff9d8f` for blocked/failed, green `#8fe0b6` for passing, always with a symbol or word.
-- Icon: indigo `#24206b` square, white padlock, coral `#ef5b4c` slashes.
+- **Sheets** carry whole sections: canary for the first viewport and the closing install, white for explanation, blue for reference material (what gets held, where code goes), pink for the live check. Never put two sheets of the same colour next to each other.
+- **Ink** `#142060` is the form print: rules, boxes, labels, headings and links.
+- **Held** red and **passed** green appear only on stamps and live-check results, always with the word.
+- Secondary text is ink mixed into the sheet colour (`--soft`), never grey.
 
-## Typography
+## Type
 
-- Onest for everything on the site: headlines at weight 500 with tight tracking (h1 up to 92px, h2 48px), body 16-20px.
-- JetBrains Mono for commands, code, terminal output and the small uppercase section labels.
-- The brand board in Figma also lists Bricolage Grotesque for headings; the site does not use it, to match the reference's plain medium-weight headlines.
-
-## Layout
-
-- Content width 76rem. Sections alternate white and tint, 6rem vertical padding.
-- "How it works" rows alternate copy and terminal left/right, separated by hairlines, each with a numbered mono label.
-- Under 900px everything stacks; under 560px cards and footer go to one column.
-
-## Elevation & Depth
-
-Flat. Only the dark terminals and language cards cast a soft offset shadow.
-
-## Shapes
-
-6px corners on buttons, tabs and terminals; square pastel cards and bands; pills only for the small dark tags.
+Archivo across its width axis: condensed and heavy for headlines, very condensed caps for field labels printed inside boxes, normal width for body. JetBrains Mono is only for code, commands and the agent's real messages (typed fill-ins).
 
 ## Components
 
-- **Button**: accent fill with white text, or white with accent border and text; a small navy variant.
-- **Install box**: dark, tabbed (Claude Code / Local clone / Update), commands prefixed with `$`, copy button that turns green when copied.
-- **Outcome card**: pastel block with a line icon, title, two sentences and a text link.
-- **Numbers band**: accent block; each number sits in a white box.
-- **Step row**: numbered mono label, heading, paragraph, link, and a terminal showing a real HatchLock message.
-- **FAQ**: native `<details>` with a boxed chevron.
+- **Field**: a box with a 1.5px ink border and its label printed inside the top-left corner. Code boxes add a Copy button top-right.
+- **Slip grid**: cells separated by 1.5px ink lines (grid gap over an ink background). Used for the homepage slip and the live check.
+- **Stamp**: condensed-expanded caps in a double border, rotated a few degrees, multiply-blended with a worn-ink SVG filter (`#worn`). It lands once with a short scale-down; no motion under reduced-motion.
+- **Form table**: ink outer border, hairline cells, label-style header row. Stacks into blocks under 600px.
+- **Perforation**: a dashed ink line between sheets.
+- **Buttons**: square, ink fill or ink outline. No rounded corners anywhere.
 
-## Do's and Don'ts
+## Docs
 
-- Do show real hook messages and real commands as proof. Don't invent testimonials, customer logos or statistics.
-- Don't copy the reference site's wording, logo or images; only its layout conventions.
-- Don't use Anthropic or OpenAI logos, or wording that implies endorsement.
-- Keep icons as 1.5-2px stroke SVG. No emoji icons.
+The docs are the white original: same type and ink, quieter. Left sidebar grouped Get started, Guides, Reference, Help; right "On this page"; previous and next at the end. The current page is marked with a canary fill.
+
+## Source
+
+Pages are generated by `mcp/hosted/site/build.mjs` into `mcp/hosted/public/`. `site.test.js` fails if the committed HTML is stale or an internal link is broken.
+
+## Don'ts
+
+- No invented testimonials, logos, counts or benchmarks. Use the real hook message and real commands as proof.
+- No Anthropic or OpenAI logos or wording that implies endorsement.
+- No eyebrow labels above headings, gradients, glass, rounded cards or emoji icons.

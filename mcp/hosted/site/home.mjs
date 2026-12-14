@@ -60,6 +60,7 @@ export default page({
   tone: "on-canary",
   body: `<main id="main">
   <section class="sheet canary first" aria-labelledby="title">
+    <div class="sheet-in">
     <div class="form slip" data-state="held">
       <div class="cell title">
         <h1 id="title">Stop your coding agent from hiding type&nbsp;errors.</h1>
@@ -81,12 +82,14 @@ export default page({
         <span class="stamp passed when-passed" aria-hidden="true">Passed</span>
         <span class="visually-hidden" aria-live="polite"><span class="when-held">Held</span><span class="when-passed">Passed</span></span>
         <button type="button" class="btn ghost flip" aria-pressed="false" hidden>Show the fix</button>
+        <p class="release"><span class="lab">To release on purpose</span><code>hatchlock-allow: &lt;reason&gt;</code> on the same line. The reason is required.</p>
       </div>
       <div class="cell message">
         <span class="lab">What the agent is told</span>
         <pre class="typed when-held">${esc(HELD_MESSAGE)}</pre>
         <p class="typed when-passed">Nothing. The edit is written, and HatchLock stays quiet.</p>
       </div>
+    </div>
     </div>
   </section>
 

@@ -64,13 +64,28 @@ claude plugin marketplace update hatchlock-marketplace
 
 ## How it works
 
-HatchLock checks code at three points:
+HatchLock checks code at four points:
 
 | Stage | Hook | What happens |
 | :--- | :--- | :--- |
+| **Session start** | `SessionStart` (in the background) | The project compilers run once and their errors are saved outside the project as the session's baseline. |
 | **Before each write** | `PreToolUse` on `Write`/`Edit`/`NotebookEdit` | The new text is scanned for escape hatches. If one is found, the write is **blocked** and Claude is told to fix the type instead. |
 | **After each edit** | `PostToolUse` on `Write`/`Edit` | A fast syntax/type check runs on that one file. Errors go back to Claude. |
-| **End of each turn** | `Stop` | Whole-project compilers run once for each language with uncommitted changes. Errors make Claude continue and fix them (at most once per turn, never a loop). |
+| **End of each turn** | `Stop` | Whole-project compilers run once for each language with uncommitted changes. Errors make Claude continue and fix them (at most once per turn, never a loop). With a baseline, only errors this session introduced count, and Claude is told they are new. |
+
+### Errors that were already there
+
+Coding agents often meet a failing build and say the errors were there before they started, even when their own change caused them. The opposite also happens: an agent spends a turn fixing old errors nobody asked about.
+
+At the start of each Claude Code session, HatchLock records the errors that `tsc`, `cargo check`, `go vet`, `dotnet build` and `swift build` report. At the end of each turn it compares against that record:
+
+- **New errors** block the turn. Claude is told the session introduced them, so it cannot describe them as pre-existing.
+- **Errors that were already there** are counted but do not block.
+- **Fixed errors** are counted.
+
+Errors are matched by file, error code and message, not by line number, so an edit that moves code up or down does not turn an old error into a new one. If files change while the baseline runs, HatchLock drops it and every error counts, as before. Resumed sessions keep their first baseline. `javac` and `terraform validate` check only the files you changed, so their errors always count.
+
+Set `HATCHLOCK_BASELINE=0` to count every error, as in earlier versions. Other agents can use the `capture_baseline` and `compare_baseline` MCP tools.
 
 ### Blocked escape hatches
 

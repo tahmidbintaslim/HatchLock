@@ -48,7 +48,7 @@ npm ci --prefix mcp --include=dev
 node mcp/setup.mjs
 ```
 
-The second command tests synthetic snippets and staged changes in a temporary project. It prints the server settings after the checks pass. Merge only the generated `hatchlock` entry into the extension's existing `mcpServers`. Keep automatic approvals off. Restart the server and confirm that five tools appear, including `review_staged`. Use the local snippet examples above to verify the connection inside Cline.
+The second command tests synthetic snippets and staged changes in a temporary project. It prints the server settings after the checks pass. Merge only the generated `hatchlock` entry into the extension's existing `mcpServers`. Keep automatic approvals off. Restart the server and confirm that seven tools appear, including `review_staged` and `compare_baseline`. Use the local snippet examples above to verify the connection inside Cline.
 
 ## Hosted snippet checks
 

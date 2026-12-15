@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 OUT=dist/antigravity/hatchlock
 rm -rf "$OUT" && mkdir -p "$OUT/scripts" "$OUT/assets"
 cp -R skills "$OUT/"
-cp scripts/antigravity-hook.sh scripts/guard-escape-hatches.sh scripts/verify-project.sh scripts/lang.sh scripts/lsp-doctor.sh "$OUT/scripts/"
+cp scripts/antigravity-hook.sh scripts/guard-escape-hatches.sh scripts/verify-project.sh scripts/checks.sh scripts/diagnostics.jq scripts/lang.sh scripts/lsp-doctor.sh "$OUT/scripts/"
 cp assets/logo.png "$OUT/assets/logo.png"
 cp README.md LICENSE PRIVACY.md "$OUT/"
 VERSION=$(jq -r .version .claude-plugin/plugin.json)

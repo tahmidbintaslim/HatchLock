@@ -55,11 +55,14 @@ test('source setup prints tested JSON and leaves the caller project alone', (t) 
   assert.deepEqual(readdirSync(cwd), ['.cursor']);
 });
 
-test('lists the five read-only tools', async () => {
+test('lists the seven tools; only capture_baseline writes, and only to its cache', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['check_suppressions', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
-  for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
+  assert.deepEqual(names, ['capture_baseline', 'check_suppressions', 'compare_baseline', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
+  for (const t of tools) {
+    assert.equal(t.annotations?.readOnlyHint, t.name !== 'capture_baseline', `${t.name} read-only hint`);
+    assert.equal(t.annotations?.destructiveHint, false, `${t.name} must not be destructive`);
+  }
 });
 
 test('reports the local package version and serves all six skill files', async () => {
@@ -314,6 +317,39 @@ test('verify_project distinguishes skipped checks from a first staged change', a
   await verify('passed');
   git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'first');
   await verify('unchanged');
+});
+
+test('compare_baseline separates new errors from ones that were already there', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-baseline-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd });
+  assert.equal((await call('compare_baseline', { project_dir: cwd })).data.status, 'not_git');
+  git('init', '-q');
+  writeFileSync(join(cwd, 'tsconfig.json'), '{}');
+  writeFileSync(join(cwd, '.gitignore'), 'node_modules/\ntsc-out\n');
+  writeFileSync(join(cwd, 'a.ts'), 'export const a = 1;\n');
+  const bin = join(cwd, 'node_modules', '.bin');
+  mkdirSync(bin, { recursive: true });
+  // The stub compiler prints whatever tsc-out holds and fails when it is not empty.
+  writeFileSync(join(bin, 'tsc'), '#!/bin/sh\ncat tsc-out\ntest ! -s tsc-out\n', { mode: 0o755 });
+  const tsc = (...lines) => writeFileSync(join(cwd, 'tsc-out'), lines.map(l => l + '\n').join(''));
+  const old = 'a.ts(1,7): error TS2322: Type string is not assignable to number.';
+  tsc(old);
+  assert.equal((await call('compare_baseline', { project_dir: cwd })).data.status, 'no_baseline');
+  const captured = await call('capture_baseline', { project_dir: cwd });
+  assert.deepEqual(captured.data, { status: 'captured' });
+  // The old error moved down three lines and one new error appeared.
+  tsc(old.replace('(1,7)', '(4,7)'), "a.ts(9,3): error TS2304: Cannot find name 'total'.");
+  const broke = await call('compare_baseline', { project_dir: cwd });
+  assert.equal(broke.data.status, 'new_errors');
+  assert.deepEqual(broke.data.new, [{ checker: 'tsc', path: 'a.ts', line: 9, code: 'TS2304', message: "Cannot find name 'total'." }]);
+  assert.equal(broke.data.still_failing, 1);
+  assert.match(broke.text, /TS2304/);
+  tsc();
+  const fixed = await call('compare_baseline', { project_dir: cwd });
+  assert.equal(fixed.data.status, 'no_new_errors');
+  assert.equal(fixed.data.fixed_count, 1);
+  assert.equal(fixed.data.still_failing, 0);
 });
 
 test('doctor reports the project languages', async () => {

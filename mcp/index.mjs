@@ -173,6 +173,68 @@ server.registerTool(
   },
 );
 
+const baselineMessages = new Map([
+  ['captured', 'Baseline recorded. Call compare_baseline after editing to see what the changes broke or fixed.'],
+  ['no_checker', 'Skipped. No project compiler was available for the languages in this project.'],
+  ['changed', 'Not recorded. Files changed while the compilers ran. Call capture_baseline again before editing.'],
+  ['not_git', 'Skipped. The project is outside a Git working tree.'],
+  ['disabled', 'Skipped. Baselines are turned off with HATCHLOCK_BASELINE=0.'],
+]);
+// Local MCP clients share one baseline per project; hooks key theirs by session.
+const mcpSession = { session_id: 'mcp', source: 'startup' };
+
+server.registerTool(
+  'capture_baseline',
+  {
+    title: 'Record the errors that exist before editing',
+    description: 'Call BEFORE the first edit of a task. Runs the project compilers (tsc, cargo check, go vet, dotnet build, swift build) and records their errors, so compare_baseline can separate errors your changes introduce from errors that were already there. Writes only to a cache file outside the project.',
+    inputSchema: z.object({ project_dir: projectDirField }),
+    outputSchema: z.object({ status: z.enum(['captured', 'no_checker', 'changed', 'not_git', 'disabled']) }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  async ({ project_dir }) => {
+    const dir = projectOf(project_dir);
+    const r = run('baseline.sh', mcpSession, dir, ['capture', '--report-status']);
+    const message = r && baselineMessages.get(r.out);
+    if (!message) return checkFailed();
+    return { content: text(message), structuredContent: { status: r.out } };
+  },
+);
+
+const diagnostic = z.object({ checker: z.string(), path: z.string(), line: z.number(), code: z.string(), message: z.string() });
+
+server.registerTool(
+  'compare_baseline',
+  {
+    title: 'Show what your changes broke or fixed',
+    description: 'Call after editing and before reporting the task as done. Reruns the compilers recorded by capture_baseline and returns the errors your changes introduced (new), the errors they cleared (fixed) and how many were already there (still_failing). Errors listed as new did not exist before: fix them and never describe them as pre-existing.',
+    inputSchema: z.object({ project_dir: projectDirField }),
+    outputSchema: z.object({
+      status: z.enum(['new_errors', 'no_new_errors', 'no_baseline', 'no_checker', 'not_git', 'disabled']),
+      new_count: z.number(), fixed_count: z.number(), still_failing: z.number(),
+      new: z.array(diagnostic), fixed: z.array(diagnostic), checkers: z.array(z.string()),
+    }),
+    annotations: readOnly,
+  },
+  async ({ project_dir }) => {
+    const dir = projectOf(project_dir);
+    const r = run('baseline.sh', mcpSession, dir, ['compare']);
+    let report;
+    try { report = JSON.parse(r?.out || ''); } catch { return checkFailed(); }
+    const where = (d) => `${d.path || '(project)'}${d.line ? `:${d.line}` : ''} ${d.code ? `${d.code} ` : ''}${d.message}`;
+    const summary = {
+      new_errors: `${report.new_count} new error(s) introduced by these changes. Fix them before finishing:\n` + report.new.map(where).join('\n'),
+      no_new_errors: `No new errors. ${report.fixed_count} fixed, ${report.still_failing} were already there before the baseline.`,
+      no_baseline: 'No baseline recorded. Call capture_baseline before editing.',
+      no_checker: 'Skipped. No project compiler was available.',
+      not_git: 'Skipped. The project is outside a Git working tree.',
+      disabled: 'Skipped. Baselines are turned off with HATCHLOCK_BASELINE=0.',
+    }[report.status];
+    if (!summary) return checkFailed();
+    return { content: text(summary), structuredContent: report };
+  },
+);
+
 server.registerTool(
   'doctor',
   {

@@ -196,6 +196,55 @@ CLAUDE_PROJECT_DIR="$REPO" stop 0 "stop_hook_active: no loop"         '{"stop_ho
 CLAUDE_PROJECT_DIR="$REPO" stop 0 "stopHookActive (camelCase): no loop" '{"stopHookActive":true}'
 CLAUDE_PROJECT_DIR='' GROK_WORKSPACE_ROOT="$REPO" stop 2 "Grok workspace root for project check" '{}'
 
+# Session baseline: errors that existed before the session are not blamed on it.
+BREPO="$TMP_DIR/baseline repo"; mkdir -p "$BREPO/node_modules/.bin"
+git -C "$BREPO" init -q
+printf 'node_modules/\ntsc-out\n' > "$BREPO/.gitignore"
+echo '{}' > "$BREPO/tsconfig.json"
+printf 'export const a = 1;\n' > "$BREPO/a.ts"
+# The stub compiler prints whatever tsc-out holds and fails when it is not empty.
+printf '#!/usr/bin/env bash\ncat tsc-out\n[[ ! -s tsc-out ]]\n' > "$BREPO/node_modules/.bin/tsc"
+chmod +x "$BREPO/node_modules/.bin/tsc"
+git -C "$BREPO" add -A && git -C "$BREPO" -c user.email=t@t -c user.name=t commit -qm init
+OLD_ERR='a.ts(1,7): error TS2322: Type string is not assignable to number.'
+NEW_ERR="b.ts(2,3): error TS2304: Cannot find name 'total'."
+printf '%s\n' "$OLD_ERR" > "$BREPO/tsc-out"
+export CLAUDE_PLUGIN_DATA="$TMP_DIR/plugin-data"
+capture() { CLAUDE_PROJECT_DIR="$BREPO" ./scripts/baseline.sh capture --report-status <<<"$1"; }
+[[ "$(capture '{"session_id":"s1","source":"resume"}')" == kept ]] || fail "A resumed session must keep its first baseline"
+[[ "$(capture '{"session_id":"s1","source":"startup"}')" == captured ]] || fail "Baseline not captured at session start"
+[[ -z "$(git -C "$BREPO" status --porcelain)" ]] || fail "Capturing a baseline must not touch the project"
+[[ "$(capture '{"source":"startup"}')" == no_session ]] || fail "No session id: no baseline"
+echo "  [PASS] Baseline captured outside the project, once per new session"
+printf '// moved\n// down\nexport const a = 1;\n' > "$BREPO/a.ts"
+printf '%s\n' "${OLD_ERR/(1,7)/(3,7)}" > "$BREPO/tsc-out"
+CLAUDE_PROJECT_DIR="$BREPO" stop 0 "Baseline: an old error that moved is not new" '{"session_id":"s1"}'
+CLAUDE_PROJECT_DIR="$BREPO" stop 2 "No baseline for this session: every error counts" '{"session_id":"s2"}'
+HATCHLOCK_BASELINE=0 CLAUDE_PROJECT_DIR="$BREPO" stop 2 "HATCHLOCK_BASELINE=0: every error counts" '{"session_id":"s1"}'
+printf '%s\n%s\n' "${OLD_ERR/(1,7)/(3,7)}" "$NEW_ERR" > "$BREPO/tsc-out"
+CLAUDE_PROJECT_DIR="$BREPO" stop 2 "Baseline: a new error is fed back" '{"session_id":"s1"}'
+grep -q 'introduced 1 new error' "$TMP_DIR/stderr" || fail "Stop feedback must say the error is new"
+grep -q 'TS2304' "$TMP_DIR/stderr" || fail "The new error is missing from Stop feedback"
+! grep -q 'TS2322' "$TMP_DIR/stderr" || fail "The old error must not be reported as this session's"
+grep -q '1 error already in the project' "$TMP_DIR/stderr" || fail "Stop feedback must count the old error"
+COMPARE=$(CLAUDE_PROJECT_DIR="$BREPO" ./scripts/baseline.sh compare <<<'{"session_id":"s1"}')
+jq -e '.status == "new_errors" and .new_count == 1 and .new[0].code == "TS2304" and .still_failing == 1' <<<"$COMPARE" >/dev/null \
+  || fail "compare must list one new error and one old one: $COMPARE"
+: > "$BREPO/tsc-out"
+jq -e '.status == "no_new_errors" and .fixed_count == 1' <<<"$(CLAUDE_PROJECT_DIR="$BREPO" ./scripts/baseline.sh compare <<<'{"session_id":"s1"}')" >/dev/null \
+  || fail "compare must report the cleared error as fixed"
+echo "  [PASS] compare reports new, fixed and old errors"
+# An edit during capture means the result is not a clean baseline.
+printf '#!/usr/bin/env bash\necho "// edited" >> a.ts\ncat tsc-out\n[[ ! -s tsc-out ]]\n' > "$BREPO/node_modules/.bin/tsc"
+[[ "$(capture '{"session_id":"s3"}')" == changed ]] || fail "A baseline taken while files changed must be dropped"
+[[ -z "$(CLAUDE_PROJECT_DIR="$BREPO" bash -c '. scripts/checks.sh; ROOT=$CLAUDE_PROJECT_DIR; f=$(hl_baseline_file s3); [[ -e $f ]] && echo $f')" ]] \
+  || fail "A dropped baseline must not be left behind"
+echo "  [PASS] A baseline taken while files changed is dropped"
+unset CLAUDE_PLUGIN_DATA
+jq -e '.hooks.SessionStart[0] | .matcher == "startup" and (.hooks[0].command | test("baseline.sh\" capture$")) and .hooks[0].async == true' \
+  hooks/hooks.json >/dev/null || fail "SessionStart must capture the baseline in the background"
+echo "  [PASS] SessionStart hook captures the baseline asynchronously"
+
 # Run the command entries Copilot loads, from outside both the repo and plugin.
 COPILOT_PLUGIN="$TMP_DIR/plugin with spaces"
 mkdir -p "$COPILOT_PLUGIN"

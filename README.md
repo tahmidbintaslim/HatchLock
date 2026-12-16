@@ -127,6 +127,12 @@ Requires `jq`. Without it, hooks can silently skip checks. For the Cursor plugin
 
 ---
 
+## Architecture
+
+![HatchLock architecture: agents, the plugin's hooks, skills and local MCP server, the hosted MCP and the website](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
+
 ## Language servers
 
 HatchLock bundles LSP configs **only for languages Anthropic does not ship an official LSP plugin for**:

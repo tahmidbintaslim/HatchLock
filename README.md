@@ -4,6 +4,11 @@
 
 # HatchLock
 
+[![CI](https://github.com/tahmidbintaslim/HatchLock/actions/workflows/ci.yml/badge.svg)](https://github.com/tahmidbintaslim/HatchLock/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tahmidbintaslim/HatchLock)](https://github.com/tahmidbintaslim/HatchLock/releases)
+[![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/HatchLock)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/tahmidbintaslim/HatchLock?style=flat)](https://github.com/tahmidbintaslim/HatchLock/stargazers)
+
 **Did your coding agent fix the error or hide it?** Adding `// @ts-ignore` can make a type error disappear while the code still adds 1 to the string `"3"` and produces `"31"`. HatchLock flags the new comment so you can ask the agent to fix the value.
 
 [Try the live examples](https://hatchlock.tahmid.space/hosted-demo/) in TypeScript, Python and Go. No installation or account required.

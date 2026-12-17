@@ -269,6 +269,10 @@ Report bugs and ask questions in [GitHub Issues](https://github.com/tahmidbintas
 
 The `tight-diff` principles are adapted from [Andrej Karpathy's January 2026 post on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876). HatchLock is an independent project and is not affiliated with or endorsed by Andrej Karpathy, Anthropic or OpenAI.
 
+## Credits
+
+Turtle icon by [Aslan](https://dribbble.com/reggid), [SVG Repo](https://www.svgrepo.com/svg/500123/turtle), [CC BY](https://creativecommons.org/licenses/by/4.0/). The HatchLock mark adds the shell colours and the keyhole.
+
 ## ☕ Support the project
 
 - ⭐ Star the repository

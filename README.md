@@ -4,6 +4,11 @@
 
 # HatchLock
 
+[![CI](https://github.com/tahmidbintaslim/HatchLock/actions/workflows/ci.yml/badge.svg)](https://github.com/tahmidbintaslim/HatchLock/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tahmidbintaslim/HatchLock)](https://github.com/tahmidbintaslim/HatchLock/releases)
+[![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/HatchLock)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/tahmidbintaslim/HatchLock?style=flat)](https://github.com/tahmidbintaslim/HatchLock/stargazers)
+
 **Did your coding agent fix the error or hide it?** Adding `// @ts-ignore` can make a type error disappear while the code still adds 1 to the string `"3"` and produces `"31"`. HatchLock flags the new comment so you can ask the agent to fix the value.
 
 [Try the live examples](https://hatchlock.tahmid.space/hosted-demo/) in TypeScript, Python and Go. No installation or account required.
@@ -126,6 +131,12 @@ Everything runs locally with tools you already have installed. A missing tool me
 Requires `jq`. Without it, hooks can silently skip checks. For the Cursor plugin, run `bash scripts/check-cursor.sh` from a trusted checkout to verify both allow and deny decisions before trying it in the editor.
 
 ---
+
+## Architecture
+
+![HatchLock architecture: agents, the plugin's hooks, skills and local MCP server, the hosted MCP and the website](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
 
 ## Language servers
 
@@ -257,6 +268,10 @@ Report bugs and ask questions in [GitHub Issues](https://github.com/tahmidbintas
 ## Inspired by
 
 The `tight-diff` principles are adapted from [Andrej Karpathy's January 2026 post on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876). HatchLock is an independent project and is not affiliated with or endorsed by Andrej Karpathy, Anthropic or OpenAI.
+
+## Credits
+
+Turtle icon by [Aslan](https://dribbble.com/reggid), [SVG Repo](https://www.svgrepo.com/svg/500123/turtle), [CC BY](https://creativecommons.org/licenses/by/4.0/). The HatchLock mark adds the shell colours and the keyhole.
 
 ## ☕ Support the project
 

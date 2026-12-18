@@ -13,10 +13,12 @@ For clients that support Streamable HTTP, HatchLock also provides a [hosted snip
 | `check_suppressions` | Before writing or editing a file | Reports new `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `# type: ignore`, `# pyright: ignore`, `@phpstan-ignore`, `#[allow(dead_code)]`, `//nolint` |
 | `review_staged` | Before committing | Check staged Git blobs for new suppressions and inline exceptions, including edits made outside the editor. |
 | `verify_file` | After editing a file | Fast check of that file with local tools (pyright, shellcheck, gofmt, `php -l`, ...) |
+| `capture_baseline` | Before the first edit of a task | Records the errors the project compilers report now, in a cache file outside the project |
 | `verify_project` | Before saying the task is done | Project compilers (`tsc`, `cargo check`, `go vet`, ...) for languages with uncommitted changes |
+| `compare_baseline` | Before saying the task is done | Reruns those compilers and lists the errors the change introduced, the ones it fixed and how many were already there |
 | `doctor` | Any time | Which compilers and language servers are available |
 
-All tools are read-only. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`, `review-staged`) as `skill://` resources.
+All tools except `capture_baseline` are read-only. `capture_baseline` writes only its cache file, never the project. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`, `review-staged`) as `skill://` resources.
 
 An MCP server can't force the agent to call it. For blocking that the agent can't skip, use the HatchLock plugin in Claude Code, GitHub Copilot, Cursor, Grok Build or Google Antigravity.
 
@@ -90,7 +92,7 @@ Requires Node.js 20+, `bash` and `jq`.
 
 ### Generate tested settings for a source checkout
 
-To use all five tools in Cursor, Claude Desktop or the Cline extension, start in a trusted HatchLock checkout with recent Git supporting `--no-lazy-fetch`. Run these commands from the repository root.
+To use all seven tools in Cursor, Claude Desktop or the Cline extension, start in a trusted HatchLock checkout with recent Git supporting `--no-lazy-fetch`. Run these commands from the repository root.
 
 ```sh
 npm ci --prefix mcp --include=dev
@@ -137,7 +139,18 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 }
 ```
 
-Tip: add a line to your agent rules such as "Before writing code, call `check_suppressions`; before finishing, call `verify_project`."
+Tip: add a line to your agent rules such as "Before your first edit, call `capture_baseline`. Before writing code, call `check_suppressions`. Before finishing, call `compare_baseline` and fix every error it lists as new."
+
+### Reading the baseline comparison
+
+`compare_baseline` matches errors by file, error code and message, so code that moved to another line is not reported as new. `new` lists up to 50 errors with their checker, file, line and code; `new_count` has the full count.
+
+| Status | What the agent should do |
+| --- | --- |
+| `new_errors` | Fix the errors in `new`. They did not exist when the baseline was recorded. |
+| `no_new_errors` | The change added no errors. `still_failing` counts errors that were already there. |
+| `no_baseline` | Call `capture_baseline` before the next task. |
+| `no_checker`, `not_git`, `disabled` | Skipped. Report that no comparison ran. |
 
 ## Up-to-date docs
 

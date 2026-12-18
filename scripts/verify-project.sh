@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Stop hook: once per turn, run whole-project compilers for each language with
 # uncommitted changes. Exit 2 makes Claude continue and fix the errors.
+# When baseline.sh recorded the project's errors at session start, only errors
+# this session introduced are reported; errors that were already there are not.
 set -uo pipefail
 
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=scripts/lang.sh
-. "$(dirname "$0")/lang.sh"
+. "$SCRIPTS/lang.sh"
+# shellcheck source=scripts/checks.sh
+. "$SCRIPTS/checks.sh"
 
 PAYLOAD=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0
@@ -33,59 +38,55 @@ changed_paths() {
 }
 CHANGED=$(changed_paths | sort -u) || exit 0
 [[ -n "$CHANGED" ]] || finish unchanged
-changed() { grep -qE "\.($1)$" <<<"$CHANGED"; }
-has() { command -v "$1" >/dev/null 2>&1; }
+
+OUT=$(mktemp -d) || exit 0
+trap 'rm -rf "$OUT"' EXIT
+hl_checks "$OUT"
+(( HL_N )) || finish no_checker
+
+# The session's baseline, if one was recorded and the user has not turned it off.
+BASE=""
+if [[ "${HATCHLOCK_BASELINE:-1}" != 0 ]]; then
+  file=$(hl_baseline_file "$(hl_session_id)")
+  [[ -n "$file" && -f "$file" ]] && BASE=$(jq -ce 'select(.version == 1) | .checkers' "$file" 2>/dev/null)
+fi
 
 REPORT=""
-RESULT=no_checker
-run() { # run <label> <cmd...>: append output of failing commands to REPORT
-  local label=$1 out; shift
-  RESULT=passed
-  out=$("$@" 2>&1) && return 0
-  REPORT+="== $label =="$'\n'"$out"$'\n'
-}
-
-if ! lang_disabled typescript && changed 'ts|tsx|mts|cts|js|jsx|mjs|cjs|vue' && [[ -f tsconfig.json && -x node_modules/.bin/tsc ]]; then
-  # Keep the incremental build-info file out of the user's repo.
-  CACHE="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}"
-  BUILDINFO="$CACHE/hatchlock-$(cksum <<<"$ROOT" | cut -d' ' -f1).tsbuildinfo"
-  run "tsc" node_modules/.bin/tsc --noEmit --pretty false --incremental --tsBuildInfoFile "$BUILDINFO"
-fi
-if ! lang_disabled rust && changed 'rs' && [[ -f Cargo.toml ]] && has cargo; then
-  run "cargo check" cargo check --message-format=short
-fi
-if ! lang_disabled go && changed 'go' && [[ -f go.mod ]] && has go; then
-  run "go vet" go vet ./...
-fi
-# Maven/Gradle projects need their classpath; bare javac would fail every file.
-if ! lang_disabled java && changed 'java' && has javac && ! compgen -G "pom.xml" >/dev/null && ! compgen -G "build.gradle*" >/dev/null; then
-  JAVA=()
-  while IFS= read -r f; do [[ -f "$f" ]] && JAVA+=("$f"); done < <(grep -E '\.java$' <<<"$CHANGED")
-  if (( ${#JAVA[@]} )); then
-    TMP_OUT=$(mktemp -d)
-    run "javac" javac -Xlint:all -d "$TMP_OUT" "${JAVA[@]}"
-    rm -rf "$TMP_OUT"
+NEW=0 OLD=0 FIXED=0 UNBASED=0
+for ((n = 1; n <= HL_N; n++)); do
+  label=$(<"$OUT/$n.label") rc=$(<"$OUT/$n.rc")
+  base_items=$([[ -n "$BASE" && $(<"$OUT/$n.scope") == project ]] &&
+    jq -ce --arg l "$label" '.[$l].items // empty' <<<"$BASE")
+  if [[ -z "$base_items" ]]; then
+    # No baseline for this checker: every error counts, as before.
+    [[ "$rc" -eq 0 ]] || { UNBASED=1; REPORT+="== $label =="$'\n'"$(<"$OUT/$n.out")"$'\n'; }
+    continue
   fi
-fi
-if ! lang_disabled csharp && changed 'cs' && compgen -G "*.csproj" >/dev/null && has dotnet; then
-  run "dotnet build" dotnet build --no-restore -v q
-fi
-if ! lang_disabled swift && changed 'swift' && [[ -f Package.swift ]] && has swift; then
-  run "swift build" swift build
-fi
-if ! lang_disabled terraform && changed 'tf|tfvars' && has terraform; then
-  while IFS= read -r dir; do
-    # validate needs `terraform init` first; skip uninitialized directories.
-    [[ -d "$dir/.terraform" ]] && run "terraform validate ($dir)" terraform -chdir="$dir" validate -no-color
-  done < <(grep -E '\.(tf|tfvars)$' <<<"$CHANGED" | while IFS= read -r f; do dirname "$f"; done | sort -u)
-fi
+  # $rc may be 0 with errors cleared; parsing a passing run yields no errors.
+  result=$(jq -R -s -c -L "$SCRIPTS" --arg root "$PWD" --argjson rc "$rc" --argjson base "$base_items" \
+    'include "diagnostics"; hl_compare($base; if $rc == 0 then [] else hl_diagnostics($root; $rc) end)' \
+    <"$OUT/$n.out") || { UNBASED=1; REPORT+="== $label =="$'\n'"$(<"$OUT/$n.out")"$'\n'; continue; }
+  NEW=$((NEW + $(jq '.new | length' <<<"$result")))
+  OLD=$((OLD + $(jq '.still' <<<"$result")))
+  FIXED=$((FIXED + $(jq '.fixed | length' <<<"$result")))
+  new_text=$(jq -r '.new[].text' <<<"$result")
+  [[ -z "$new_text" ]] || REPORT+="== $label =="$'\n'"$new_text"$'\n'
+done
 
-[[ -z "$REPORT" ]] && finish "$RESULT"
+[[ -z "$REPORT" ]] && finish passed
 
-FEEDBACK=$(head -n 40 <<<"$REPORT" | head -c 7800)
+plural() { if (( $1 == 1 )); then printf '1 %s' "$2"; else printf '%s %ss' "$1" "$2"; fi; }
+FEEDBACK=$(head -n 40 <<<"$REPORT" | head -c 7400)
 {
-  echo "[HatchLock Project Check] The project does not pass its checks yet. Fix these errors before finishing:"
+  if (( NEW && ! UNBASED )); then
+    echo "[HatchLock Project Check] This session's changes introduced $(plural "$NEW" "new error"). They were not in the project when the session started, so they are not pre-existing. Fix them before finishing:"
+  else
+    echo "[HatchLock Project Check] The project does not pass its checks yet. Fix these errors before finishing:"
+  fi
   echo "$FEEDBACK"
   [[ "$FEEDBACK" != "${REPORT%$'\n'}" ]] && echo "… (truncated)"
+  if (( OLD || FIXED )); then
+    echo "Not counted: $(plural "$OLD" "error") already in the project before this session. Fixed this session: $FIXED."
+  fi
 } >&2
 exit 2

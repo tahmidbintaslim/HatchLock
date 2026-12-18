@@ -8,7 +8,7 @@
   "files": ["index.mjs", "review.mjs", "hosted/suppressions.js", "scripts/", "skills/", "README.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "prepack": "rm -rf scripts skills && mkdir scripts && cp ../scripts/guard-escape-hatches.sh ../scripts/verify-edit.sh ../scripts/verify-project.sh ../scripts/lsp-doctor.sh ../scripts/lang.sh scripts/ && cp -R ../skills skills && cp ../LICENSE .",
+    "prepack": "rm -rf scripts skills && mkdir scripts && cp ../scripts/guard-escape-hatches.sh ../scripts/verify-edit.sh ../scripts/verify-project.sh ../scripts/checks.sh ../scripts/diagnostics.jq ../scripts/baseline.sh ../scripts/lsp-doctor.sh ../scripts/lang.sh scripts/ && cp -R ../skills skills && cp ../LICENSE .",
     "test": "node --test test.mjs",
     "test:packed": "bash ../tests/packed-mcp.sh"
   },

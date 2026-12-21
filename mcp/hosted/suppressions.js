@@ -13,6 +13,20 @@ const patterns = new Map([
 ]);
 const allowedLine = /hatchlock-allow:\s*\S/u;
 const splitLines = text => text.split(/\r?\n/u);
+// TypeScript lets `any` start the line after `as`, `:`, `<`, `,` or `=`.
+const startsWithAny = /^\s*any(?![\p{L}\p{N}_$])/u;
+const endsBeforeType = /(?:(?:^|[^\p{L}\p{N}_$])as|[:<,=])\s*$/u;
+
+// Indexes of matching lines. A TypeScript type split across two lines counts on its `any` line.
+export function matchingLines(lines, pattern) {
+  return lines.flatMap((line, index) => {
+    if (pattern.test(line)) return [index];
+    const previous = lines[index - 1];
+    if (pattern !== typescript || previous === undefined || pattern.test(previous)
+      || !startsWithAny.test(line) || !endsBeforeType.test(previous)) return [];
+    return pattern.test(previous.trimEnd() + " " + line.trimStart()) ? [index] : [];
+  });
+}
 
 export function suppressionPattern(filename) {
   const extension = filename.split(".").pop().toLowerCase();
@@ -28,13 +42,16 @@ export function checkSuppressions({ filename, proposed, original = "" }) {
 
   // Each exact line in the original excuses one occurrence, even if moved.
   const existing = new Map();
-  for (const line of splitLines(original)) {
-    if (pattern.test(line)) existing.set(line, (existing.get(line) ?? 0) + 1);
+  const before = splitLines(original);
+  for (const index of matchingLines(before, pattern)) {
+    existing.set(before[index], (existing.get(before[index]) ?? 0) + 1);
   }
   const lines = [];
   let count = 0;
-  for (const [index, line] of splitLines(proposed).entries()) {
-    if (!pattern.test(line) || allowedLine.test(line)) continue;
+  const after = splitLines(proposed);
+  for (const index of matchingLines(after, pattern)) {
+    const line = after[index];
+    if (allowedLine.test(line)) continue;
     const remaining = existing.get(line);
     if (remaining) {
       existing.set(line, remaining - 1);

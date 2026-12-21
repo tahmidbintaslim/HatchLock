@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suppressionPattern } from './hosted/suppressions.js';
+import { matchingLines, suppressionPattern } from './hosted/suppressions.js';
 
 export function reviewStaged(cwd) {
   const deadline = Date.now() + 15000;
@@ -43,12 +43,13 @@ export function reviewStaged(cwd) {
     // Consume old occurrences individually. Moving a line is fine, copying it is new.
     const existing = new Map();
     if (status !== 'R100' && oldMode.startsWith('100')) {
-      for (const line of lines(before)) {
-        if (pattern.test(line)) existing.set(line, (existing.get(line) ?? 0) + 1);
+      const old = lines(before);
+      for (const index of matchingLines(old, pattern)) {
+        existing.set(old[index], (existing.get(old[index]) ?? 0) + 1);
       }
     }
-    for (const [index, line] of proposed.entries()) {
-      if (!pattern.test(line)) continue;
+    for (const index of matchingLines(proposed, pattern)) {
+      const line = proposed[index];
       if (existing.get(line)) {
         existing.set(line, existing.get(line) - 1);
         continue;

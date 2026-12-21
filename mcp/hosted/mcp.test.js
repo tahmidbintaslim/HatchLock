@@ -169,3 +169,30 @@ test("checks direct any aliases without flagging old lines or longer identifiers
     status: "found", count: 4, lines: [2, 3, 9, 10],
   });
 });
+
+test("flags any casts and annotations split across two lines", async () => {
+  const original = ["const legacy = raw as", "  any;"].join("\n");
+  const proposed = [
+    original,
+    "const user = raw as",
+    "  any;",
+    "let count:",
+    "  any = 0;",
+    "type Loose =",
+    "  any;",
+    "const rows: Array<",
+    "  any> = [];",
+    "const label = raw as",
+    "  anything;",
+    "const total = price +",
+    "  any;",
+    "// @ts-ignore as",
+    "  any;",
+  ].join("\n");
+  const response = await request("tools/call", {
+    name: "check_suppressions", arguments: { filename: "split.ts", original, proposed },
+  });
+  assert.deepEqual((await response.json()).result.structuredContent, {
+    status: "found", count: 5, lines: [4, 6, 8, 10, 15],
+  });
+});

@@ -88,6 +88,9 @@ test("flags any casts followed by an operator, not quoted prose", async () => {
     "let g: any & User = raw;",
     "// never write `as any` or \"as any\" here",
     "// use this as any other iterable",
+    "// the same as any - other value",
+    "// works as any (modern) browser would",
+    "// same as any: nothing special",
   ].join("\n");
   const response = await request("tools/call", {
     name: "check_suppressions", arguments: { filename: "example.ts", proposed },
@@ -108,6 +111,9 @@ test("flags new any casts in chains, arrays and before comments", async () => {
     "const title = raw as any /* temporary */;",
     "const ok = raw as anything;",
     "// use this as any other iterable",
+    "// the same as any - other value",
+    "// works as any (modern) browser would",
+    "// same as any: nothing special",
     "const checked = raw as User;",
   ].join("\n");
   const response = await request("tools/call", {

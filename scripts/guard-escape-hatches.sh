@@ -28,8 +28,8 @@ case "$LOWER_NAME" in
 esac
 
 # Per-language patterns (POSIX ERE, portable to BSD grep).
-# Match the complete any token in casts: any operator or punctuation may follow it, prose and quotes may not.
-TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+(as|satisfies|instanceof)[[:space:]]|[[:space:]]*([^[:alnum:]_$[:space:]"`'\'']|$))|\)[[:space:]]*:[[:space:]]*any[[:space:]]*\{|:[[:space:]]*any([[:space:]]*[]);,=|&>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
+# Match the complete any token in casts. The characters that may follow are listed, so prose such as "as any - other" is not a cast.
+TS='@ts-(ignore|expect-error|nocheck)|eslint-disable|(^|[^[:alnum:]_])as[[:space:]]+any([[:space:]]+(as|satisfies|instanceof)[[:space:]]|[[:space:]]*([]);,.}!=>?+*%|&]|\[[[:space:]]*\]|/[/*]|$))|\)[[:space:]]*:[[:space:]]*any[[:space:]]*\{|:[[:space:]]*any([[:space:]]*[]);,=|&>[}]|[[:space:]]*$)|[<,][[:space:]]*any[[:space:]]*[>,]'
 # Direct, single-line type aliases. Require a declaration, not a value assignment.
 TS_ALIAS='^[[:space:]]*(export[[:space:]]+)?(declare[[:space:]]+)?type[[:space:]]+[A-Za-z_$][A-Za-z0-9_$]*[[:space:]]*=[[:space:]]*any[[:space:]]*([;|&]|\[[[:space:]]*\]|/[/*]|$)'
 case "$EXT" in

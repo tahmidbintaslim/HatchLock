@@ -9,7 +9,7 @@ export function reviewStaged(cwd) {
   function git(...args) {
     const timeout = deadline - Date.now();
     if (timeout <= 0) throw new Error('Review timed out');
-    return execFileSync('git', ['--no-pager', '--no-lazy-fetch', '--no-replace-objects', ...args], {
+    return execFileSync('git', ['--no-pager', '--no-lazy-fetch', '--no-replace-objects', '-c', 'core.fsmonitor=false', ...args], {
       cwd, timeout, maxBuffer: 2 ** 20, stdio: ['ignore', 'pipe', 'pipe'],
     });
   }
@@ -64,7 +64,7 @@ export function reviewStaged(cwd) {
   return report;
 }
 
-export const incomplete = 'Review incomplete. Check the Git repository, conflicts, UTF-8 encoding and size limits.';
+export const incomplete = 'Review incomplete. Check the Git version (2.45 or newer), the repository, conflicts, UTF-8 encoding and size limits.';
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {

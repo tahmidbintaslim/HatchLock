@@ -64,7 +64,7 @@ jobs:
               | "| \($c) | \(.key) | \(([.value[].score] | add / length * 100 | round))% | \(.value | length) |"' evals-out/result.json
             jq -r '"\nCost: $\(.costUsd // 0)" + (if .partial then " (partial: \(.partialReason))" else "" end)' evals-out/result.json
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.key.outputs.ok == 'true'
         with:
           name: eval-report

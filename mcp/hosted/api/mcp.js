@@ -52,7 +52,8 @@ function httpError(status, message, headers = {}) {
 
 export async function POST(request) {
   const origin = request.headers.get("origin");
-  if (origin && !allowedOrigins.has(origin)) {
+  // Same origin: the page's own checker, also on preview deployments.
+  if (origin && origin !== new URL(request.url).origin && !allowedOrigins.has(origin)) {
     return httpError(403, "Origin is not supported.");
   }
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {

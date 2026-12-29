@@ -88,7 +88,6 @@ header {
 .top,
 .end,
 .logo,
-.actions,
 .top nav,
 .end nav,
 .filebar,
@@ -168,16 +167,8 @@ nav [aria-current="page"],
 .jump a:hover {
   background: #edede7;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  padding: 58px 0 64px;
-  gap: 20px;
-}
 .meta,
 .eyebrow,
-figcaption,
 .crumb {
   font: 500 12px/1.5 var(--mono);
   letter-spacing: 0.05em;
@@ -211,9 +202,6 @@ h1 {
   font-size: clamp(42px, 5.67vw, 78px);
   margin: 24px 0;
 }
-h1 span {
-  color: var(--orange);
-}
 h2 {
   font-size: clamp(32px, 3.5vw, 50px);
 }
@@ -221,7 +209,6 @@ p {
   color: var(--sub);
   font-size: 17px;
 }
-.hero p,
 .demoWrap > p,
 .example h2 + p {
   font-size: clamp(17px, 1.46vw, 20px);
@@ -239,35 +226,6 @@ td code {
   border-radius: 4px;
   padding: 0.06em 0.22em;
   overflow-wrap: anywhere;
-}
-.actions {
-  gap: 12px;
-  margin-top: 32px;
-  flex-wrap: wrap;
-}
-figure {
-  position: relative;
-  background: radial-gradient(#c8c8be 0.8px, transparent 0.95px) center/14px
-    14px;
-  isolation: isolate;
-}
-figure:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse, transparent 48%, var(--paper) 74%);
-}
-figure img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-figcaption {
-  font-size: 10px;
-  position: absolute;
-  right: 1%;
-  bottom: 1%;
 }
 .example,
 footer {
@@ -391,6 +349,40 @@ pre code {
 .pending {
   color: #62655b;
 }
+.own {
+  display: grid;
+  gap: 16px;
+  padding: 24px 26px;
+}
+.own label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 540;
+}
+.own input,
+.own textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #8b8d84;
+  border-radius: 7px;
+  /* 16px stops iOS from zooming in on focus. */
+  font: 16px/1.7 var(--mono);
+}
+.own input {
+  max-width: 320px;
+}
+.own textarea {
+  color: inherit;
+  background: none;
+  resize: vertical;
+}
+.own > div {
+  font: 500 14px/1.6 var(--mono);
+}
+.unsupported {
+  color: #62655b;
+}
 .runbar {
   border-top: 1px solid var(--line);
   gap: 22px;
@@ -410,29 +402,14 @@ button:disabled {
 #why {
   max-width: 83ch;
 }
-.ways,
 .demoWrap,
 .copyPage {
   padding: 76px 0 94px;
 }
-.ways h2 {
-  margin-bottom: 40px;
-}
-.ways > div {
-  border-top: 1px solid var(--line);
-  padding: 28px 0;
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 20px;
-}
-.ways a,
 .story h2 {
   font-size: 24px;
   font-weight: 560;
   letter-spacing: -0.03em;
-}
-.ways a:hover {
-  color: var(--rust);
 }
 .demoWrap {
   max-width: 1100px;
@@ -758,9 +735,6 @@ dialog input {
   #outline {
     display: none;
   }
-  .hero {
-    padding: 60px 0;
-  }
 }
 @media (max-width: 800px) {
   .shell,
@@ -796,42 +770,16 @@ dialog input {
     font-size: 13px;
     min-height: 34px;
   }
-  .hero,
-  .ways > div,
   .story,
   .manual,
   .pair {
     grid-template-columns: 1fr;
   }
-  .hero {
-    padding: 44px 0 26px;
-    gap: 12px;
-  }
-  figure {
-    max-width: 490px;
-    width: 100%;
-    justify-self: center;
-  }
-  .hero h1 {
-    font-size: clamp(40px, 9.6vw, 66px);
-    margin: 18px 0;
-  }
-  .actions {
-    margin-top: 23px;
-  }
-  .actions .btn {
-    min-height: 44px;
-    font-size: 14px;
-    padding: 0 15px;
-    gap: 12px;
-  }
   .example,
-  .ways,
   .demoWrap,
   .copyPage {
     padding: 44px 0;
   }
-  .ways > div,
   .story {
     gap: 10px;
   }
@@ -954,9 +902,6 @@ dialog input {
   .logo img {
     width: 22px;
     height: 22px;
-  }
-  .actions .btn {
-    padding: 0 11px;
   }
   .btn.small {
     padding: 0 6px;

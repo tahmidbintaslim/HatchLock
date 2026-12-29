@@ -26,11 +26,11 @@ typography:
 
 # HatchLock web design
 
-The homepage answers a developer’s first question with a concrete edit. A comment hides a type error, a shopping cart displays 31, and removing the comment reveals what needs fixing. Keep the same example in the quickstart, live demo and walkthrough.
+The homepage answers a developer’s first question with a concrete edit. A comment hides a type error, a shopping cart displays 31, and removing the comment reveals what needs fixing. Keep the same example in the quickstart, live demo and walkthrough. Visitors can also check their own lines there. The comparison table names other tools, dates the check, and includes the rows where HatchLock loses.
 
 ## Identity
 
-Pair the double slash in a clipped orange square with the HatchLock wordmark. Use the isometric scanner to show which line triggered a check. Keep its linework, paper path and highlighted code legible on small screens. The icon and scanner live in `mcp/hosted/public/brand/`.
+Pair the double slash in a clipped orange square with the HatchLock wordmark. Use the isometric scanner to show which line triggered a check. Keep its linework, paper path and highlighted code legible on small screens. On the homepage the paper feeds in once and the marked line appears; it moves again only when a visitor picks a language, and stays still under reduced motion. The icon and scanner live in `mcp/hosted/public/brand/`.
 
 Use warm paper behind product pages and white behind technical guides. Orange marks the scanner and small details. Use darker rust for text links, ink for primary actions and a fine rule between sections. Show findings and clear results with explicit labels alongside color.
 

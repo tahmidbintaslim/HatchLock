@@ -1,20 +1,27 @@
 // Review Git objects, never working-tree files or a project's compiler scripts.
+// By default the index against HEAD. With `base`, what HEAD changed since it
+// left that commit, for CI. `source` adds the flagged text for a local terminal.
 import { execFileSync } from 'node:child_process';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchingLines, suppressionPattern } from './hosted/suppressions.js';
 
-export function reviewStaged(cwd) {
-  const deadline = Date.now() + 15000;
+export function reviewStaged(cwd, { base, source = false } = {}) {
+  const deadline = Date.now() + (base ? 60_000 : 15_000);
   function git(...args) {
     const timeout = deadline - Date.now();
     if (timeout <= 0) throw new Error('Review timed out');
-    return execFileSync('git', ['--no-pager', '--no-lazy-fetch', '--no-replace-objects', '-c', 'core.fsmonitor=false', ...args], {
+    return execFileSync('git', ['--no-pager', '--no-replace-objects', '-c', 'core.fsmonitor=false',
+      // Block fetches of missing objects in partial clones, on every Git version.
+      '-c', 'protocol.allow=never', ...args], {
       cwd, timeout, maxBuffer: 2 ** 20, stdio: ['ignore', 'pipe', 'pipe'],
     });
   }
   const decode = bytes => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  const records = decode(git('diff', '--cached', '--raw', '-z', '--no-abbrev',
+  // rev-parse --verify also rejects a base that looks like an option.
+  const commit = ref => decode(git('rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`)).trim();
+  const range = base ? [decode(git('merge-base', commit(base), 'HEAD')).trim(), 'HEAD'] : ['--cached'];
+  const records = decode(git('diff', ...range, '--raw', '-z', '--no-abbrev',
     '--find-renames=100%', '--no-ext-diff', '--no-textconv', '--diff-filter=d', '--')).split('\0');
   const report = { checked: 0, skipped: 0, count: 0, findings: [] };
   let budget = 16 * 1024 * 1024;
@@ -35,7 +42,7 @@ export function reviewStaged(cwd) {
       report.skipped++;
       continue;
     }
-    if (++report.checked > 100) throw new Error('Too many files');
+    if (++report.checked > 2000) throw new Error('Too many files');
     // Read even an unchanged blob so size, binary and UTF-8 checks still apply.
     const proposed = lines(after);
     if (status === 'R100' && before === after && oldMode.startsWith('100') &&
@@ -57,14 +64,14 @@ export function reviewStaged(cwd) {
       report.count++;
       if (report.findings.length < 50) {
         const kind = /hatchlock-allow:\s*\S/.test(line) ? 'exception' : 'suppression';
-        report.findings.push({ path, line: index + 1, kind });
+        report.findings.push({ path, line: index + 1, kind, ...(source && { text: line.trim() }) });
       }
     }
   }
   return report;
 }
 
-export const incomplete = 'Review incomplete. Check the Git version (2.45 or newer), the repository, conflicts, UTF-8 encoding and size limits.';
+export const incomplete = 'Review incomplete. Check the repository, the base commit, merge conflicts, UTF-8 encoding and size limits.';
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {

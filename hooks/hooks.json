@@ -11,6 +11,15 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || printf '%s\\n' '{\"systemMessage\":\"HatchLock is off: it needs jq. Install it (brew install jq, or apt install jq) and start a new session.\"}'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [

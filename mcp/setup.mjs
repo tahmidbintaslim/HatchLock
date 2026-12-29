@@ -19,9 +19,9 @@ const call = async (name, args) => {
   return result.structuredContent;
 };
 
-let step = 'Check that recent Git with --no-lazy-fetch support is on PATH.';
+let step = 'Check that Git is on PATH.';
 try {
-  git('--no-lazy-fetch', 'init', '-q', '--template=');
+  git('init', '-q', '--template=');
   step = 'Check the local server and its dependencies.';
   await client.connect(new StdioClientTransport({ ...server, cwd, env }));
   const { tools } = await client.listTools();

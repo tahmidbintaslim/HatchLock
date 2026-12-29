@@ -9,7 +9,12 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { loadSkills } from '@modelcontextprotocol/server/ext/skills/node';
 import { reviewStaged, incomplete } from './review.mjs';
+import { isCommand, main } from './cli.mjs';
 import * as z from 'zod';
+
+// A person or CI job. MCP clients start the server without arguments.
+if (isCommand(process.argv[2])) process.exit(main(process.argv.slice(2)));
+if (process.stdin.isTTY) console.error('HatchLock MCP server: waiting for an MCP client on stdin. To check code yourself, run: npx hatchlock-mcp check');
 
 const here = dirname(fileURLToPath(import.meta.url));
 // setup.mjs is source-only. npm pack leaves ignored copies in mcp/ that
@@ -82,9 +87,9 @@ server.registerTool(
   {
     title: 'Check for type-checker escape hatches',
     description:
-      'Call BEFORE writing or editing a file. Reports new @ts-ignore, @ts-expect-error, @ts-nocheck, as any, : any, ' +
-      '# type: ignore, # pyright: ignore, @phpstan-ignore, #[allow(dead_code)] or //nolint in the proposed text. ' +
-      'If blocked, fix the type instead of writing the suppression. Only clear means the check ran without blocking. ' +
+      'Call BEFORE writing or editing a file. Reports new lines in the proposed text that hide an error: @ts-ignore, as any, ' +
+      'eslint-disable, # type: ignore, # noqa, #[allow(...)], //nolint, @SuppressWarnings and their equivalents in 17 languages, plus skipped tests. ' +
+      'If blocked, fix the cause instead of writing the suppression. Only clear means the check ran without blocking. ' +
       'Report unsupported or disabled as skipped.',
     inputSchema: z.object({
       path: z.string().describe('File that will be written (its extension picks the language).'),

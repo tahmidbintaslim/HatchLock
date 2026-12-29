@@ -69,14 +69,14 @@ claude plugin marketplace update hatchlock-marketplace
 
 ## How it works
 
-HatchLock checks code at four points:
+HatchLock checks code at four points, and [once more in CI](#check-a-branch-or-pull-request) if you want:
 
 | Stage | Hook | What happens |
 | :--- | :--- | :--- |
-| **Session start** | `SessionStart` (in the background) | The project compilers run once and their errors are saved outside the project as the session's baseline. |
+| **Session start** | `SessionStart` (in the background) | The project compilers run once and their errors are saved outside the project as the session's baseline, with a copy of the source files that have uncommitted changes. |
 | **Before each write** | `PreToolUse` on `Write`/`Edit`/`NotebookEdit` | The new text is scanned for escape hatches. If one is found, the write is **blocked** and Claude is told to fix the type instead. |
 | **After each edit** | `PostToolUse` on `Write`/`Edit` | A fast syntax/type check runs on that one file. Errors go back to Claude. |
-| **End of each turn** | `Stop` | Whole-project compilers run once for each language with uncommitted changes. Errors make Claude continue and fix them (at most once per turn, never a loop). With a baseline, only errors this session introduced count, and Claude is told they are new. |
+| **End of each turn** | `Stop` | Whole-project compilers run once for each language with uncommitted changes. Errors make Claude continue and fix them (at most once per turn, never a loop). With a baseline, only errors this session introduced count, and Claude is told they are new. New escape hatches that reached a file without the edit hook, for example through a shell command, are reported too. |
 
 ### Errors that were already there
 
@@ -90,17 +90,23 @@ At the start of each Claude Code session, HatchLock records the errors that `tsc
 
 Errors are matched by file, error code and message, not by line number, so an edit that moves code up or down does not turn an old error into a new one. If files change while the baseline runs, HatchLock drops it and every error counts, as before. Resumed sessions keep their first baseline. `javac` and `terraform validate` check only the files you changed, so their errors always count.
 
-Set `HATCHLOCK_BASELINE=0` to count every error, as in earlier versions. Other agents can use the `capture_baseline` and `compare_baseline` MCP tools.
+Set `HATCHLOCK_BASELINE=0` to count every error, as in earlier versions. This also turns off the check for code written by shell commands. Other agents can use the `capture_baseline` and `compare_baseline` MCP tools.
 
 ### Blocked escape hatches
 
 | Language | Blocked |
 | :--- | :--- |
-| TypeScript / JS / Vue | `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `eslint-disable`, `as any`, `: any`, `<any>`, `Record<string, any>` |
-| Python (incl. notebooks) | `# type: ignore`, `# pyright: ignore` |
-| PHP | `@phpstan-ignore`, `@psalm-suppress` |
-| Rust | `#[allow(dead_code)]`, `#[allow(unused…)]` |
-| Go | `//nolint` |
+| TypeScript, Vue, Svelte, Astro | `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `<any>`, `Record<string, any>`, `as never`, `as unknown as T`, and everything in the JavaScript row |
+| JavaScript | `eslint-disable`, `biome-ignore`, `oxlint-disable`, `@ts-nocheck`, `@type {any}`, `it.skip`, `it.only`, `xit`, `fdescribe` |
+| Python (incl. notebooks) | `# type: ignore`, `# noqa`, `# pyright: ignore`, `# pylint: disable`, `# mypy: ignore-errors`, `cast(Any, …)`, skipped and `xfail` tests |
+| PHP | `@phpstan-ignore`, `@psalm-suppress`, `phpcs:ignore` |
+| Rust | `#[allow(…)]`, `#[expect(…)]`, `#[ignore]` |
+| Go | `//nolint`, `//lint:ignore`, `t.Skip` |
+| Java, Kotlin | `@SuppressWarnings`, `@Suppress`, `@Disabled`, `@Ignore` |
+| C# | `#pragma warning disable`, `[SuppressMessage]`, `#nullable disable`, skipped tests |
+| Swift, Ruby, Dart, Shell, C / C++, Elixir, Lua, Terraform, R | The usual ones, such as `swiftlint:disable`, `rubocop:disable`, `ignore_for_file`, `shellcheck disable`, `NOLINT`, `credo:disable`, `luacheck: ignore`, `tfsec:ignore` |
+
+[Every case the tests cover](tests/suppression-cases.json), including lines that look similar and must pass.
 
 Changing `type User = { id: number };` to `type User = any;` lets callers pass a string where a user object is required. The hosted checker and current source flag new single-line aliases like this. Keep the contract and fix the caller. This check covers direct aliases with simple names. It does not resolve aliases across files or parse generic declarations.
 
@@ -116,7 +122,36 @@ HatchLock checks only **new** suppressions. The source hooks and hosted checker 
 
 **Keep exceptions under human review.** Set `HATCHLOCK_ALLOW_INLINE=0` in the environment that starts your agent. For example, run `HATCHLOCK_ALLOW_INLINE=0 claude` from a checkout with the local plugin installed. The pre-edit hook will block a new suppression even if the agent supplies a reason. An existing, unchanged suppression can stay. Copying it onto another line counts as a new suppression.
 
-This setting applies to edits that go through the local hook. Shell commands and other editors can write outside it. Use `/hatchlock:review-staged` to inspect the staged diff and keep your linter rules in CI.
+This setting applies to edits that go through the local hook. Shell commands and other editors can write outside it. In Claude Code the end-of-turn check compares the project with the start of the session and reports what they added. Everywhere else, use `/hatchlock:review-staged` or the command below.
+
+### Check a branch or pull request
+
+The same rules run without an agent. From a checkout of this repository, with Node 20+ and Git:
+
+```bash
+node /path/to/HatchLock/mcp/cli.mjs check               # staged changes
+node /path/to/HatchLock/mcp/cli.mjs check --base main   # everything this branch added
+```
+
+It prints each new line that hides an error and exits 1. Lines that were already there do not count. Lines with a `hatchlock-allow` reason are listed and pass, unless you add `--strict`. It reads Git objects only: no compilers, no network.
+
+As a GitHub Action, it marks the lines on the pull request:
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  hatchlock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: tahmidbintaslim/HatchLock@main
+```
+
+`npx hatchlock-mcp check` works from the first npm release after 1.3.1.
 
 ### What the hooks run
 
@@ -143,7 +178,7 @@ Everything runs locally with tools you already have installed. A missing tool me
 | R | `parse(file=…)` | — |
 | Kotlin | — | — (no check; `kotlinc` is too slow for a hook) |
 
-Requires `jq`. Without it, hooks can silently skip checks. For the Cursor plugin, run `bash scripts/check-cursor.sh` from a trusted checkout to verify both allow and deny decisions before trying it in the editor.
+Requires `jq`. Without it the hooks cannot check anything, and Claude Code shows a warning when the session starts. For the Cursor plugin, run `bash scripts/check-cursor.sh` from a trusted checkout to verify both allow and deny decisions before trying it in the editor.
 
 ---
 

@@ -4,8 +4,8 @@
   "description": "HatchLock's type-safety checks as a local MCP server: catch @ts-ignore, as any and # type: ignore, and run your own compilers.",
   "mcpName": "io.github.tahmidbintaslim/hatchlock",
   "type": "module",
-  "bin": { "hatchlock-mcp": "index.mjs" },
-  "files": ["index.mjs", "review.mjs", "hosted/suppressions.js", "scripts/", "skills/", "README.md", "LICENSE"],
+  "bin": { "hatchlock-mcp": "index.mjs", "hatchlock": "index.mjs" },
+  "files": ["index.mjs", "cli.mjs", "review.mjs", "hosted/suppressions.js", "scripts/", "skills/", "README.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": {
     "prepack": "rm -rf scripts skills && mkdir scripts && cp ../scripts/guard-escape-hatches.sh ../scripts/verify-edit.sh ../scripts/verify-project.sh ../scripts/checks.sh ../scripts/diagnostics.jq ../scripts/baseline.sh ../scripts/lsp-doctor.sh ../scripts/lang.sh scripts/ && cp -R ../skills skills && cp ../LICENSE .",

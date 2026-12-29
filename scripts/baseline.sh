@@ -72,6 +72,12 @@ case "$action" in
     # first baseline; recording one now would hide the earlier turns' errors.
     source=$(jq -r '.source // "startup"' <<<"$PAYLOAD")
     [[ "$source" == startup ]] || finish kept
+    # Baselines of sessions nobody will resume.
+    find "$(dirname "$FILE")" -maxdepth 1 -name 'hatchlock-baseline-*' -mtime +30 -exec rm -rf {} + 2>/dev/null
+    # First, and fast: the compilers below can still be running when the agent edits.
+    if tree=$(umask 077; hl_tree "$FILE.objects"); then
+      printf '%s %s\n' "$tree" "$(git rev-parse --verify --quiet HEAD)" >"$FILE.objects/snapshot"
+    fi
     before=$(fingerprint)
     hl_checks "$OUT"
     (( HL_N )) || { rm -f "$FILE"; finish no_checker; }

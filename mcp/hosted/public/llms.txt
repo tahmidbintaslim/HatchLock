@@ -5,6 +5,7 @@
 ## Documentation
 - [MCP and API reference](https://hatchlock.tahmid.space/docs/#api): hosted inputs, outputs and examples.
 - [Quickstart](https://hatchlock.tahmid.space/docs/): choose a local or hosted workflow.
+- [Install commands](https://hatchlock.tahmid.space/install/): Claude Code, Copilot CLI, Cursor, Codex and GitHub Actions.
 - [Agent integration](https://hatchlock.tahmid.space/docs/#agents): when to call the checker.
 - [Test the connection](https://hatchlock.tahmid.space/docs/#connection-test): verify both sample results.
 - [Walkthrough and example results](https://hatchlock.tahmid.space/hosted-demo/): live TypeScript, Python and Go comparisons with synthetic snippets.

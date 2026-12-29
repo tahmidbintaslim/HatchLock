@@ -5,8 +5,7 @@ html {
   margin: 0;
 }
 .home .lead {
-  max-width: 64ch;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 /* Opening: headline and install on the left, the scanner on the right. */
@@ -49,9 +48,7 @@ html {
   color: #a92c0a;
   font-weight: 560;
 }
-.feed,
-.tabs,
-.rivals {
+.feed {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -59,9 +56,7 @@ html {
 .feed {
   justify-content: center;
 }
-.feed button,
-.tabs button,
-.rivals button {
+.feed button {
   min-height: 40px;
   padding: 0 13px;
   border-radius: 7px;
@@ -69,15 +64,11 @@ html {
   font-weight: 540;
   color: var(--sub);
 }
-.feed button:hover,
-.tabs button:hover,
-.rivals button:hover {
+.feed button:hover {
   color: var(--ink);
   background: #edede7;
 }
-.feed [aria-pressed="true"],
-.tabs [aria-pressed="true"],
-.rivals [aria-pressed="true"] {
+.feed [aria-pressed="true"] {
   color: var(--ink);
   background: #e7e6de;
 }
@@ -92,53 +83,89 @@ html {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.tabs {
-  margin: 12px 0 10px;
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.way {
-  position: relative;
-}
-.way + .way {
-  margin-top: 18px;
-}
-.tabs:not([hidden]) ~ .way {
-  margin-top: 0;
-}
-.way pre {
-  min-height: 122px;
-  padding: 18px 84px 18px 20px;
+.apps a {
+  display: grid;
+  gap: 14px;
+  height: 100%;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d3d4cb;
   border-radius: 10px;
+  transition:
+    border-color 0.15s,
+    transform 0.15s ease-out;
+}
+.apps a:hover {
+  border-color: var(--ink);
+}
+.apps a:active {
+  transform: scale(0.98);
+}
+.apps img,
+.compare img,
+.where img {
+  object-fit: contain;
+}
+.apps span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+.apps strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.after {
+  font-size: 15px;
+}
+.after:not(:empty) {
+  margin-top: 14px;
+}
+.after div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 4px 6px 4px 16px;
+  border-radius: 8px;
   background: var(--ink);
   color: #f5f4ee;
-  font-size: 13px;
-  white-space: pre-wrap;
 }
-.way .copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  min-height: 40px;
-  padding: 0 13px;
-  border-radius: 7px;
-  color: #f5f4ee;
+.after code {
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+  padding: 8px 0;
 }
-.way .copy:hover {
+.after .copy {
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 6px;
+}
+.after .copy:hover {
   color: #fff;
   background: #3c3f37;
 }
-.way .copy:focus-visible {
+.after .copy:focus-visible {
   outline-color: #ff9a70;
   outline-offset: -3px;
 }
-.way p {
-  min-height: 3.2em;
-  margin-top: 12px;
-  font-size: 15px;
-}
 .install .terms {
-  margin-top: 10px;
+  margin-top: 16px;
   font-size: 15px;
-  color: var(--ink);
 }
 
 /* One orchestrated moment: a sheet goes in, the light reads it, the bad line shows. */
@@ -197,7 +224,7 @@ html {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: 44px;
   align-items: center;
-  min-height: 330px;
+  min-height: 270px;
   margin-bottom: 20px;
   padding: 36px 40px;
   background: #fffefa;
@@ -210,13 +237,19 @@ html {
   line-height: 1.16;
   letter-spacing: -0.035em;
 }
-.stops li p {
-  margin-top: 14px;
-}
 .stops .where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 18px;
   font-size: 15px;
   font-weight: 540;
   color: var(--ink);
+}
+.where span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .stops pre {
   padding: 20px 22px;
@@ -257,15 +290,6 @@ html {
   color: #f5f4ee;
   background: var(--ink);
 }
-.langs .shell {
-  display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-  gap: 72px;
-}
-.langs p {
-  margin-top: 20px;
-  color: #c9c9c0;
-}
 .langs .link {
   color: #ffb294;
 }
@@ -276,20 +300,18 @@ html {
   outline-color: #ff9a70;
 }
 .langs dl {
-  margin: 0;
-}
-.langs dl div {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 16px;
-  padding: 7px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 40px;
+  margin: 40px 0 34px;
 }
 .langs dt {
+  font-size: 15px;
   color: #c9c9c0;
 }
 .langs dd {
   margin: 0;
-  font: 15px/1.7 var(--mono);
+  font: 14px/1.6 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -297,42 +319,35 @@ html {
   padding: 96px 0;
   scroll-margin-top: 60px;
 }
-.rivals {
-  display: none;
-  margin: 26px 0 0;
-}
-.scroller {
-  margin-top: 36px;
-  overflow-x: auto;
-}
 .compare table {
-  min-width: 940px;
+  margin-top: 36px;
   table-layout: fixed;
 }
 .compare th,
 .compare td {
-  padding: 15px 18px;
-  font: 15px/1.5 Onest, Arial, sans-serif;
+  padding: 14px 10px;
+  font: 16px/1.4 Onest, Arial, sans-serif;
+  text-align: center;
+  vertical-align: middle;
 }
 .compare tr > :first-child {
-  width: 23%;
+  width: 32%;
   padding-left: 0;
-}
-.compare th {
-  font-weight: 560;
+  text-align: left;
 }
 .compare thead th {
-  font-size: 18px;
+  vertical-align: top;
   font-weight: 620;
   letter-spacing: -0.02em;
 }
-.compare thead a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+.compare thead img {
+  display: block;
+  margin: 0 auto 10px;
 }
 .compare thead a:hover {
   color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .compare tr > :nth-child(2) {
   background: #ffefe6;
@@ -340,19 +355,65 @@ html {
 .compare thead tr > :nth-child(2) {
   border-radius: 10px 10px 0 0;
 }
-.compare .pick > :nth-child(2) {
+.compare tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.compare tbody tr:last-child > :nth-child(2) {
   border-radius: 0 0 10px 10px;
 }
-.compare .none {
-  color: #65675e;
+.agents img {
+  margin: 0 3px;
+  vertical-align: middle;
 }
-.compare .pick > * {
-  border-bottom: 0;
-  font-weight: 540;
+.compare i {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.compare i::before {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2.2px 2.2px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.compare .yes {
+  color: #135d3c;
+  background: #cfeedb;
+}
+.compare .no {
+  color: #a92c0a;
+  background: #ffd9c7;
+}
+.compare .no::before {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2.2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2.2px 100% no-repeat;
+  transform: rotate(45deg);
+}
+.compare .unsaid::before {
+  width: 11px;
+  height: 0;
+  border-width: 0 0 2px;
+  border-color: #7a7c73;
+  transform: none;
 }
 .compare .note {
   margin-top: 26px;
   font-size: 15px;
+}
+.note span {
+  display: block;
+}
+.note i {
+  margin: 0 4px 0 -7px;
 }
 
 .faq {
@@ -425,15 +486,16 @@ html {
     margin-top: 20px;
   }
   .install {
-    margin-top: 34px;
+    margin-top: 30px;
   }
-  .tabs button,
-  .rivals button {
-    padding: 0 9px;
+  .apps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .way pre {
-    padding: 50px 16px 16px;
-    font-size: 13px;
+  .apps a {
+    padding: 14px;
+  }
+  .after code {
+    font-size: 12px;
   }
   .stops,
   .compare {
@@ -456,47 +518,88 @@ html {
   .faq {
     padding: 56px 0;
   }
-  .langs .shell,
   .faq .shell {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
-  .langs dl div {
-    grid-template-columns: 116px minmax(0, 1fr);
+  .langs dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    margin-top: 28px;
   }
   .langs dd {
-    font-size: 13.5px;
+    font-size: 12.5px;
   }
-  /* One rival at a time, picked above the table. */
-  .rivals {
-    display: flex;
+}
+/* On phones each question takes its own line, with the four answers under it. */
+@media (max-width: 640px) {
+  .compare tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .rivals:not([hidden]) + .scroller {
-    margin-top: 16px;
+  .compare tr > :first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 14px 0 6px;
+    border: 0;
+    font-size: 15px;
   }
-  .rivals:not([hidden]) + .scroller table {
-    min-width: 0;
+  .compare thead td:first-child {
+    display: none;
   }
-  .rivals:not([hidden]) + .scroller tr > :first-child {
-    width: 34%;
+  .compare table,
+  .compare tbody {
+    display: block;
   }
-  .compare th,
-  .compare td {
-    padding: 12px 10px;
-    font-size: 14px;
+  .compare thead {
+    display: block;
+    position: sticky;
+    z-index: 1;
+    top: 64px;
+    background: var(--paper);
   }
   .compare thead th {
-    font-size: 15px;
-    overflow-wrap: anywhere;
+    padding: 10px 2px;
+    font-size: 13px;
+    line-height: 1.25;
   }
-  [data-show="1"] tr > :nth-child(n + 4),
-  [data-show="2"] tr > :is(:nth-child(3), :nth-child(5)),
-  [data-show="3"] tr > :is(:nth-child(3), :nth-child(4)) {
-    display: none;
+  .compare thead img {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 6px;
+  }
+  .compare tbody td {
+    display: grid;
+    place-content: center;
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+  .compare tbody tr {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .compare tbody td,
+  .compare tbody tr:last-child > :nth-child(2) {
+    border: 0;
+    border-radius: 8px;
+  }
+  .compare .agents {
+    grid-auto-flow: column;
+    gap: 3px;
+  }
+  .agents img {
+    width: 19px;
+    height: 19px;
+    margin: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+}
+.pitch code {
+  white-space: nowrap;
 }

@@ -46,8 +46,8 @@
         <div class="pitch">
           <h1>Catch the errors AI edits hide</h1>
           <p>
-            A coding agent that can’t fix a type error may add <code>@ts-ignore</code> and call it done. HatchLock
-            blocks that edit and tells the agent to fix the code.
+            When an agent hides a type error with <code>@ts-ignore</code>, HatchLock blocks the edit and tells it to fix
+            the code.
           </p>
         </div>
         <figure class="scan">
@@ -220,34 +220,49 @@
           </figcaption>
         </figure>
         <section class="install" id="install" aria-labelledby="install-title">
-          <h2 id="install-title">Install HatchLock</h2>
-          <div class="tabs" role="group" aria-label="Where do you want to use it?" hidden></div>
-          <div class="way" data-tab="Claude Code">
-            <pre><code>claude plugin marketplace add tahmidbintaslim/HatchLock
-claude plugin install hatchlock@hatchlock-marketplace</code></pre>
-            <p>Needs Bash and jq. Start a new session, then run <code>/hatchlock:doctor</code> to check the setup.</p>
-          </div>
-          <div class="way" data-tab="Cursor">
-            <pre><code>git clone https://github.com/tahmidbintaslim/HatchLock.git
-bash HatchLock/scripts/check-cursor.sh
-cursor-agent --plugin-dir "$PWD/HatchLock"</code></pre>
-            <p>The second line tests the hook offline before you load it. Needs Bash and jq.</p>
-          </div>
-          <div class="way" data-tab="GitHub Action">
-            <pre><code>- uses: actions/checkout@v7
-  with:
-    fetch-depth: 2
-- uses: tahmidbintaslim/HatchLock@main</code></pre>
-            <p>Add these steps to a job that runs on <code>pull_request</code>. It marks each new line on the diff.</p>
-          </div>
-          <div class="way" data-tab="MCP">
-            <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
-            <p>
-              Add this as a Streamable HTTP server with no sign-in. Your agent can then ask HatchLock to check a
-              snippet. It does not block edits by itself.
-            </p>
-          </div>
-          <p class="terms">Free and open source under the MIT license. The plugin runs on your machine and sends nothing.</p>
+          <h2 id="install-title">Add it to your tools</h2>
+          <ul class="apps">
+            <li>
+              <a href="claude-cli://open?q=%2Fplugin%20install%20hatchlock%20--marketplace%20tahmidbintaslim%2FHatchLock" data-then="Press Enter in the window that opens. Nothing opened? Paste this in a terminal." data-copy="claude plugin install hatchlock --marketplace tahmidbintaslim/HatchLock">
+                <img src="/brand/apps/claude-code.svg" width="30" height="30" alt="" />
+                <span><strong>Claude Code</strong> Blocks bad edits</span>
+              </a>
+            </li>
+            <li>
+              <a href="vscode:mcp/install?%7B%22name%22%3A%22hatchlock%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fhatchlock.tahmid.space%2Fmcp%22%7D" data-then="Press Install in VS Code. Nothing opened? Paste this in a terminal." data-copy="code --add-mcp '{&quot;name&quot;:&quot;hatchlock&quot;,&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;https://hatchlock.tahmid.space/mcp&quot;}'">
+                <img src="/brand/apps/vscode.svg" width="30" height="30" alt="" />
+                <span><strong>VS Code</strong> Checks when asked</span>
+              </a>
+            </li>
+            <li>
+              <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=hatchlock&amp;config=eyJ1cmwiOiJodHRwczovL2hhdGNobG9jay50YWhtaWQuc3BhY2UvbWNwIn0%3D" data-then="Confirm in Cursor. Nothing opened? Add this address as an MCP server." data-copy="https://hatchlock.tahmid.space/mcp">
+                <img src="/brand/apps/cursor.svg" width="30" height="30" alt="" />
+                <span><strong>Cursor</strong> Checks when asked</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=HatchLock&amp;connectorUrl=https%3A%2F%2Fhatchlock.tahmid.space%2Fmcp" target="_blank" rel="noopener">
+                <img src="/brand/apps/claude.svg" width="30" height="30" alt="" />
+                <span><strong>Claude</strong> Checks when asked</span>
+              </a>
+            </li>
+            <li>
+              <a href="codex://new?prompt=Run%20%60codex%20mcp%20add%20hatchlock%20--url%20https%3A%2F%2Fhatchlock.tahmid.space%2Fmcp%60%20to%20add%20the%20HatchLock%20checker%2C%20then%20tell%20me%20when%20it%20is%20ready." data-then="Send the message in Codex. Nothing opened? Paste this in a terminal." data-copy="codex mcp add hatchlock --url https://hatchlock.tahmid.space/mcp">
+                <img src="/brand/apps/openai.svg" width="30" height="30" alt="" />
+                <span><strong>Codex</strong> Checks when asked</span>
+              </a>
+            </li>
+            <li>
+              <a href="/install/#github">
+                <img src="/brand/apps/github.svg" width="30" height="30" alt="" />
+                <span><strong>GitHub</strong> Checks pull requests</span>
+              </a>
+            </li>
+          </ul>
+          <div class="after" role="status"></div>
+          <p class="terms">
+            Free and open source. <a class="link" href="/install/">Install from a terminal</a>
+          </p>
         </section>
       </div>
 
@@ -255,8 +270,7 @@ cursor-agent --plugin-dir "$PWD/HatchLock"</code></pre>
         <div class="shell">
           <h2>How does 3&nbsp;+&nbsp;1 become 31?</h2>
           <p>
-            A cart stores the item count as text. An agent hides the error with a comment. The cart still joins “3” and
-            “1” instead of adding them.
+            An agent hid the type error with a comment, so the cart joins “3” and “1” as text. Run it, or paste your own code.
           </p>
           <div id="lab" hidden>
             <div class="filebar">
@@ -286,16 +300,11 @@ cursor-agent --plugin-dir "$PWD/HatchLock"</code></pre>
 
       <section class="shell stops">
         <h2>One bad edit, four chances to catch it</h2>
-        <p class="lead">
-          Each check looks only at what is new. Suppressions that were in your code before stay quiet. The messages
-          are real output, shortened, for one line in <code>src/cart.ts</code>.
-        </p>
         <ol>
           <li>
             <div>
               <h3>Before the agent writes the file</h3>
-              <p>The hook reads the edit first. A new suppression never reaches the disk, and the agent gets the reason.</p>
-              <p class="where">Claude Code, Copilot CLI and Cursor</p>
+              <p class="where"><span><img src="/brand/apps/claude-code.svg" width="18" height="18" alt="" />Claude Code</span><span><img src="/brand/apps/copilot.svg" width="18" height="18" alt="" />Copilot CLI</span><span><img src="/brand/apps/cursor.svg" width="18" height="18" alt="" />Cursor plugin</span></p>
             </div>
             <pre><code>[HatchLock Guardrail] Blocked: this edit would hide
 an error in src/cart.ts:
@@ -305,22 +314,16 @@ Fix the code instead.</code></pre>
           <li>
             <div>
               <h3>When the agent says it is done</h3>
-              <p>
-                Shell commands can write files without the edit hook. HatchLock compares the project with the start of the
-                session, then runs your compiler and separates new errors from old ones.
-              </p>
-              <p class="where">Claude Code</p>
+              <p class="where"><span><img src="/brand/apps/claude-code.svg" width="18" height="18" alt="" />Claude Code</span></p>
             </div>
             <pre><code>[HatchLock Turn Check] This session added lines that
-hide an error. The edit check did not see them, for
-example because a shell command wrote them:
+hide an error.
 <mark>src/cart.ts:1:// @ts-ignore</mark></code></pre>
           </li>
           <li>
             <div>
               <h3>Before you commit</h3>
-              <p>Check what is staged from a terminal. No agent is involved, so it covers edits made by hand too.</p>
-              <p class="where">Any terminal with Node 20 and Git</p>
+              <p class="where"><a class="link" href="/install/#terminal">Any terminal</a></p>
             </div>
             <pre><code>$ node HatchLock/mcp/cli.mjs check
 <mark>src/cart.ts:1
@@ -331,30 +334,20 @@ example because a shell command wrote them:
           <li>
             <div>
               <h3>On the pull request</h3>
-              <p>The GitHub Action fails the check and puts a note on the line, so the reviewer sees it in the diff.</p>
-              <p class="where">GitHub Actions</p>
+              <p class="where"><span><img src="/brand/apps/github.svg" width="18" height="18" alt="" />GitHub Actions</span></p>
             </div>
             <pre><code><mark>+ // @ts-ignore</mark>
 + export const count: number = "3";
 
 HatchLock
-This line hides an error. Fix the cause, or add
-"hatchlock-allow: &lt;reason&gt;" to keep it.</code></pre>
+This line hides an error. Fix the cause.</code></pre>
           </li>
         </ol>
       </section>
 
       <section class="langs">
         <div class="shell">
-          <div>
-            <h2>It knows how 17 languages hide errors</h2>
-            <p>
-              These are examples, not the full list.
-              <a class="link" href="https://github.com/tahmidbintaslim/HatchLock/blob/main/tests/suppression-cases.json"
-                >Read every tested case</a
-              >, including lines that look similar and must pass.
-            </p>
-          </div>
+          <h2>It knows how 17 languages hide errors</h2>
           <dl>
             <div><dt>TypeScript, JavaScript</dt><dd>// eslint-disable</dd></div>
             <div><dt>Python</dt><dd># type: ignore</dd></div>
@@ -374,112 +367,95 @@ This line hides an error. Fix the cause, or add
             <div><dt>Terraform</dt><dd># tfsec:ignore:*</dd></div>
             <div><dt>R</dt><dd># nolint</dd></div>
           </dl>
+          <a class="link" href="https://github.com/tahmidbintaslim/HatchLock/blob/main/tests/suppression-cases.json"
+            >See every tested case</a
+          >
         </div>
       </section>
 
       <section class="shell compare" id="compare">
         <h2>How it compares</h2>
-        <p class="lead">
-          Three other open-source tools work on the same problem. Some catch things HatchLock does not. We read their
-          READMEs on 29 December 2026. “Not mentioned” means the README does not say.
-        </p>
-        <div class="rivals" role="group" aria-label="Compare HatchLock with" hidden></div>
-        <div class="scroller" tabindex="0" role="region" aria-label="Comparison table">
-          <table data-show="1">
-            <thead>
-              <tr>
-                <td></td>
-                <th scope="col">HatchLock</th>
-                <th scope="col"><a href="https://github.com/aguschirico/cheatguard">cheatguard</a></th>
-                <th scope="col"><a href="https://github.com/csanborn/agent-guardrails">agent-guardrails</a></th>
-                <th scope="col"><a href="https://github.com/RavenRepo/agent-guard">agent-guard</a></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Languages with suppression rules</th>
-                <td>17, listed above</td>
-                <td>JavaScript, TypeScript</td>
-                <td>JavaScript, TypeScript, Svelte, Python</td>
-                <td>JavaScript, TypeScript, Python</td>
-              </tr>
-              <tr>
-                <th scope="row">Agents it blocks</th>
-                <td>Claude Code, Copilot CLI, Cursor</td>
-                <td>Claude Code</td>
-                <td>Claude Code</td>
-                <td>Claude Code, Codex</td>
-              </tr>
-              <tr>
-                <th scope="row">When it reacts to an edit</th>
-                <td>Before the write</td>
-                <td>Right after the write</td>
-                <td>Before the write</td>
-                <td>Before the write</td>
-              </tr>
-              <tr>
-                <th scope="row">Separates new compiler errors from old ones</th>
-                <td>tsc, cargo, go vet, dotnet, swift</td>
-                <td>tsc, plus ESLint, Biome and oxlint</td>
-                <td class="none">Not mentioned</td>
-                <td class="none">Not mentioned</td>
-              </tr>
-              <tr>
-                <th scope="row">Checks a branch in CI</th>
-                <td>Yes</td>
-                <td>Yes</td>
-                <td class="none">Not mentioned</td>
-                <td>Yes</td>
-              </tr>
-              <tr>
-                <th scope="row">Tests that get skipped</th>
-                <td>Blocks</td>
-                <td>Blocks</td>
-                <td class="none">Not mentioned</td>
-                <td>Blocks</td>
-              </tr>
-              <tr>
-                <th scope="row">Tests deleted or assertions removed</th>
-                <td class="none">No</td>
-                <td>Blocks</td>
-                <td>Reminds the agent when no test changed</td>
-                <td>Blocks</td>
-              </tr>
-              <tr>
-                <th scope="row">Loosened compiler or lint settings</th>
-                <td class="none">No</td>
-                <td>Blocks</td>
-                <td class="none">Not mentioned</td>
-                <td>Blocks</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>--no-verify</code> and force push</th>
-                <td class="none">No</td>
-                <td class="none">Not mentioned</td>
-                <td>Blocks</td>
-                <td>Blocks</td>
-              </tr>
-              <tr>
-                <th scope="row">Needs</th>
-                <td>Bash and jq</td>
-                <td>Node</td>
-                <td>Node 20</td>
-                <td>Python 3.10</td>
-              </tr>
-              <tr class="pick">
-                <th scope="row">Pick it when</th>
-                <td>Your code is in several languages, or you use Cursor</td>
-                <td>You write TypeScript and worry about weakened tests</td>
-                <td>You want simple rules for Git and shell commands too</td>
-                <td>You use Codex, or want proof behind “all tests pass”</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <p class="lead">Some tools catch things HatchLock does not.</p>
+        <table>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col"><img src="/brand/icon.svg" width="34" height="34" alt="" />HatchLock</th>
+              <th scope="col"><a href="https://github.com/aguschirico/cheatguard"><img src="/brand/apps/github.svg" width="34" height="34" alt="" />cheat<wbr />guard</a></th>
+              <th scope="col"><a href="https://github.com/csanborn/agent-guardrails"><img src="/brand/apps/github.svg" width="34" height="34" alt="" />agent-<wbr />guardrails</a></th>
+              <th scope="col"><a href="https://github.com/RavenRepo/agent-guard"><img src="/brand/apps/agent-guard.svg" width="34" height="34" alt="" />agent-<wbr />guard</a></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Languages with rules</th>
+              <td>17</td>
+              <td>2</td>
+              <td>4</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <th scope="row">Agents it blocks</th>
+              <td class="agents"><img src="/brand/apps/claude-code.svg" width="22" height="22" alt="Claude Code" title="Claude Code" /><img src="/brand/apps/copilot.svg" width="22" height="22" alt="Copilot CLI" title="Copilot CLI" /><img src="/brand/apps/cursor.svg" width="22" height="22" alt="Cursor" title="Cursor" /></td>
+              <td class="agents"><img src="/brand/apps/claude-code.svg" width="22" height="22" alt="Claude Code" title="Claude Code" /></td>
+              <td class="agents"><img src="/brand/apps/claude-code.svg" width="22" height="22" alt="Claude Code" title="Claude Code" /></td>
+              <td class="agents"><img src="/brand/apps/claude-code.svg" width="22" height="22" alt="Claude Code" title="Claude Code" /><img src="/brand/apps/openai.svg" width="22" height="22" alt="Codex" title="Codex" /></td>
+            </tr>
+            <tr>
+              <th scope="row">Stops the edit before it is saved</th>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td>Right after</td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Tells new compiler errors from old</th>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Checks a branch in CI</th>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Catches skipped tests</th>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Catches deleted tests</th>
+              <td><i class="no" role="img" aria-label="No"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td>Reminds</td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Catches loosened lint settings</th>
+              <td><i class="no" role="img" aria-label="No"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+            <tr>
+              <th scope="row">Stops <code>--no-verify</code> and force push</th>
+              <td><i class="no" role="img" aria-label="No"></i></td>
+              <td><i class="unsaid" role="img" aria-label="Not mentioned"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+              <td><i class="yes" role="img" aria-label="Yes"></i></td>
+            </tr>
+          </tbody>
+        </table>
         <p class="note">
-          Something wrong or out of date?
-          <a class="link" href="https://github.com/tahmidbintaslim/HatchLock/issues">Tell us in an issue</a> and we will
-          fix it.
+          <span><i class="unsaid"></i>The README does not say</span>
+          From each project’s README, 29 December 2026.
+          <a class="link" href="https://github.com/tahmidbintaslim/HatchLock/issues">Report a mistake</a>
         </p>
       </section>
 
@@ -488,49 +464,30 @@ This line hides an error. Fix the cause, or add
           <h2>Before you install</h2>
           <div>
             <details name="faq">
-              <summary>My linter already bans these comments. Do I need this?</summary>
+              <summary>Does my code leave my machine?</summary>
               <p>
-                Maybe not. If your linter fails on every suppression and the agent runs it, you are covered for that
-                language. HatchLock helps when old suppressions make such a rule too noisy, when you use several
-                languages, or when you want the edit stopped before it is written.
+                Not with the Claude Code plugin, the terminal command or the GitHub Action. The hosted checker, used by Cursor,
+                Claude, Codex and this page, receives only the text you send it. <a class="link" href="/privacy.html">Privacy</a>
               </p>
             </details>
             <details name="faq">
-              <summary>Which coding agents does it work with?</summary>
+              <summary>Which tools are tested?</summary>
               <p>
-                Claude Code gets every check. Copilot CLI gets the edit block and compiler checks. The Cursor hook
-                follows Cursor’s documented format and passes our offline test, but we have not run it in a live Cursor
-                session yet. The same goes for Grok Build, Devin, Junie and Antigravity.
-                <a class="link" href="https://github.com/tahmidbintaslim/HatchLock#works-with">See all install commands</a>.
+                The Claude Code install and checks are tested. The Cursor plugin passes our offline test, but has not run
+                in a live Cursor session yet.
               </p>
             </details>
             <details name="faq">
               <summary>What can it miss?</summary>
               <p>
-                It matches text, so an unusual pattern or a type hidden behind another file can get through. A clear
-                result does not mean the code is right. Keep your compiler, linter and tests.
-                <a class="link" href="/docs/#limits">Read the limits</a>.
+                It matches text, so an unusual pattern can get through. Keep your compiler, linter and tests.
+                <a class="link" href="/docs/#limits">Read the limits</a>
               </p>
             </details>
             <details name="faq">
-              <summary>What if a suppression is the right choice?</summary>
+              <summary>What if hiding the error is the right choice?</summary>
               <p>
-                Put <code>hatchlock-allow:</code> and a reason on the same line. To stop agents from using that
-                themselves, start them with <code>HATCHLOCK_ALLOW_INLINE=0</code>.
-              </p>
-            </details>
-            <details name="faq">
-              <summary>Does my code leave my machine?</summary>
-              <p>
-                Not with the plugin, the terminal command or the GitHub Action. The hosted checker and the box on this
-                page receive the text you send them and nothing else. <a class="link" href="/privacy.html">Privacy</a>.
-              </p>
-            </details>
-            <details name="faq">
-              <summary>Will it slow the agent down?</summary>
-              <p>
-                The check before each write is a text search. The compiler runs once at the end of a turn, only for
-                languages with changed files, and makes the agent continue at most once.
+                Put <code>hatchlock-allow:</code> and a reason on the same line.
               </p>
             </details>
           </div>
@@ -542,7 +499,7 @@ This line hides an error. Fix the cause, or add
         <div class="end">
           <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
           <nav aria-label="Footer">
-            <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+            <a href="/install/">Install</a><a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
             ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a
             ><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
           </nav>

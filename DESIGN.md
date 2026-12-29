@@ -26,7 +26,9 @@ typography:
 
 # HatchLock web design
 
-The homepage answers a developer’s first question with a concrete edit. A comment hides a type error, a shopping cart displays 31, and removing the comment reveals what needs fixing. Keep the same example in the quickstart, live demo and walkthrough. Visitors can also check their own lines there. The comparison table names other tools, dates the check, and includes the rows where HatchLock loses.
+The homepage answers a developer’s first question with a concrete edit. A comment hides a type error, a shopping cart displays 31, and removing the comment reveals what needs fixing. Keep the same example in the quickstart, live demo and walkthrough. Visitors can also check their own lines there. The comparison table shows each tool’s name and icon, dates the check, and includes the rows where HatchLock loses. On phones each question takes its own line above the four answers; the table never scrolls sideways.
+
+The opening offers one link per app, with its icon and whether it blocks edits or checks on request. Terminal commands live on `/install/`, not on the homepage.
 
 ## Identity
 

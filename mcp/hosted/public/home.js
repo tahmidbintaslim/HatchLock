@@ -53,12 +53,15 @@ choose($(".feed"), sheets.map(([label]) => label), async (i, byUser) => {
   }
 });
 
-const ways = [...document.querySelectorAll(".way")];
-choose($(".tabs"), ways.map((way) => way.dataset.tab), (i) =>
-  ways.forEach((way, j) => (way.hidden = i !== j)),
-);
-for (const way of ways) copyButton($("code", way), way);
-
-const table = $(".compare table");
-const names = [...table.querySelectorAll("thead a")].map((a) => a.textContent);
-choose($(".rivals"), names, (i) => (table.dataset.show = i + 1));
+// App links open another program. A page can't tell if that worked, so show the manual way too.
+const after = $(".after");
+for (const link of document.querySelectorAll(".apps [data-copy]")) {
+  link.addEventListener("click", () => {
+    const code = document.createElement("code");
+    code.textContent = link.dataset.copy;
+    const row = document.createElement("div");
+    row.append(code);
+    copyButton(code, row);
+    after.replaceChildren(link.dataset.then, row);
+  });
+}

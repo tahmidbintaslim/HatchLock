@@ -146,7 +146,7 @@ test("every guide is in the sidebar and legacy setup links still resolve", () =>
   for (const id of ["connect", "connection-test", "claude", "cursor", "cline", "plugin", "api", "auth"]) {
     assert.ok(guides.includes(id), id);
   }
-  for (const file of ["index.html", "hosted-demo/index.html", "contact/index.html", "privacy.html", "llms.txt"]) {
+  for (const file of ["index.html", "hosted-demo/index.html", "contact/index.html", "install/index.html", "privacy.html", "llms.txt"]) {
     const source = readFileSync(new URL("./public/" + file, import.meta.url), "utf8");
     for (const [, id] of source.matchAll(/\/docs\/#([\w-]+)/g)) {
       assert.ok(guides.includes(id), file + " links to unknown guide " + id);
@@ -219,5 +219,25 @@ test("the homepage and standalone demo expose the controls used by the live chec
     assert.match(page, /src="\/review.js"/);
     assert.match(page, /id="state" role="status"/);
     assert.match(page, /href="\/privacy.html"/);
+  }
+});
+
+test("install links decode to this repository and the hosted checker", () => {
+  const page = readFileSync(new URL("./public/index.html", import.meta.url), "utf8");
+  const apps = page.split('class="apps"')[1].split("</ul>")[0];
+  const links = [...apps.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&"), "https://hatchlock.tahmid.space"));
+  const [claudeCode, vscode, cursor, claude, codex, github] = links;
+  const mcp = "https://hatchlock.tahmid.space/mcp";
+  assert.equal(links.length, 6);
+  assert.equal(claudeCode.searchParams.get("q"), "/plugin install hatchlock --marketplace tahmidbintaslim/HatchLock");
+  assert.equal(vscode.protocol + vscode.pathname, "vscode:mcp/install");
+  assert.deepEqual(JSON.parse(decodeURIComponent(vscode.search.slice(1))), { name: "hatchlock", type: "http", url: mcp });
+  assert.deepEqual(JSON.parse(atob(cursor.searchParams.get("config"))), { url: mcp });
+  assert.equal(claude.searchParams.get("connectorUrl"), mcp);
+  assert.match(codex.searchParams.get("prompt"), /codex mcp add hatchlock --url https:\/\/hatchlock\.tahmid\.space\/mcp/);
+  const install = readFileSync(new URL("./public/install/index.html", import.meta.url), "utf8");
+  assert.ok(install.includes('id="' + github.hash.slice(1) + '"'));
+  for (const [, icon] of (page + install).matchAll(/src="(\/brand\/apps\/[^"]+)"/g)) {
+    assert.ok(readFileSync(new URL("./public" + icon, import.meta.url)).length, icon);
   }
 });

@@ -72,7 +72,7 @@ The published npm package 1.3.1 can miss a second copy even with the full before
 
 Available from this source checkout. The published 1.3.1 package and hosted snippet checker do not include this tool.
 
-Ask the agent to “Review staged changes in this repository, show new suppressions by file and line, and flag exceptions for human review.” The local MCP server supports `review_staged` with an optional absolute `project_dir`. You can also run the same check from your project with Node 20+ and recent Git supporting `--no-lazy-fetch`.
+Ask the agent to “Review staged changes in this repository, show new suppressions by file and line, and flag exceptions for human review.” The local MCP server supports `review_staged` with an optional absolute `project_dir`. You can also run the same check from your project with Node 20+ and Git. To compare a whole branch, see [Check a branch or pull request](../README.md#check-a-branch-or-pull-request).
 
 ```sh
 node /absolute/path/to/HatchLock/mcp/review.mjs
@@ -84,7 +84,7 @@ node /absolute/path/to/HatchLock/mcp/review.mjs
 
 Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding deleted, unstaged and untracked changes. It skips unsupported file types, symlinks and submodules. An exact Git rename keeps existing suppressions when the extension and rules stay the same. Renaming a declaration file to a checked source file triggers a fresh scan. A move with edits or a whitespace change can still surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
 
-The first 50 locations are shown with the full count. Limits are 100 supported files, 1 MiB per Git output, 16 MiB across blobs and a 15-second budget for Git operations. Invalid UTF-8, binary content in supported files and conflicts can make the review incomplete. The scan uses patterns and can match examples in strings or comments.
+The first 50 locations are shown with the full count. Limits are 2,000 supported files, 1 MiB per Git output, 16 MiB across blobs and a 15-second budget for Git operations (60 seconds for a branch). Invalid UTF-8, binary content in supported files and conflicts can make the review incomplete. The scan uses patterns and can match examples in strings or comments.
 
 ## Install
 
@@ -92,7 +92,7 @@ Requires Node.js 20+, `bash` and `jq`.
 
 ### Generate tested settings for a source checkout
 
-To use all seven tools in Cursor, Claude Desktop or the Cline extension, start in a trusted HatchLock checkout with recent Git supporting `--no-lazy-fetch`. Run these commands from the repository root.
+To use all seven tools in Cursor, Claude Desktop or the Cline extension, start in a trusted HatchLock checkout with Git. Run these commands from the repository root.
 
 ```sh
 npm ci --prefix mcp --include=dev

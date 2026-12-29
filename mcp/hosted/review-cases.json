@@ -43,9 +43,9 @@
   ],
   "negative": [
     {
-      "description": "Unsupported language",
-      "prompt": "Ask HatchLock to check script.lua. Proposed snippet: -- nolint",
-      "input": {"filename":"script.lua","proposed":"-- nolint"},
+      "description": "Unsupported file type",
+      "prompt": "Ask HatchLock to check notes.txt. Proposed snippet: nolint",
+      "input": {"filename":"notes.txt","proposed":"nolint"},
       "result": {"status":"unsupported","count":0,"lines":[]}
     },
     {

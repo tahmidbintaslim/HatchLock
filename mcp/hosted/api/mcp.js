@@ -15,7 +15,7 @@ function createServer() {
 
   server.registerTool("check_suppressions", {
     title: suppressionCheckTitle,
-    description: "Compare explicitly supplied code snippets and report line numbers for newly introduced type-checker and linter suppression patterns. Pass a filename only to select the language. Supports JS, TS, Vue, Python, PHP, Rust, and Go. Send only the relevant snippet without credentials or secrets.",
+    description: "Compare explicitly supplied code snippets and report line numbers for newly introduced type-checker and linter suppression patterns. Pass a filename only to select the language. Supports JavaScript, TypeScript, Vue, Svelte, Astro, Python, PHP, Rust, Go, Java, Kotlin, C#, Swift, Ruby, Dart, Shell, C, C++, Elixir, Lua, Terraform and R. Send only the relevant snippet without credentials or secrets.",
     inputSchema: {
       filename: z.string().trim().min(1).max(128).regex(/^[^/\\\u0000-\u001f\u007f]+$/u).describe("Filename only, such as sample.ts. This selects rules without opening a file."),
       proposed: codeSnippet.describe("The explicitly supplied proposed code snippet."),

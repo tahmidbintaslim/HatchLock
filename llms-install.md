@@ -41,7 +41,7 @@ If the local `as any` example returns `blocked: false`, stop and check that Bash
 
 ## Optional local source setup for the Cline extension
 
-For staged review, use this option instead of npm 1.3.1 or hosted MCP. From the root of a trusted HatchLock checkout with Node 20+, Bash, jq and recent Git with `--no-lazy-fetch`, run the following.
+For staged review, use this option instead of npm 1.3.1 or hosted MCP. From the root of a trusted HatchLock checkout with Node 20+, Bash, jq and Git, run the following.
 
 ```sh
 npm ci --prefix mcp --include=dev

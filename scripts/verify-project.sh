@@ -37,17 +37,21 @@ changed_paths() {
     git ls-files --others --exclude-standard
 }
 CHANGED=$(changed_paths | sort -u) || exit 0
-[[ -n "$CHANGED" ]] || finish unchanged
+
+# The session's baseline, if one was recorded and the user has not turned it off.
+BASE="" HIDDEN=""
+if [[ "${HATCHLOCK_BASELINE:-1}" != 0 ]]; then
+  file=$(hl_baseline_file "$(hl_session_id)")
+  [[ -n "$file" ]] && HIDDEN=$(hl_session_suppressions "$file")
+fi
+[[ -n "$CHANGED" || -n "$HIDDEN" ]] || finish unchanged
 
 OUT=$(mktemp -d) || exit 0
 trap 'rm -rf "$OUT"' EXIT
 hl_checks "$OUT"
-(( HL_N )) || finish no_checker
+(( HL_N )) || [[ -n "$HIDDEN" ]] || finish no_checker
 
-# The session's baseline, if one was recorded and the user has not turned it off.
-BASE=""
 if [[ "${HATCHLOCK_BASELINE:-1}" != 0 ]]; then
-  file=$(hl_baseline_file "$(hl_session_id)")
   [[ -n "$file" && -f "$file" ]] && BASE=$(jq -ce 'select(.version == 1) | .checkers' "$file" 2>/dev/null)
 fi
 
@@ -73,7 +77,17 @@ for ((n = 1; n <= HL_N; n++)); do
   [[ -z "$new_text" ]] || REPORT+="== $label =="$'\n'"$new_text"$'\n'
 done
 
-[[ -z "$REPORT" ]] && finish passed
+if [[ -n "$HIDDEN" ]]; then
+  {
+    echo "[HatchLock Turn Check] This session added lines that hide an error. The edit check did not see them, for example because a shell command wrote them:"
+    head -n 20 <<<"$HIDDEN" | cut -c1-300
+    echo "Fix the code instead. Only add \"hatchlock-allow: <reason>\" on a line if the user explicitly asked for it."
+  } >&2
+fi
+if [[ -z "$REPORT" ]]; then
+  [[ -z "$HIDDEN" ]] || exit 2
+  finish passed
+fi
 
 plural() { if (( $1 == 1 )); then printf '1 %s' "$2"; else printf '%s %ss' "$1" "$2"; fi; }
 FEEDBACK=$(head -n 40 <<<"$REPORT" | head -c 7400)

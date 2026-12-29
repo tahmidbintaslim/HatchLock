@@ -463,3 +463,46 @@ test('direct any aliases are reported by local snippets and staged review', asyn
   const review = await call('review_staged', { project_dir: cwd });
   assert.deepEqual(review.data.findings, [2, 4].map(line => ({ path: 'user.ts', line, kind: 'suppression' })));
 });
+
+test('the command checks staged changes and branches, and says what it found', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-cli-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { cwd });
+  const bin = install ? [join(install, 'node_modules', '.bin', 'hatchlock')] : [process.execPath, join(here, 'index.mjs')];
+  const run = (args, env = {}) => spawnSync(bin[0], [...bin.slice(1), ...args], { cwd, encoding: 'utf8', timeout: 20000, env: { ...process.env, GITHUB_ACTIONS: '', ...env } });
+  const { version } = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
+
+  assert.equal(run(['--version']).stdout.trim(), version);
+  assert.match(run(['--help']).stdout, /check --base main/);
+  assert.equal(run(['check']).status, 2, 'not a repository');
+  assert.equal(run(['check', '--nope']).status, 2);
+
+  git('init', '-q', '-b', 'main');
+  writeFileSync(join(cwd, 'a.ts'), '// @ts-ignore legacy\n');
+  git('add', '.'); git('commit', '-qm', 'base');
+  assert.equal(run(['check']).status, 0);
+  git('switch', '-qc', 'work');
+  writeFileSync(join(cwd, 'a.ts'), '// @ts-ignore legacy\nconst user = raw as any;\n');
+  writeFileSync(join(cwd, 'b.go'), '// nolint hatchlock-allow: generated\n');
+  git('add', '.');
+  const staged = run(['check']);
+  assert.equal(staged.status, 1);
+  assert.match(staged.stdout, /a\.ts:2\n {2}const user = raw as any;/);
+  assert.match(staged.stdout, /b\.go:1\n {2}allowed: /);
+  assert.doesNotMatch(staged.stdout, /legacy|::error/);
+  git('commit', '-qm', 'work');
+  assert.equal(run(['check']).status, 0, 'nothing is staged now');
+  const ci = run(['check', '--base', 'main'], { GITHUB_ACTIONS: 'true' });
+  assert.equal(ci.status, 1);
+  assert.match(ci.stdout, /::error file=a\.ts,line=2,/);
+  assert.match(ci.stdout, /::notice file=b\.go,line=1,/);
+  assert.deepEqual(JSON.parse(run(['check', '--base=main', '--json']).stdout).findings, [
+    { path: 'a.ts', line: 2, kind: 'suppression' }, { path: 'b.go', line: 1, kind: 'exception' },
+  ]);
+  assert.equal(run(['check', '--base', 'missing']).status, 2);
+  assert.equal(run(['check', '--base=--output=/tmp/x']).status, 2);
+  writeFileSync(join(cwd, 'a.ts'), '// @ts-ignore legacy\n');
+  git('commit', '-qam', 'fix');
+  assert.equal(run(['check', '--base', 'main']).status, 0, 'an exception with a reason passes');
+  assert.equal(run(['check', '--base', 'main', '--strict']).status, 1);
+});

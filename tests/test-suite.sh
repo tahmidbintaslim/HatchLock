@@ -109,6 +109,17 @@ pre 2 "# pyright: ignore blocked"                "$(edit_json "$TMP_DIR/a.py" 'x
 pre 0 "Python any() call allowed"                "$(edit_json "$TMP_DIR/a.py" 'd = {"k": any(vals)}')"
 pre 0 "'as any other' prose allowed"             "$(edit_json "$TMP_DIR/a.ts" '// use this as any other iterable')"
 pre 0 ".d.ts declarations skipped"               "$(write_json "$TMP_DIR/x.d.ts" 'declare const x: any;')"
+# Every rule, in the bash hook. mcp/hosted/mcp.test.js runs the same file.
+for want in flagged clean; do
+  while IFS= read -r case; do
+    ret=0
+    jq -c '{tool_input:{file_path:("/nonexistent/" + .file),new_string:.text}}' <<<"$case" | ./scripts/guard-escape-hatches.sh 2>/dev/null || ret=$?
+    [[ "$want:$ret" == flagged:2 || "$want:$ret" == clean:0 ]] || fail "rule case should be $want, got exit $ret: $case"
+  done < <(jq -c ".${want}[]" tests/suppression-cases.json)
+done
+echo "  [PASS] $(jq '[.[][]] | length' tests/suppression-cases.json) shared rule cases"
+pre 2 "Tab-indented any on its own line blocked" "$(edit_json "$TMP_DIR/a.ts" $'\tlet\tx:\n\t\tany = 1;')"
+grep -q '^2:' "$TMP_DIR/stderr" || fail "Report the line that holds any"
 
 # PostToolUse per-file check
 post 0 "Clean TS file passes"         "$TMP_DIR/clean.ts"
@@ -241,9 +252,47 @@ printf '#!/usr/bin/env bash\necho "// edited" >> a.ts\ncat tsc-out\n[[ ! -s tsc-
   || fail "A dropped baseline must not be left behind"
 echo "  [PASS] A baseline taken while files changed is dropped"
 unset CLAUDE_PLUGIN_DATA
+# Code written by a shell command never reaches the edit hook. The end-of-turn check reads the project instead.
+SREPO="$TMP_DIR/shell repo"; mkdir -p "$SREPO/sub"
+sgit() { git -C "$SREPO" -c user.name=Test -c user.email=test@example.invalid "$@"; }
+sgit init -q; printf 'x = f()  # type: ignore\n' >"$SREPO/old.py"; sgit add .; sgit commit -qm base
+printf '// @ts-ignore mine\n' >"$SREPO/dirty.ts"
+(export BREPO="$SREPO"; capture '{"session_id":"h1"}' >/dev/null)
+[[ "$(sgit status --porcelain)" == '?? dirty.ts' ]] || fail "A snapshot must not touch the project"
+CLAUDE_PROJECT_DIR="$SREPO" stop 0 "Nothing added since the session started" '{"session_id":"h1"}'
+printf 'let ok = 1;\n// @ts-ignore\n' >"$SREPO/sub/নতুন file.ts"
+printf 'y = 1\nx = f()  # type: ignore\n' >"$SREPO/old.py"
+printf '// @ts-ignore hatchlock-allow: vendor types\n' >"$SREPO/kept.ts"
+CLAUDE_PROJECT_DIR="$SREPO" stop 2 "A suppression written by a shell command is reported" '{"session_id":"h1"}'
+grep -qF 'sub/নতুন file.ts:2:// @ts-ignore' "$TMP_DIR/stderr" || fail "Name the file and line"
+! grep -qE 'dirty|old\.py|kept' "$TMP_DIR/stderr" || fail "Lines from before the session, or allowed ones, are not reported"
+sgit add .; sgit commit -qm work
+CLAUDE_PROJECT_DIR="$SREPO" stop 2 "Committing it does not hide it" '{"session_id":"h1"}'
+CLAUDE_PROJECT_DIR="$SREPO" stop 0 "No snapshot: nothing is guessed" '{"session_id":"h2"}'
+sgit update-ref refs/remotes/origin/main HEAD
+CLAUDE_PROJECT_DIR="$SREPO" stop 0 "Commits that are on a remote are not this session's" '{"session_id":"h1"}'
+
 jq -e '.hooks.SessionStart[0] | .matcher == "startup" and (.hooks[0].command | test("baseline.sh\" capture$")) and .hooks[0].async == true' \
   hooks/hooks.json >/dev/null || fail "SessionStart must capture the baseline in the background"
 echo "  [PASS] SessionStart hook captures the baseline asynchronously"
+
+# The GitHub Action, run the way actions/checkout leaves a pull request: one commit deep, on the merge commit.
+AREPO="$TMP_DIR/action"; mkdir -p "$AREPO"
+agit() { git -C "$AREPO" -c user.name=Test -c user.email=test@example.invalid "$@"; }
+agit init -q -b main; printf '// @ts-ignore old\n' >"$AREPO/a.ts"; agit add .; agit commit -qm base
+agit switch -qc work; printf 'x = f()  # noqa\n' >"$AREPO/b.py"; agit add .; agit commit -qm work
+agit switch -q main; printf 'main moved\n' >"$AREPO/c.txt"; agit add .; agit commit -qm main
+agit merge -q --no-ff -m merge work
+git clone -q --depth 1 "file://$AREPO" "$TMP_DIR/checkout"
+sed -n '/^      run: |$/,$p' action.yml | sed '1d; s/^        //' >"$TMP_DIR/action.sh"
+RC=0
+OUT=$(cd "$TMP_DIR/checkout" && BASE="" STRICT=false GITHUB_ACTIONS=true GITHUB_ACTION_PATH="$OLDPWD" bash "$TMP_DIR/action.sh" 2>&1) || RC=$?
+[[ $RC -eq 1 && "$OUT" == *"::error file=b.py,line=1,"* && "$OUT" != *a.ts* ]] || fail "The action must fail on what the pull request adds, and only that: $RC $OUT"
+echo "  [PASS] GitHub Action finds what a pull request adds from a one-commit checkout"
+NOJQ=$(jq -r '.hooks.SessionStart[1].hooks[0].command' hooks/hooks.json)
+[[ -z "$(bash -c "$NOJQ")" ]] || fail "No warning when jq is installed"
+PATH=/nonexistent "$(command -v bash)" -c "$NOJQ" | jq -e '.systemMessage | test("needs jq")' >/dev/null || fail "Tell the user when jq is missing"
+echo "  [PASS] A session without jq starts with a warning"
 
 # Run the command entries Copilot loads, from outside both the repo and plugin.
 COPILOT_PLUGIN="$TMP_DIR/plugin with spaces"

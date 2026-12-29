@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { POST } from "./api/mcp.js";
+import { checkSuppressions } from "./suppressions.js";
 
 const endpoint = process.env.HATCHLOCK_MCP_TEST_URL;
 const url = endpoint ?? "https://example.test/mcp";
@@ -16,6 +17,16 @@ function request(method, params, extras = {}) {
   };
   return endpoint ? fetch(url, options) : POST(new Request(url, options));
 }
+
+// tests/test-suite.sh runs the same file through the bash hook.
+test("every shared rule case gives the expected result", () => {
+  const rules = JSON.parse(readFileSync(new URL("../../tests/suppression-cases.json", import.meta.url)));
+  for (const [list, status] of [["flagged", "found"], ["clean", "clear"]]) {
+    for (const { file, text } of rules[list]) {
+      assert.equal(checkSuppressions({ filename: file, proposed: text }).status, status, `${file}: ${text}`);
+    }
+  }
+});
 
 test("initializes and advertises only a bounded, read-only checker", async () => {
   const init = await request("initialize", {

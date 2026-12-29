@@ -38,7 +38,7 @@ npx -y hatchlock-mcp@1.3.1 </dev/null
 
 The local configuration runs npx with `--offline` so Cursor can start the server even if its subprocess cannot reach npm. If npm reports a cache miss, repeat the download and verify the npm cache location. Run this from the consuming project, outside HatchLock’s own `mcp/` package directory.
 
-**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git with `--no-lazy-fetch` support. From the checkout root, install dependencies and generate settings for this machine.
+**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git. From the checkout root, install dependencies and generate settings for this machine.
 
 ```sh
 npm ci --prefix mcp --include=dev

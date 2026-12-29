@@ -25,7 +25,8 @@ export const samples = [
 export async function check(filename, proposed, id, send = fetch) {
   const response = await send("/mcp", {
     method: "POST",
-    credentials: "omit",
+    // Previews sit behind Vercel's login cookie; the live site never sends one.
+    credentials: globalThis.location?.hostname.endsWith(".vercel.app") ? "same-origin" : "omit",
     redirect: "error",
     signal: AbortSignal.timeout(20000),
     headers: {

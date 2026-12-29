@@ -164,6 +164,24 @@ test("the checker accepts its own origin and refuses others", async () => {
   assert.equal((await send("https://other.example")).status, 403);
 });
 
+test("the checker sends cookies only on preview deployments", async () => {
+  const credentials = async (hostname) => {
+    globalThis.location = { hostname };
+    let sent;
+    try {
+      await check("a.ts", "let a = 1;", 1, (_, options) => {
+        sent = options.credentials;
+        return POST(new Request("https://hatchlock.tahmid.space/mcp", options));
+      });
+    } finally {
+      delete globalThis.location;
+    }
+    return sent;
+  };
+  assert.equal(await credentials("hatchlock.tahmid.space"), "omit");
+  assert.equal(await credentials("hatchlock-mcp.vercel.app"), "same-origin");
+});
+
 test("own-code results name every line, a capped list and an unknown file type", async () => {
   const lines = async (filename, source) => verdict(await check(filename, source, 9, (_, options) =>
     POST(new Request("https://hatchlock.tahmid.space/mcp", options))));

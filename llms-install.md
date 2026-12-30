@@ -15,7 +15,7 @@ Use the local server to check code on your machine and run project tools. You ne
 With Cline CLI, run this command and confirm the displayed settings.
 
 ```sh
-cline mcp install hatchlock -- npx -y hatchlock-mcp@1.3.1
+cline mcp install hatchlock -- npx -y hatchlock@1.4.0
 ```
 
 In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Merge only the `hatchlock` entry into the existing `mcpServers` object. For a new settings file use the full example.
@@ -25,7 +25,7 @@ In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Mer
   "mcpServers": {
     "hatchlock": {
       "command": "npx",
-      "args": ["-y", "hatchlock-mcp@1.3.1"],
+      "args": ["-y", "hatchlock@1.4.0"],
       "disabled": false,
       "autoApprove": []
     }
@@ -33,15 +33,15 @@ In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Mer
 }
 ```
 
-Restart the server and verify that version 1.3.1 lists four tools — `check_suppressions`, `verify_file`, `verify_project` and `doctor`.
+Restart the server and verify that version 1.4.0 lists seven tools, including `check_suppressions`, `review_staged` and `doctor`.
 
 Ask Cline to call `check_suppressions` twice with `path` set to `example.ts`. Use `const x = data as any;` for `new_text` first and expect `blocked: true`. Then try `const x: number = 3;` and expect `blocked: false`. Run `doctor` to see which local compilers and language servers are available.
 
-If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
+If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. Restart the MCP server and repeat both examples before relying on the results.
 
 ## Optional local source setup for the Cline extension
 
-For staged review, use this option instead of npm 1.3.1 or hosted MCP. From the root of a trusted HatchLock checkout with Node 20+, Bash, jq and Git, run the following.
+To run unreleased changes, use this option instead of npm. From the root of a trusted HatchLock checkout with Node 20+, Bash, jq and Git, run the following.
 
 ```sh
 npm ci --prefix mcp --include=dev

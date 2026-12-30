@@ -26,26 +26,26 @@ The plugin supplies six skills, a project rule and a Write hook. It needs Bash a
 
 ## Connect one MCP server
 
-Choose [hosted snippets](hosted.json), [local npm](local.json) or [local source with staged review](source.json). All three use the name `hatchlock`. In the project’s `.cursor/mcp.json`, merge just the selected entry into `mcpServers`. Preserve other servers and review any existing HatchLock entry before changing it.
+Choose [hosted snippets](hosted.json), [local npm](local.json) or [local source](source.json). All three use the name `hatchlock`. In the project’s `.cursor/mcp.json`, merge just the selected entry into `mcpServers`. Preserve other servers and review any existing HatchLock entry before changing it.
 
 **Hosted** sends the filename and snippets you provide to `https://hatchlock.tahmid.space/mcp`. Use synthetic examples. No package or token is needed.
 
 **Local npm** runs the pinned npm package on your machine. Install Node.js 20+, Bash and jq. From a trusted project directory, download the package and dependencies once using the same user and npm cache as Cursor.
 
 ```sh
-npx -y hatchlock-mcp@1.3.1 </dev/null
+npx -y hatchlock@1.4.0 </dev/null
 ```
 
 The local configuration runs npx with `--offline` so Cursor can start the server even if its subprocess cannot reach npm. If npm reports a cache miss, repeat the download and verify the npm cache location. Run this from the consuming project, outside HatchLock’s own `mcp/` package directory.
 
-**Local source** adds `review_staged` for a pre-commit check, including changes made from a shell. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git. From the checkout root, install dependencies and generate settings for this machine.
+**Local source** runs the same tools from a checkout, including unreleased changes. Use a trusted HatchLock checkout, Node.js 20+, Bash, jq and Git. From the checkout root, install dependencies and generate settings for this machine.
 
 ```sh
 npm ci --prefix mcp --include=dev
 node mcp/setup.mjs
 ```
 
-The second command starts the local server in a temporary project. It calls all five tools, including a check of a clean shell file and a staged change before and after a fix. When those checks pass, it prints JSON with absolute paths for Node and HatchLock. Merge only the `hatchlock` entry into your project’s `.cursor/mcp.json`. Do not redirect output over your settings. The command leaves editor settings untouched.
+The second command starts the local server in a temporary project. It calls five of the tools, including a check of a clean shell file and a staged change before and after a fix. When those checks pass, it prints JSON with absolute paths for Node and HatchLock. Merge only the `hatchlock` entry into your project’s `.cursor/mcp.json`. Do not redirect output over your settings. The command leaves editor settings untouched.
 
 For manual setup use [source.json](source.json) and replace the placeholder with the absolute path to `mcp/index.mjs`. Keep machine-specific paths out of shared commits. Restart the server after changing the checkout. Check the connection in Cursor too, since it may have a different PATH.
 
@@ -61,22 +61,22 @@ cursor-agent mcp list-tools hatchlock
 | Setup | Expected tools | Try `check_suppressions` on `example.ts` |
 | --- | --- | --- |
 | Hosted | `check_suppressions` | Set `filename` and use `// @ts-ignore` as `proposed`. Expect one finding on line 1. |
-| Local npm 1.3.1 | `check_suppressions`, `doctor`, `verify_file`, `verify_project` | Set `path` and use `const x = data as any;` as `new_text`. Expect `blocked: true`. |
-| Local source | The four local tools plus `review_staged (project_dir)` | Use the same arguments and result as local npm. |
+| Local npm 1.4.0 | `capture_baseline`, `check_suppressions`, `compare_baseline`, `doctor`, `review_staged (project_dir)`, `verify_file`, `verify_project` | Set `path` and use `const x = data as any;` as `new_text`. Expect `blocked: true`. |
+| Local source | The same seven tools as local npm | Use the same arguments and result as local npm. |
 
 Repeat with `const x: number = 3;` to get zero findings or `blocked: false`. The optional baseline is `original` on hosted and `old_text` locally.
 
-With local source, also check `status`. Expect `blocked` then `clear`. Repeat the first example with `example.d.ts` and expect `unsupported`. That file was skipped. The published npm 1.3.1 tool lacks this status field.
+With either local setup, also check `status`. Expect `blocked` then `clear`. Repeat the first example with `example.d.ts` and expect `unsupported`. That file was skipped.
 
-If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. The published 1.3.1 package can list tools even when it cannot run checks. Restart the MCP server and repeat both examples before relying on the results.
+If the local `as any` example returns `blocked: false`, stop and check that Bash and `jq` are on the editor’s PATH. Restart the MCP server and repeat both examples before relying on the results.
 
 ## Confirm that a file check ran
 
-With the local source connection, ask Cursor to call `verify_file` on a missing file in a disposable project. Expect `status: missing`. Check an existing TypeScript file and expect `no_checker` because TypeScript needs a project check. Neither result confirms a successful check, even though the compatibility field `passed` is true. Only `status: passed` confirms success. [Read the local status guide](../../mcp/README.md#did-the-file-check-run).
+With either local connection, ask Cursor to call `verify_file` on a missing file in a disposable project. Expect `status: missing`. Check an existing TypeScript file and expect `no_checker` because TypeScript needs a project check. Neither result confirms a successful check, even though the compatibility field `passed` is true. Only `status: passed` confirms success. [Read the local status guide](../../mcp/README.md#did-the-file-check-run).
 
 ## Review staged changes
 
-Only the source connection includes this tool. In a disposable Git repository, create a small staged change and leave a different version on disk.
+Both local connections include this tool. In a disposable Git repository, create a small staged change and leave a different version on disk.
 
 ```sh
 cd "$(mktemp -d)" || exit 1
@@ -88,7 +88,7 @@ printf '%s\n' 'const x: number = 3;' > sample.ts
 git diff --cached
 ```
 
-Open that demo repository in Cursor with the source connection enabled. Use this prompt.
+Open that demo repository in Cursor with a local connection enabled. Use this prompt.
 
 > Call HatchLock’s `review_staged` with the absolute path to this repository as `project_dir`. Report checked and skipped files and findings by path and line. Leave the files and index untouched.
 

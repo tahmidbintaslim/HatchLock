@@ -126,11 +126,11 @@ This setting applies to edits that go through the local hook. Shell commands and
 
 ### Check a branch or pull request
 
-The same rules run without an agent. From a checkout of this repository, with Node 20+ and Git:
+The same rules run without an agent. From your project, with Node 20+ and Git:
 
 ```bash
-node /path/to/HatchLock/mcp/cli.mjs check               # staged changes
-node /path/to/HatchLock/mcp/cli.mjs check --base main   # everything this branch added
+npx hatchlock check               # staged changes
+npx hatchlock check --base main   # everything this branch added
 ```
 
 It prints each new line that hides an error and exits 1. Lines that were already there do not count. Lines with a `hatchlock-allow` reason are listed and pass, unless you add `--strict`. It reads Git objects only: no compilers, no network.
@@ -150,8 +150,6 @@ jobs:
           fetch-depth: 2
       - uses: tahmidbintaslim/HatchLock@main
 ```
-
-`npx hatchlock-mcp check` works from the first npm release after 1.3.1.
 
 ### What the hooks run
 
@@ -262,7 +260,7 @@ Organizations that set `allowManagedHooksOnly` in managed settings disable plugi
 | **Google Antigravity** | Build with `./scripts/build-antigravity.sh`, then `agy plugin install dist/antigravity/hatchlock` | Blocking before writes, end-of-turn check, skills |
 | **ChatGPT / Codex** | OpenAI plugin directory (skills only) | Skills as guidance |
 | **Cline** | [Choose a hosted or local connection](llms-install.md) | Hosted snippet checks or local code and project checks |
-| **Any MCP client** (VS Code, Claude Desktop, Zed, Kiro and others) | [`hatchlock-mcp`](mcp/README.md) | Checks the agent can call, plus the skills |
+| **Any MCP client** (VS Code, Claude Desktop, Zed, Kiro and others) | [`hatchlock`](mcp/README.md) | Checks the agent can call, plus the skills |
 
 Copilot CLI hooks require Bash and `jq`. The before-write guard covers structured file creation and edits. The Copilot adapter also checks `apply_patch`. Shell commands can bypass the hook. Hooks also depend on the client's workspace trust and hook settings. Please [report](https://github.com/tahmidbintaslim/HatchLock/issues) any host compatibility issues.
 
@@ -299,7 +297,7 @@ npm test
 npm run test:packed
 ```
 
-The last command builds a tarball in a temporary copy and installs it into a clean project. It uses npm to resolve runtime dependencies, launches the installed executable, exercises all five tools and reads all six skill resources. It leaves the checkout unchanged and does not publish. These counts describe the source candidate. The published 1.3.1 has four tools.
+The last command builds a tarball in a temporary copy and installs it into a clean project. It uses npm to resolve runtime dependencies, launches the installed executable, exercises all seven tools and reads all six skill resources. It leaves the checkout unchanged and does not publish.
 
 Behaviour tests (uses your Claude credentials, about $0.40 for all cases at 3 runs each):
 

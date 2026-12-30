@@ -1,6 +1,8 @@
-# hatchlock-mcp
+# hatchlock
 
 HatchLock's type-safety checks as a local [MCP](https://modelcontextprotocol.io) server. Use it in any editor or agent that supports MCP (Cursor, VS Code, Claude Desktop, Cline, Zed, Kiro, Windsurf/Devin, JetBrains and others) to stop AI-written code from hiding type errors.
+
+It also checks staged changes or a branch from the terminal: `npx hatchlock check` or `npx hatchlock check --base main`. The older `hatchlock-mcp` package stays at 1.3.1; use `hatchlock` instead.
 
 It runs on your machine with the compilers you already have. **No network calls, no account, nothing is sent anywhere.**
 
@@ -24,7 +26,7 @@ An MCP server can't force the agent to call it. For blocking that the agent can'
 
 ### Reading the local suppression result
 
-The current source checkout returns `status` alongside `blocked`. Only `clear` means the check ran and found no new unapproved matches. Continue running your compiler.
+The tool returns `status` alongside `blocked`. Only `clear` means the check ran and found no new unapproved matches. Continue running your compiler.
 
 | Status | Blocked | What the agent should do |
 | --- | --- | --- |
@@ -33,11 +35,11 @@ The current source checkout returns `status` alongside `blocked`. Only `clear` m
 | `unsupported` | false | Report a skipped file, such as a TypeScript declaration or Markdown file. |
 | `disabled` | false | Report that the language was disabled and respect the project setting. |
 
-Published npm 1.3.1 returns only `blocked`. Its false result alone cannot tell you whether a check ran. The [hosted tool](https://hatchlock.tahmid.space/docs/) uses its own result format.
+The [hosted tool](https://hatchlock.tahmid.space/docs/) uses its own result format.
 
 ### Did the file check run?
 
-With the source checkout, read `verify_file.status` after an edit. Only `passed` means a checker ran successfully. A `failed` result includes diagnostics. Skips keep the legacy `passed: true` boolean for compatibility. Published npm 1.3.1 lacks the status field.
+Read `verify_file.status` after an edit. Only `passed` means a checker ran successfully. A `failed` result includes diagnostics. Skips keep the legacy `passed: true` boolean for compatibility.
 
 | Skipped status | Next step |
 | --- | --- |
@@ -48,17 +50,17 @@ With the source checkout, read `verify_file.status` after an edit. Only `passed`
 
 ### Did a project check run?
 
-In the source checkout, call `verify_project` with the project directory and read `status`. The tool considers staged, unstaged and untracked changes, including files staged before the first commit. Compilers read **the current files on disk**. Use `review_staged` separately to inspect the Git index for suppression patterns.
+Call `verify_project` with the project directory and read `status`. The tool considers staged, unstaged and untracked changes, including files staged before the first commit. Compilers read **the current files on disk**. Use `review_staged` separately to inspect the Git index for suppression patterns.
 
 - `passed` means at least one project check ran and all checks that ran succeeded.
 - `failed` includes compiler feedback.
 - `unchanged`, `not_git` and `no_checker` mean no check ran. Check for local changes, a Git working tree and enabled project tools.
 
-The compatibility boolean `passed` remains true for skips. Only the status distinguishes those from a completed check. Published npm 1.3.1 lacks this field.
+The compatibility boolean `passed` remains true for skips. Only the status distinguishes those from a completed check.
 
 ### Checking a partial edit with the local server
 
-In this checkout, pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.
+Pass the replaced fragment as `old_text` and its replacement as `new_text`. For an insertion, set `old_text` to `""`. Omit it only when `new_text` contains the full proposed file, so HatchLock compares against the file on disk.
 
 Changing line endings between CRLF and LF preserves existing directives. Each original line covers one occurrence. For example, inserting a second copy of an existing directive should return `blocked: true`.
 
@@ -66,16 +68,14 @@ Changing line endings between CRLF and LF preserves existing directives. Each or
 {"path":"cart.ts","old_text":"","new_text":"// @ts-ignore legacy"}
 ```
 
-The published npm package 1.3.1 can miss a second copy even with the full before and after text. For this check, run the local server from the repository after installing its dependencies with `npm ci` in `mcp/`.
-
 ## Review an agent handoff before committing
 
-Available from this source checkout. The published 1.3.1 package and hosted snippet checker do not include this tool.
+The hosted snippet checker does not include this tool.
 
 Ask the agent to “Review staged changes in this repository, show new suppressions by file and line, and flag exceptions for human review.” The local MCP server supports `review_staged` with an optional absolute `project_dir`. You can also run the same check from your project with Node 20+ and Git. To compare a whole branch, see [Check a branch or pull request](../README.md#check-a-branch-or-pull-request).
 
 ```sh
-node /absolute/path/to/HatchLock/mcp/review.mjs
+npx hatchlock check --strict --json
 ```
 
 ```json
@@ -99,22 +99,22 @@ npm ci --prefix mcp --include=dev
 node mcp/setup.mjs
 ```
 
-Setup uses the dev dependency for an MCP client. It calls all five tools in a temporary project. It checks two synthetic snippets, a clean shell file, an unchanged Git project, toolchain diagnostics and staged edits. It does not run your project’s compilers. After pulling updates, restart the server to load the checkout’s current scripts and skills, even if you previously ran `npm pack`. It prints local JSON only on success. Merge just the `hatchlock` entry into your editor’s `mcpServers` after checking for an existing entry. Keep these absolute paths private. If Node or the checkout moves, regenerate the settings. The source command does not install an editor plugin or change your settings.
+Setup uses the dev dependency for an MCP client. It calls five of the tools in a temporary project. It checks two synthetic snippets, a clean shell file, an unchanged Git project, toolchain diagnostics and staged edits. It does not run your project’s compilers. After pulling updates, restart the server to load the checkout’s current scripts and skills, even if you previously ran `npm pack`. It prints local JSON only on success. Merge just the `hatchlock` entry into your editor’s `mcpServers` after checking for an existing entry. Keep these absolute paths private. If Node or the checkout moves, regenerate the settings. The source command does not install an editor plugin or change your settings.
 
 ### Verify the editor connection
 
 Tool discovery alone does not verify that the local checker can run. Call `check_suppressions` on a new `example.ts` with `new_text` set to `// @ts-ignore`. Expect `blocked: true`. Repeat with `const x: number = 3;` and expect `blocked: false`.
 
-If both results are clear, check the PATH inherited by the editor, restart the MCP server and retry. The published npm 1.3.1 package can report a clean result when Bash or jq is missing. In this checkout, the three script-backed checks return an MCP tool error for missing prerequisites or an invalid working directory. Treat that as an incomplete check. A missing optional language compiler can still cause a skip.
+If both results are clear, check the PATH inherited by the editor, restart the MCP server and retry. The three script-backed checks return an MCP tool error for missing prerequisites or an invalid working directory. Treat that as an incomplete check. A missing optional language compiler can still cause a skip.
 
-### Published npm 1.3.1 settings (four tools)
+### npm settings
 
 **Cursor** (`.cursor/mcp.json`), **Claude Desktop** (`claude_desktop_config.json`), **Cline**, **Windsurf**:
 
 ```json
 {
   "mcpServers": {
-    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock-mcp@1.3.1"] }
+    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
   }
 }
 ```
@@ -124,7 +124,7 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 ```json
 {
   "servers": {
-    "hatchlock": { "type": "stdio", "command": "npx", "args": ["-y", "hatchlock-mcp@1.3.1"] }
+    "hatchlock": { "type": "stdio", "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
   }
 }
 ```
@@ -134,7 +134,7 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 ```json
 {
   "context_servers": {
-    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock-mcp@1.3.1"] }
+    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
   }
 }
 ```

@@ -22,6 +22,6 @@ node --test --test-name-pattern='serves all six skill files' "$build/mcp/test.mj
 
 cd "$consumer"
 printf '%s\n' '{"private":true}' >package.json
-npm install --ignore-scripts --no-audit --no-fund ./hatchlock-mcp-*.tgz
-test -x node_modules/.bin/hatchlock-mcp
+npm install --ignore-scripts --no-audit --no-fund ./hatchlock-*.tgz
+test -x node_modules/.bin/hatchlock
 HATCHLOCK_TEST_INSTALL="$consumer" node --test "$root/mcp/test.mjs"

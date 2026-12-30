@@ -10,7 +10,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 const guide = readFileSync(new URL('../llms-install.md', import.meta.url), 'utf8');
 const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url)));
 assert.match(version, /^\d+\.\d+\.\d+$/);
-const pkg = 'hatchlock-mcp@' + version;
+const pkg = 'hatchlock@' + version;
 const url = 'https://hatchlock.tahmid.space/mcp';
 const other = { disabled: true, transport: { type: 'stdio', command: 'node', args: ['--version'] } };
 
@@ -52,7 +52,7 @@ async function check(local, home) {
       ? new StdioClientTransport({ command: saved.command, args: saved.args, cwd: home, env })
       : new StreamableHTTPClientTransport(new URL(saved.url)));
     const tools = (await client.listTools()).tools.map(tool => tool.name).sort();
-    assert.deepEqual(tools, local ? ['check_suppressions', 'doctor', 'verify_file', 'verify_project']
+    assert.deepEqual(tools, local ? ['capture_baseline', 'check_suppressions', 'compare_baseline', 'doctor', 'review_staged', 'verify_file', 'verify_project']
       : ['check_suppressions']);
     for (const flagged of [true, false]) {
       const clean = 'const x: number = 3;';

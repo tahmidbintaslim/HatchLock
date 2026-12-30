@@ -56,7 +56,7 @@ try {
   git('add', 'sample.ts');
   const after = await call('review_staged', { project_dir: cwd });
   if (after.checked !== 1 || after.count !== 0) throw new Error('staged fix');
-  console.error('Verified all five tools in a temporary project.');
+  console.error('Verified five tools in a temporary project.');
   console.error('Merge only the hatchlock entry into your editor settings. Keep existing servers.');
   console.log(JSON.stringify({ mcpServers: { hatchlock: server } }, null, 2));
 } catch {

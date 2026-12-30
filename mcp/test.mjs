@@ -11,7 +11,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const source = dirname(fileURLToPath(import.meta.url));
 const install = process.env.HATCHLOCK_TEST_INSTALL;
-const here = install ? join(install, 'node_modules', 'hatchlock-mcp') : source;
+const here = install ? join(install, 'node_modules', 'hatchlock') : source;
 const project = mkdtempSync(join(tmpdir(), 'hatchlock-mcp-'));
 let client;
 
@@ -23,7 +23,7 @@ const call = async (name, args) => {
 before(async () => {
   client = new Client({ name: 'hatchlock-test', version: '0.0.0' });
   const server = install
-    ? { command: join(install, 'node_modules', '.bin', 'hatchlock-mcp') }
+    ? { command: join(install, 'node_modules', '.bin', 'hatchlock') }
     : { command: process.execPath, args: [join(here, 'index.mjs')] };
   await client.connect(new StdioClientTransport({ ...server, cwd: project }));
 });

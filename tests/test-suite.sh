@@ -251,6 +251,16 @@ printf '#!/usr/bin/env bash\necho "// edited" >> a.ts\ncat tsc-out\n[[ ! -s tsc-
 [[ -z "$(CLAUDE_PROJECT_DIR="$BREPO" bash -c '. scripts/checks.sh; ROOT=$CLAUDE_PROJECT_DIR; f=$(hl_baseline_file s3); [[ -e $f ]] && echo $f')" ]] \
   || fail "A dropped baseline must not be left behind"
 echo "  [PASS] A baseline taken while files changed is dropped"
+# A repository's own Git config must not start programs through HatchLock.
+printf '#!/usr/bin/env bash\ntouch "%s"\n' "$TMP_DIR/fsmonitor-ran" > "$TMP_DIR/fsmonitor"; chmod +x "$TMP_DIR/fsmonitor"
+git -C "$BREPO" config core.fsmonitor "$TMP_DIR/fsmonitor"
+printf '#!/usr/bin/env bash\n' > "$BREPO/node_modules/.bin/tsc"
+capture '{"session_id":"s4"}' >/dev/null
+CLAUDE_PROJECT_DIR="$BREPO" ./scripts/verify-project.sh <<<'{"session_id":"s4"}'
+CLAUDE_PROJECT_DIR="$BREPO" ./scripts/lsp-doctor.sh >/dev/null
+[[ ! -e "$TMP_DIR/fsmonitor-ran" ]] || fail "A core.fsmonitor command from the project's Git config must not run"
+git -C "$BREPO" config --unset core.fsmonitor
+echo "  [PASS] Git config in a project cannot start a program"
 unset CLAUDE_PLUGIN_DATA
 # Code written by a shell command never reaches the edit hook. The end-of-turn check reads the project instead.
 SREPO="$TMP_DIR/shell repo"; mkdir -p "$SREPO/sub"

@@ -1,12 +1,6 @@
 # shellcheck shell=bash
 # Shared by verify-project.sh and baseline.sh (sourced, not executed).
 
-# Plain UTF-8 file names from every git command below, not "\340\246...".
-# Appended, so settings the user passes this way still apply.
-n=${GIT_CONFIG_COUNT:-0}
-export GIT_CONFIG_COUNT=$((n + 1)) "GIT_CONFIG_KEY_$n=core.quotePath" "GIT_CONFIG_VALUE_$n=false"
-unset n
-
 has() { command -v "$1" >/dev/null 2>&1; }
 
 # hl_checks <out-dir>: run the whole-project compilers for the languages in

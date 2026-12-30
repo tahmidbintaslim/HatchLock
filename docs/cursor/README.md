@@ -33,7 +33,7 @@ Choose [hosted snippets](hosted.json), [local npm](local.json) or [local source]
 **Local npm** runs the pinned npm package on your machine. Install Node.js 20+, Bash and jq. From a trusted project directory, download the package and dependencies once using the same user and npm cache as Cursor.
 
 ```sh
-npx -y hatchlock@1.4.0 </dev/null
+npx -y hatchlock@1.4.1 </dev/null
 ```
 
 The local configuration runs npx with `--offline` so Cursor can start the server even if its subprocess cannot reach npm. If npm reports a cache miss, repeat the download and verify the npm cache location. Run this from the consuming project, outside HatchLock’s own `mcp/` package directory.
@@ -61,7 +61,7 @@ cursor-agent mcp list-tools hatchlock
 | Setup | Expected tools | Try `check_suppressions` on `example.ts` |
 | --- | --- | --- |
 | Hosted | `check_suppressions` | Set `filename` and use `// @ts-ignore` as `proposed`. Expect one finding on line 1. |
-| Local npm 1.4.0 | `capture_baseline`, `check_suppressions`, `compare_baseline`, `doctor`, `review_staged (project_dir)`, `verify_file`, `verify_project` | Set `path` and use `const x = data as any;` as `new_text`. Expect `blocked: true`. |
+| Local npm 1.4.1 | `capture_baseline`, `check_suppressions`, `compare_baseline`, `doctor`, `review_staged (project_dir)`, `verify_file`, `verify_project` | Set `path` and use `const x = data as any;` as `new_text`. Expect `blocked: true`. |
 | Local source | The same seven tools as local npm | Use the same arguments and result as local npm. |
 
 Repeat with `const x: number = 3;` to get zero findings or `blocked: false`. The optional baseline is `original` on hosted and `old_text` locally.

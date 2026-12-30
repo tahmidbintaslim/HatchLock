@@ -20,7 +20,7 @@ For clients that support Streamable HTTP, HatchLock also provides a [hosted snip
 | `compare_baseline` | Before saying the task is done | Reruns those compilers and lists the errors the change introduced, the ones it fixed and how many were already there |
 | `doctor` | Any time | Which compilers and language servers are available |
 
-All tools except `capture_baseline` are read-only. `capture_baseline` writes only its cache file, never the project. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`, `review-staged`) as `skill://` resources.
+`check_suppressions`, `review_staged` and `doctor` are read-only. The other four run the project's own compilers, and a compiler can run code from the project (`build.rs`, MSBuild targets, `node_modules/.bin/tsc`) or download its packages, so use them only on projects you trust. HatchLock itself writes only its cache files, outside the project. The server also serves HatchLock's skills (`tight-diff`, `optimize`, `architect`, `clean`, `doctor`, `review-staged`) as `skill://` resources.
 
 An MCP server can't force the agent to call it. For blocking that the agent can't skip, use the HatchLock plugin in Claude Code, GitHub Copilot, Cursor, Grok Build or Google Antigravity.
 
@@ -114,7 +114,7 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 ```json
 {
   "mcpServers": {
-    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
+    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.1"] }
   }
 }
 ```
@@ -124,7 +124,7 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 ```json
 {
   "servers": {
-    "hatchlock": { "type": "stdio", "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
+    "hatchlock": { "type": "stdio", "command": "npx", "args": ["-y", "hatchlock@1.4.1"] }
   }
 }
 ```
@@ -134,7 +134,7 @@ If both results are clear, check the PATH inherited by the editor, restart the M
 ```json
 {
   "context_servers": {
-    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.0"] }
+    "hatchlock": { "command": "npx", "args": ["-y", "hatchlock@1.4.1"] }
   }
 }
 ```

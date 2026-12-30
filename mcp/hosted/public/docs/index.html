@@ -69,7 +69,7 @@
               ><a href="#connect"
                 ><strong>Check a snippet from a chat →</strong>Connect the hosted MCP tool. No account required.</a
               ><a href="#source"
-                ><strong>Review a staged Git diff →</strong>Run the local source server before you commit.</a
+                ><strong>Review a staged Git diff →</strong>Check it from your terminal or agent before you commit.</a
               >
             </div>
             <h2>See a finding</h2>
@@ -322,7 +322,7 @@ bash scripts/check-cursor.sh</code></pre>
       "command": "npx",
       "args": [
         "-y",
-        "hatchlock-mcp@1.3.1"
+        "hatchlock@1.4.0"
       ]
     }
   }
@@ -332,6 +332,8 @@ bash scripts/check-cursor.sh</code></pre>
               <li><code>check_suppressions</code> reviews proposed changes.</li>
               <li><code>verify_file</code> runs an available checker for a file.</li>
               <li><code>verify_project</code> runs available project compilers.</li>
+              <li><code>review_staged</code> checks what you are about to commit.</li>
+              <li><code>capture_baseline</code> and <code>compare_baseline</code> list the errors a change introduced.</li>
               <li><code>doctor</code> reports available compilers and language servers.</li>
             </ul>
             <h2>Verify the local tool</h2>
@@ -346,19 +348,16 @@ bash scripts/check-cursor.sh</code></pre>
             <div class="crumb">Local development &nbsp; / &nbsp; Review staged files</div>
             <h1>Review staged files</h1>
             <p>
-              For the fifth tool, <code>review_staged</code>, use a trusted
-              <a href="https://github.com/tahmidbintaslim/HatchLock">HatchLock checkout</a>
-              and Git. Run these commands from the repository root.
+              Run this from your project. It needs Node.js 20 or later and Git. Add <code>--base main</code> to check a
+              whole branch.
             </p>
             <div class="screen">
-              <div class="screen-head">Local source · terminal</div>
-              <pre><code>npm ci --prefix mcp --include=dev
-node mcp/setup.mjs</code></pre>
+              <div class="screen-head">Terminal</div>
+              <pre><code>npx hatchlock check</code></pre>
             </div>
             <p>
-              Setup calls all five tools in a temporary project before printing settings. Merge only the
-              <code>hatchlock</code> entry into <code>mcpServers</code> in Cursor, Claude Desktop or Cline. Keep other
-              servers intact. Restart the connection and
+              An agent can run the same check with <code>review_staged</code> on the
+              <a href="#local">local MCP server</a>. Use the prompt below, or
               <a href="https://github.com/tahmidbintaslim/HatchLock/tree/main/docs/cursor#review-staged-changes"
                 >try the staged review demo</a
               >.
@@ -368,8 +367,8 @@ node mcp/setup.mjs</code></pre>
               <pre><code>Run HatchLock review_staged on this project. List new suppressions and exceptions by file and line. Report skipped files. Leave the index and working files unchanged.</code></pre>
             </div>
             <p>
-              For a separate compiler check, run <code>verify_project</code>. It reads files on disk. In the source
-              version, look for <code>status: passed</code> to confirm checks ran. A skipped check can also return
+              For a separate compiler check, run <code>verify_project</code>. It reads files on disk.
+              Look for <code>status: passed</code> to confirm checks ran. A skipped check can also return
               <code>passed: true</code>.
             </p>
             <p>

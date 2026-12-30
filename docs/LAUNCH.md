@@ -13,11 +13,11 @@ git checkout main && git pull
 ```
 
 ```bash
-git tag v1.3.1 && git push origin v1.3.1
+git tag v1.4.0 && git push origin v1.4.0
 ```
 
 ```bash
-git rev-parse v1.3.1^{commit}
+git rev-parse v1.4.0^{commit}
 ```
 
 Keep that 40-character commit SHA; Grok and Copilot listings need it.
@@ -53,7 +53,7 @@ Keep that 40-character commit SHA; Grok and Copilot listings need it.
 | Devin (Windsurf), JetBrains Junie | Yes* | Yes* | Yes* | Yes |
 | Google Antigravity | Yes* | No | Yes* | Yes |
 | ChatGPT / Codex, claude.ai uploads | No | No | No | Yes |
-| Any MCP client (`hatchlock-mcp`) | Agent must call it | Agent must call it | Agent must call it | Yes (as resources) |
+| Any MCP client (`hatchlock`) | Agent must call it | Agent must call it | Agent must call it | Yes (as resources) |
 
 \* Built to the host's documented hook contract; not yet run in a live session of that host.
 
@@ -80,7 +80,7 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
 
 - Run `./tests/test-suite.sh` and the Claude validator above. Install from an isolated Copilot CLI profile, verify that the plugin reports six skills, and run `copilot lsp list` to verify the six language server configurations.
 - Open a new [external plugin submission](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml) after the patched commit is publicly reachable. Reference the closed [submission #6569](https://github.com/github/awesome-copilot/issues/6569).
-- Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.3.1`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.3.1` must resolve to that same commit.
+- Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.4.0`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.4.0` must resolve to that same commit.
 - Users can install via `copilot plugin marketplace add tahmidbintaslim/HatchLock` and `copilot plugin install hatchlock@hatchlock-marketplace` once the patch is available on GitHub.
 
 ## 4. Cursor Marketplace
@@ -127,7 +127,7 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
   - Devin: `devin plugins install tahmidbintaslim/HatchLock`
   - Junie: `/extensions marketplace add https://github.com/tahmidbintaslim/HatchLock`
 
-## 8. MCP server: `hatchlock-mcp`
+## 8. npm package: `hatchlock`
 
 - **Ready:** `mcp/` (tests pass with the official MCP client), `mcp/server.json`, `glama.json`.
 - **You:**
@@ -169,5 +169,5 @@ For the [Cline intake](https://github.com/cline/mcp-marketplace#how-to-submit-yo
 
 ## After launch
 
-- Bump the version in `.claude-plugin/plugin.json`, `.grok-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`, `mcp/package.json`, `mcp/server.json` and the `hatchlock-mcp@x.y.z` pins in `mcp/README.md`. The test suite fails if any of these drift.
+- Bump the version in `.claude-plugin/plugin.json`, `.grok-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`, `directory/hatchlock-skills/.claude-plugin/plugin.json`, `mcp/package.json`, `mcp/server.json` and the `hatchlock@x.y.z` pins in `mcp/README.md`, `llms-install.md`, `docs/cursor/` and `mcp/hosted/public/docs/index.html`. The test suite fails if any of these drift.
 - For Grok and Copilot, submit the new commit SHA.

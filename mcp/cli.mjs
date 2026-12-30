@@ -10,9 +10,9 @@ import { reviewStaged, incomplete } from './review.mjs';
 const help = `HatchLock finds code that hides an error instead of fixing it.
 
 Usage
-  npx hatchlock-mcp check                 Check staged changes
-  npx hatchlock-mcp check --base main     Check what this branch added since main
-  npx hatchlock-mcp                       Start the MCP server (your editor does this)
+  npx hatchlock check                 Check staged changes
+  npx hatchlock check --base main     Check what this branch added since main
+  npx hatchlock                       Start the MCP server (your editor does this)
 
 Options
   --base <ref>   Compare HEAD with the point where it left <ref>

@@ -14,7 +14,7 @@ import * as z from 'zod';
 
 // A person or CI job. MCP clients start the server without arguments.
 if (isCommand(process.argv[2])) process.exit(main(process.argv.slice(2)));
-if (process.stdin.isTTY) console.error('HatchLock MCP server: waiting for an MCP client on stdin. To check code yourself, run: npx hatchlock-mcp check');
+if (process.stdin.isTTY) console.error('HatchLock MCP server: waiting for an MCP client on stdin. To check code yourself, run: npx hatchlock check');
 
 const here = dirname(fileURLToPath(import.meta.url));
 // setup.mjs is source-only. npm pack leaves ignored copies in mcp/ that
@@ -22,7 +22,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = existsSync(join(here, 'setup.mjs')) ? dirname(here) : here;
 const SCRIPTS = join(root, 'scripts');
 const SKILLS = join(root, 'skills');
-const VERSION = '1.3.1';
+const VERSION = '1.4.0';
 
 // Run one HatchLock script with a hook-style JSON payload on stdin.
 function run(script, payload, projectDir, args = []) {

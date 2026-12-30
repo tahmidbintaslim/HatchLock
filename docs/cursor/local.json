@@ -5,7 +5,7 @@
       "args": [
         "--offline",
         "-y",
-        "hatchlock-mcp@1.3.1"
+        "hatchlock@1.4.0"
       ]
     }
   }

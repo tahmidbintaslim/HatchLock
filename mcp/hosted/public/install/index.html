@@ -95,11 +95,11 @@ cursor-agent --plugin-dir "$PWD/HatchLock"</code></pre>
           </section>
           <section id="terminal">
             <h2>Any terminal</h2>
-            <p>Run the second command from your project, with the path to the clone. It checks staged changes. Needs Node 20 and Git.</p>
+            <p>Run it from your project. The first command checks staged changes, the second checks a branch. Needs Node 20 and Git.</p>
             <div class="screen">
               <div class="screen-head">Terminal</div>
-              <pre><code>git clone https://github.com/tahmidbintaslim/HatchLock.git
-node HatchLock/mcp/cli.mjs check</code></pre>
+              <pre><code>npx hatchlock check
+npx hatchlock check --base main</code></pre>
             </div>
           </section>
           <section id="mcp">

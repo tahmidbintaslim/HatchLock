@@ -27,12 +27,12 @@ for mode in "${modes[@]}"; do
       ln -s "$root" "$HOME/HatchLock source"
       jq --arg entry "$HOME/HatchLock source/mcp/index.mjs" '.mcpServers.hatchlock.args[0] = $entry' \
         "$root/docs/cursor/source.json" >.cursor/mcp.json
-      expected=$'check_suppressions\ndoctor\nreview_staged\nverify_file\nverify_project'
+      expected=$'capture_baseline\ncheck_suppressions\ncompare_baseline\ndoctor\nreview_staged\nverify_file\nverify_project'
       args='check_suppressions (path, new_text, old_text)'
     elif [[ "$mode" == local ]]; then
-      jq -e --arg pkg "hatchlock-mcp@$version" '. == {mcpServers:{hatchlock:{command:"npx",args:["--offline","-y",$pkg]}}}' .cursor/mcp.json >/dev/null
-      npx -y "hatchlock-mcp@$version" </dev/null
-      expected=$'check_suppressions\ndoctor\nverify_file\nverify_project'
+      jq -e --arg pkg "hatchlock@$version" '. == {mcpServers:{hatchlock:{command:"npx",args:["--offline","-y",$pkg]}}}' .cursor/mcp.json >/dev/null
+      npx -y "hatchlock@$version" </dev/null
+      expected=$'capture_baseline\ncheck_suppressions\ncompare_baseline\ndoctor\nreview_staged\nverify_file\nverify_project'
       args='check_suppressions (path, new_text, old_text)'
     else
       jq -e '. == {mcpServers:{hatchlock:{url:"https://hatchlock.tahmid.space/mcp"}}}' .cursor/mcp.json >/dev/null

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Install HatchLock from a terminal</title>
+    <meta
+      name="description"
+      content="Commands to install HatchLock in Claude Code, Copilot CLI, Cursor, Codex and other agents, and in GitHub Actions."
+    />
+    <meta name="theme-color" content="#faf9f6" />
+    <link rel="canonical" href="https://hatchlock.tahmid.space/install/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HatchLock" />
+    <meta property="og:title" content="Install HatchLock from a terminal" />
+    <meta
+      property="og:description"
+      content="Commands to install HatchLock in Claude Code, Copilot CLI, Cursor, Codex and other agents, and in GitHub Actions."
+    />
+    <meta property="og:url" content="https://hatchlock.tahmid.space/install/" />
+    <meta property="og:image" content="https://hatchlock.tahmid.space/brand/social.jpg" />
+    <meta property="og:image:alt" content="HatchLock scans a code change for hidden type errors" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/review.js"></script>
+  </head>
+  <body class="info">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="shell top">
+        <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+        <nav aria-label="Main">
+          <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+          ><a class="source" href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a>
+        </nav>
+        <a class="btn small" href="/#install">One-click install</a>
+      </div>
+    </header>
+    <main id="main">
+      <div class="copyPage install-page">
+        <h1>Install from a terminal</h1>
+        <nav class="jump" aria-label="Choose a tool">
+          <a href="#claude-code">Claude Code</a><a href="#copilot">Copilot CLI</a><a href="#github">GitHub Actions</a><a href="#cursor">Cursor</a><a href="#codex">Codex</a><a href="#terminal">Any terminal</a><a href="#mcp">Any MCP client</a><a href="#more">Grok Build, Devin and Junie</a>
+        </nav>
+        <article class="article">
+          <section id="claude-code">
+            <h2><img src="/brand/apps/claude-code.svg" width="26" height="26" alt="" />Claude Code</h2>
+            <p>Blocks edits. Needs Claude Code 2.1.292 or later, Bash and jq. Start a new session, then run <code>/hatchlock:doctor</code>.</p>
+            <div class="screen">
+              <div class="screen-head">Terminal</div>
+              <pre><code>claude plugin install hatchlock --marketplace tahmidbintaslim/HatchLock</code></pre>
+            </div>
+          </section>
+          <section id="copilot">
+            <h2><img src="/brand/apps/copilot.svg" width="26" height="26" alt="" />Copilot CLI</h2>
+            <p>Blocks edits. Needs Bash and jq.</p>
+            <div class="screen">
+              <div class="screen-head">Terminal</div>
+              <pre><code>copilot plugin marketplace add tahmidbintaslim/HatchLock
+copilot plugin install hatchlock@hatchlock-marketplace</code></pre>
+            </div>
+          </section>
+          <section id="github">
+            <h2><img src="/brand/apps/github.svg" width="26" height="26" alt="" />GitHub Actions</h2>
+            <p>Fails the check and marks each new line on the diff.</p>
+            <div class="screen">
+              <div class="screen-head">Steps for a job that runs on pull_request</div>
+              <pre><code>- uses: actions/checkout@v7
+  with:
+    fetch-depth: 2
+- uses: tahmidbintaslim/HatchLock@main</code></pre>
+            </div>
+          </section>
+          <section id="cursor">
+            <h2><img src="/brand/apps/cursor.svg" width="26" height="26" alt="" />Cursor</h2>
+            <p>Blocks writes. The second command tests the hook before you load it. Needs Bash and jq.</p>
+            <div class="screen">
+              <div class="screen-head">Terminal</div>
+              <pre><code>git clone https://github.com/tahmidbintaslim/HatchLock.git
+bash HatchLock/scripts/check-cursor.sh
+cursor-agent --plugin-dir "$PWD/HatchLock"</code></pre>
+            </div>
+          </section>
+          <section id="codex">
+            <h2><img src="/brand/apps/openai.svg" width="26" height="26" alt="" />Codex</h2>
+            <p>Checks code when you ask. It does not block edits.</p>
+            <div class="screen">
+              <div class="screen-head">Terminal</div>
+              <pre><code>codex mcp add hatchlock --url https://hatchlock.tahmid.space/mcp</code></pre>
+            </div>
+          </section>
+          <section id="terminal">
+            <h2>Any terminal</h2>
+            <p>Run the second command from your project, with the path to the clone. It checks staged changes. Needs Node 20 and Git.</p>
+            <div class="screen">
+              <div class="screen-head">Terminal</div>
+              <pre><code>git clone https://github.com/tahmidbintaslim/HatchLock.git
+node HatchLock/mcp/cli.mjs check</code></pre>
+            </div>
+          </section>
+          <section id="mcp">
+            <h2>Any MCP client</h2>
+            <p>Checks code when you ask. <a href="/docs/#connect">Client guides</a></p>
+            <div class="screen">
+              <div class="screen-head">Server address, no sign-in</div>
+              <pre><code>https://hatchlock.tahmid.space/mcp</code></pre>
+            </div>
+          </section>
+          <section id="more">
+            <h2>Grok Build, Devin and Junie</h2>
+            <p>Not tested in live sessions yet. For Antigravity, <a href="https://github.com/tahmidbintaslim/HatchLock#works-with">build it from source</a>.</p>
+            <div class="screen">
+              <div class="screen-head">One line for each, in that order</div>
+              <pre><code>grok plugin marketplace add tahmidbintaslim/HatchLock
+devin plugins install tahmidbintaslim/HatchLock
+/extensions marketplace add https://github.com/tahmidbintaslim/HatchLock</code></pre>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="shell">
+        <div class="end">
+          <a class="logo" href="/"><img src="/brand/icon.svg" width="31" height="31" alt="" />HatchLock</a>
+          <nav aria-label="Footer">
+            <a href="/docs/">Docs</a><a href="/hosted-demo/">Demo</a
+            ><a href="https://github.com/tahmidbintaslim/HatchLock">GitHub</a><a href="/privacy.html">Privacy</a
+            ><a href="/contact/">Contact</a><a href="/llms.txt">llms.txt</a>
+          </nav>
+        </div>
+        <div class="credits">
+          By <a href="https://tahmid.space/">Tahmid Bin Taslim Rafi</a> ·
+          <a href="https://github.com/tahmidbintaslim/HatchLock/blob/main/LICENSE">MIT license</a> ·
+          <a href="https://www.svgrepo.com/svg/500123/turtle">Turtle icon</a> by Aslan, <a href="https://www.svgrepo.com">SVG Repo</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>
+          <a class="directory" href="https://serverdex.io/server/io-github-tahmidbintaslim-hatchlock?utm_source=badge">
+            <img src="https://serverdex.io/brand/badge.svg" alt="HatchLock on Serverdex" width="123" height="40" loading="lazy" />
+          </a>
+        </div>
+      </div>
+    </footer>
+    <script defer src="/clarity.js"></script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "2420919e73114037a7581a98dc3597de"}'
+    ></script>
+  </body>
+</html>

@@ -71,7 +71,7 @@ test("docs allow retry after a failed connection and reject malformed initializa
   }
 });
 
-import { check, samples } from "./public/review.js";
+import { check, samples, verdict } from "./public/review.js";
 
 test("interactive review compares all displayed examples against the MCP handler", async () => {
   for (const [, filename, before, after] of samples) {
@@ -146,10 +146,65 @@ test("every guide is in the sidebar and legacy setup links still resolve", () =>
   for (const id of ["connect", "connection-test", "claude", "cursor", "cline", "plugin", "api", "auth"]) {
     assert.ok(guides.includes(id), id);
   }
-  for (const file of ["index.html", "hosted-demo/index.html", "contact/index.html", "privacy.html", "llms.txt"]) {
+  for (const file of ["index.html", "hosted-demo/index.html", "contact/index.html", "install/index.html", "privacy.html", "llms.txt"]) {
     const source = readFileSync(new URL("./public/" + file, import.meta.url), "utf8");
     for (const [, id] of source.matchAll(/\/docs\/#([\w-]+)/g)) {
       assert.ok(guides.includes(id), file + " links to unknown guide " + id);
+    }
+  }
+});
+
+test("the checker accepts its own origin and refuses others", async () => {
+  const send = (origin) => POST(new Request("https://preview.example/mcp", {
+    method: "POST",
+    headers: { origin, "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  }));
+  assert.equal((await send("https://preview.example")).status, 200);
+  assert.equal((await send("https://other.example")).status, 403);
+});
+
+test("the checker sends cookies only on preview deployments", async () => {
+  const credentials = async (hostname) => {
+    globalThis.location = { hostname };
+    let sent;
+    try {
+      await check("a.ts", "let a = 1;", 1, (_, options) => {
+        sent = options.credentials;
+        return POST(new Request("https://hatchlock.tahmid.space/mcp", options));
+      });
+    } finally {
+      delete globalThis.location;
+    }
+    return sent;
+  };
+  assert.equal(await credentials("hatchlock.tahmid.space"), "omit");
+  assert.equal(await credentials("hatchlock-mcp.vercel.app"), "same-origin");
+});
+
+test("own-code results name every line, a capped list and an unknown file type", async () => {
+  const lines = async (filename, source) => verdict(await check(filename, source, 9, (_, options) =>
+    POST(new Request("https://hatchlock.tahmid.space/mcp", options))));
+  assert.equal(await lines("a.ts", "let a = 1;\nconst b = c as any;"), "Suppression on line 2");
+  assert.match(await lines("a.py", Array(12).fill("x = 1  # type: ignore").join("\n")), /^Suppressions on lines 1, 2, .*10 and more$/);
+  assert.equal(await lines("a.go", "x := 1"), "No suppressions found");
+  assert.match(await lines("a.xyz", "x"), /no rules/);
+});
+
+test("every language example on the homepage is one the checker flags", async () => {
+  const page = readFileSync(new URL("./public/index.html", import.meta.url), "utf8");
+  const extensions = {
+    "TypeScript, JavaScript": ["ts", "js"], Python: ["py"], Go: ["go"], Rust: ["rs"], Java: ["java"], Kotlin: ["kt"],
+    "C#": ["cs"], PHP: ["php"], Swift: ["swift"], Ruby: ["rb"], Dart: ["dart"], "C and C++": ["c", "cpp"], Shell: ["sh"],
+    Elixir: ["ex"], Lua: ["lua"], Terraform: ["tf"], R: ["R"],
+  };
+  const rows = [...page.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)];
+  assert.equal(rows.length, 17);
+  for (const [, language, code] of rows) {
+    for (const extension of extensions[language]) {
+      const result = await check("a." + extension, code, 1, (_, options) =>
+        POST(new Request("https://hatchlock.tahmid.space/mcp", options)));
+      assert.equal(result.status, "found", language + ": " + code);
     }
   }
 });
@@ -164,5 +219,25 @@ test("the homepage and standalone demo expose the controls used by the live chec
     assert.match(page, /src="\/review.js"/);
     assert.match(page, /id="state" role="status"/);
     assert.match(page, /href="\/privacy.html"/);
+  }
+});
+
+test("install links decode to this repository and the hosted checker", () => {
+  const page = readFileSync(new URL("./public/index.html", import.meta.url), "utf8");
+  const apps = page.split('class="apps"')[1].split("</ul>")[0];
+  const links = [...apps.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&"), "https://hatchlock.tahmid.space"));
+  const [claudeCode, vscode, cursor, claude, codex, github] = links;
+  const mcp = "https://hatchlock.tahmid.space/mcp";
+  assert.equal(links.length, 6);
+  assert.equal(claudeCode.searchParams.get("q"), "/plugin install hatchlock --marketplace tahmidbintaslim/HatchLock");
+  assert.equal(vscode.protocol + vscode.pathname, "vscode:mcp/install");
+  assert.deepEqual(JSON.parse(decodeURIComponent(vscode.search.slice(1))), { name: "hatchlock", type: "http", url: mcp });
+  assert.deepEqual(JSON.parse(atob(cursor.searchParams.get("config"))), { url: mcp });
+  assert.equal(claude.searchParams.get("connectorUrl"), mcp);
+  assert.match(codex.searchParams.get("prompt"), /codex mcp add hatchlock --url https:\/\/hatchlock\.tahmid\.space\/mcp/);
+  const install = readFileSync(new URL("./public/install/index.html", import.meta.url), "utf8");
+  assert.ok(install.includes('id="' + github.hash.slice(1) + '"'));
+  for (const [, icon] of (page + install).matchAll(/src="(\/brand\/apps\/[^"]+)"/g)) {
+    assert.ok(readFileSync(new URL("./public" + icon, import.meta.url)).length, icon);
   }
 });

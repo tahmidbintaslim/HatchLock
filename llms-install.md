@@ -15,7 +15,7 @@ Use the local server to check code on your machine and run project tools. You ne
 With Cline CLI, run this command and confirm the displayed settings.
 
 ```sh
-cline mcp install hatchlock -- npx -y hatchlock@1.4.0
+cline mcp install hatchlock -- npx -y hatchlock@1.4.1
 ```
 
 In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Merge only the `hatchlock` entry into the existing `mcpServers` object. For a new settings file use the full example.
@@ -25,7 +25,7 @@ In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Mer
   "mcpServers": {
     "hatchlock": {
       "command": "npx",
-      "args": ["-y", "hatchlock@1.4.0"],
+      "args": ["-y", "hatchlock@1.4.1"],
       "disabled": false,
       "autoApprove": []
     }
@@ -33,7 +33,7 @@ In the Cline extension, open MCP Servers and edit `cline_mcp_settings.json`. Mer
 }
 ```
 
-Restart the server and verify that version 1.4.0 lists seven tools, including `check_suppressions`, `review_staged` and `doctor`.
+Restart the server and verify that version 1.4.1 lists seven tools, including `check_suppressions`, `review_staged` and `doctor`.
 
 Ask Cline to call `check_suppressions` twice with `path` set to `example.ts`. Use `const x = data as any;` for `new_text` first and expect `blocked: true`. Then try `const x: number = 3;` and expect `blocked: false`. Run `doctor` to see which local compilers and language servers are available.
 

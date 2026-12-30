@@ -55,12 +55,14 @@ test('source setup prints tested JSON and leaves the caller project alone', (t) 
   assert.deepEqual(readdirSync(cwd), ['.cursor']);
 });
 
-test('lists the seven tools; only capture_baseline writes, and only to its cache', async () => {
+test('lists the seven tools; those that run project programs are not marked read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, ['capture_baseline', 'check_suppressions', 'compare_baseline', 'doctor', 'review_staged', 'verify_file', 'verify_project']);
+  // Clients may run read-only tools without asking, and a compiler can run code from the project.
+  const runsProject = ['capture_baseline', 'compare_baseline', 'verify_file', 'verify_project'];
   for (const t of tools) {
-    assert.equal(t.annotations?.readOnlyHint, t.name !== 'capture_baseline', `${t.name} read-only hint`);
+    assert.equal(t.annotations?.readOnlyHint, !runsProject.includes(t.name), `${t.name} read-only hint`);
     assert.equal(t.annotations?.destructiveHint, false, `${t.name} must not be destructive`);
   }
 });

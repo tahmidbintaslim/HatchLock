@@ -153,7 +153,7 @@ jobs:
 
 ### What the hooks run
 
-Everything runs locally with tools you already have installed. A missing tool means that check is skipped, never a failure. **No network calls, no telemetry, no data leaves your machine.**
+Everything runs locally with tools you already have installed. A missing tool means that check is skipped, never a failure. **HatchLock makes no network calls, has no telemetry and sends no data anywhere.** The project checks run the project's own compilers, which can run its build scripts or download its packages, so turn HatchLock on only in projects you trust.
 
 | Language | After each edit (that file) | End of turn (project) |
 | :--- | :--- | :--- |

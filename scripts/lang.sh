@@ -1,6 +1,14 @@
 # shellcheck shell=bash
 # Shared by the hook scripts (sourced, not executed).
 
+# For every git command: plain UTF-8 file names, not "\340\246...", and never start
+# the program a project's own Git config names in core.fsmonitor.
+# Appended, so settings the user passes this way still apply.
+n=${GIT_CONFIG_COUNT:-0}
+export GIT_CONFIG_COUNT=$((n + 2)) "GIT_CONFIG_KEY_$n=core.quotePath" "GIT_CONFIG_VALUE_$n=false" \
+  "GIT_CONFIG_KEY_$((n + 1))=core.fsmonitor" "GIT_CONFIG_VALUE_$((n + 1))=false"
+unset n
+
 # lang_of <path>: language name for a file, matching the names users list in
 # the "Disabled languages" setting. Prints nothing for unknown extensions.
 lang_of() {

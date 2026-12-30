@@ -1,6 +1,6 @@
 {
   "name": "hatchlock",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "HatchLock's type-safety checks as a command and a local MCP server: catch @ts-ignore, as any and # type: ignore, and run your own compilers.",
   "mcpName": "io.github.tahmidbintaslim/hatchlock",
   "type": "module",

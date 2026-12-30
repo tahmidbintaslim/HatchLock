@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // HatchLock as a local MCP server (stdio). Wraps the plugin's bash checks so any
-// MCP client can call them. Runs your own compilers; makes no network calls.
+// MCP client can call them. Runs your own compilers; HatchLock itself makes no network calls.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -22,7 +22,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = existsSync(join(here, 'setup.mjs')) ? dirname(here) : here;
 const SCRIPTS = join(root, 'scripts');
 const SKILLS = join(root, 'skills');
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 
 // Run one HatchLock script with a hook-style JSON payload on stdin.
 function run(script, payload, projectDir, args = []) {
@@ -50,6 +50,9 @@ const checkFailed = () => ({
   content: text('HatchLock could not complete the check. Verify the project directory and ensure bash and jq are on the MCP server PATH. Restart the server and retry.'),
 });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+// Compilers can run code from the project (build scripts, node_modules/.bin/tsc) and
+// download its packages, so clients must not treat these tools as safe to run unasked.
+const runsProject = { ...readOnly, readOnlyHint: false, openWorldHint: true };
 const projectDirField = z.string().optional().describe('Project root. Defaults to the server working directory.');
 
 const checkMessages = new Map([
@@ -133,7 +136,7 @@ server.registerTool(
       passed: z.boolean(),
       status: z.enum(['passed', 'failed', 'missing', 'symlink', 'outside_project', 'disabled', 'no_checker']),
     }),
-    annotations: readOnly,
+    annotations: runsProject,
   },
   async ({ path, project_dir }) => {
     const dir = projectOf(project_dir);
@@ -164,7 +167,7 @@ server.registerTool(
       passed: z.boolean(),
       status: z.enum(['passed', 'failed', 'unchanged', 'not_git', 'no_checker']),
     }),
-    annotations: readOnly,
+    annotations: runsProject,
   },
   async ({ project_dir }) => {
     const dir = projectOf(project_dir);
@@ -192,10 +195,10 @@ server.registerTool(
   'capture_baseline',
   {
     title: 'Record the errors that exist before editing',
-    description: 'Call BEFORE the first edit of a task. Runs the project compilers (tsc, cargo check, go vet, dotnet build, swift build) and records their errors, so compare_baseline can separate errors your changes introduce from errors that were already there. Writes only to a cache file outside the project.',
+    description: 'Call BEFORE the first edit of a task. Runs the project compilers (tsc, cargo check, go vet, dotnet build, swift build) and records their errors, so compare_baseline can separate errors your changes introduce from errors that were already there. HatchLock itself writes only a cache file outside the project.',
     inputSchema: z.object({ project_dir: projectDirField }),
     outputSchema: z.object({ status: z.enum(['captured', 'no_checker', 'changed', 'not_git', 'disabled']) }),
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: runsProject,
   },
   async ({ project_dir }) => {
     const dir = projectOf(project_dir);
@@ -219,7 +222,7 @@ server.registerTool(
       new_count: z.number(), fixed_count: z.number(), still_failing: z.number(),
       new: z.array(diagnostic), fixed: z.array(diagnostic), checkers: z.array(z.string()),
     }),
-    annotations: readOnly,
+    annotations: runsProject,
   },
   async ({ project_dir }) => {
     const dir = projectOf(project_dir);

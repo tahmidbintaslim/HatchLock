@@ -13,11 +13,11 @@ git checkout main && git pull
 ```
 
 ```bash
-git tag v1.4.0 && git push origin v1.4.0
+git tag v1.4.1 && git push origin v1.4.1
 ```
 
 ```bash
-git rev-parse v1.4.0^{commit}
+git rev-parse v1.4.1^{commit}
 ```
 
 Keep that 40-character commit SHA; Grok and Copilot listings need it.
@@ -80,7 +80,7 @@ HatchLock uses the Agent Plugins v1.0.0 root manifest and Copilot-specific hooks
 
 - Run `./tests/test-suite.sh` and the Claude validator above. Install from an isolated Copilot CLI profile, verify that the plugin reports six skills, and run `copilot lsp list` to verify the six language server configurations.
 - Open a new [external plugin submission](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml) after the patched commit is publicly reachable. Reference the closed [submission #6569](https://github.com/github/awesome-copilot/issues/6569).
-- Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.4.0`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.4.0` must resolve to that same commit.
+- Use repository `tahmidbintaslim/HatchLock`, leave the plugin path blank, set version `1.4.1`, and enter the full patched commit SHA. The tag field is optional. If supplied, `v1.4.1` must resolve to that same commit.
 - Users can install via `copilot plugin marketplace add tahmidbintaslim/HatchLock` and `copilot plugin install hatchlock@hatchlock-marketplace` once the patch is available on GitHub.
 
 ## 4. Cursor Marketplace

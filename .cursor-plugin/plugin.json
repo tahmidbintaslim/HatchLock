@@ -1,6 +1,6 @@
 {
   "name": "hatchlock",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Checks structured writes for new type-checker suppressions and adds six coding skills and Cursor guidance rules.",
   "author": {
     "name": "Tahmid Bin Taslim Rafi",

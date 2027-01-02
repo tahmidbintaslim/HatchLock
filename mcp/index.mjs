@@ -67,11 +67,12 @@ server.registerTool(
   'review_staged',
   {
     title: 'Review staged changes before committing',
-    description: 'Inspect the Git index for new suppression lines, including inline exceptions. Returns up to 50 locations without source text. Fix new suppressions and ask the reviewer about exceptions. Unstaged and untracked work is excluded.',
+    description: 'Inspect the Git index for new suppression lines, including inline exceptions. Returns up to 50 locations without source text, and the test files the change deletes. Fix new suppressions and ask the reviewer about exceptions and deleted tests. Unstaged and untracked work is excluded; `unstaged` counts it when nothing is staged.',
     inputSchema: z.object({ project_dir: projectDirField }),
     outputSchema: z.object({
       checked: z.number(), skipped: z.number(), count: z.number(),
       findings: z.array(z.object({ path: z.string(), line: z.number(), kind: z.enum(['suppression', 'exception']) })),
+      deletedTests: z.array(z.string()), unstaged: z.number().optional(),
     }),
     annotations: readOnly,
   },

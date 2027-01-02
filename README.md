@@ -97,16 +97,19 @@ Set `HATCHLOCK_BASELINE=0` to count every error, as in earlier versions. This al
 | Language | Blocked |
 | :--- | :--- |
 | TypeScript, Vue, Svelte, Astro | `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `<any>`, `Record<string, any>`, `as never`, `as unknown as T`, and everything in the JavaScript row |
-| JavaScript | `eslint-disable`, `biome-ignore`, `oxlint-disable`, `@ts-nocheck`, `@type {any}`, `it.skip`, `it.only`, `xit`, `fdescribe` |
-| Python (incl. notebooks) | `# type: ignore`, `# noqa`, `# pyright: ignore`, `# pylint: disable`, `# mypy: ignore-errors`, `cast(Any, …)`, skipped and `xfail` tests |
-| PHP | `@phpstan-ignore`, `@psalm-suppress`, `phpcs:ignore` |
+| JavaScript | `eslint-disable`, `biome-ignore`, `oxlint-disable`, `@ts-nocheck`, `@type {any}`, `it.skip`, `it.only`, `xit`, `fdescribe`, an empty `catch {}` block, an assertion that cannot fail such as `expect(true).toBe(true)` |
+| Python (incl. notebooks) | `# type: ignore`, `# noqa`, `# pyright: ignore`, `# pylint: disable`, `# mypy: ignore-errors`, `cast(Any, …)`, skipped and `xfail` tests, `except: pass`, `assert True` |
+| PHP | `@phpstan-ignore`, `@psalm-suppress`, `phpcs:ignore`, an empty `catch` block |
 | Rust | `#[allow(…)]`, `#[expect(…)]`, `#[ignore]` |
 | Go | `//nolint`, `//lint:ignore`, `t.Skip` |
-| Java, Kotlin | `@SuppressWarnings`, `@Suppress`, `@Disabled`, `@Ignore` |
-| C# | `#pragma warning disable`, `[SuppressMessage]`, `#nullable disable`, skipped tests |
+| Java, Kotlin | `@SuppressWarnings`, `@Suppress`, `@Disabled`, `@Ignore`, an empty `catch` block, `assertTrue(true)` |
+| C# | `#pragma warning disable`, `[SuppressMessage]`, `#nullable disable`, skipped tests, an empty `catch` block |
+| `package.json` | A script that ends in `\|\| true` or `\|\| exit 0` |
 | Swift, Ruby, Dart, Shell, C / C++, Elixir, Lua, Terraform, R | The usual ones, such as `swiftlint:disable`, `rubocop:disable`, `ignore_for_file`, `shellcheck disable`, `NOLINT`, `credo:disable`, `luacheck: ignore`, `tfsec:ignore` |
 
 [Every case the tests cover](tests/suppression-cases.json), including lines that look similar and must pass.
+
+An empty `catch` block, a `pass` under `except`, an assertion on two constants and a script that ends in `|| true` all make a failure disappear without a suppression comment. A `catch` block that holds a comment or any code passes, and so does `.catch(() => {})`, the usual way to drop a rejection on purpose.
 
 Changing `type User = { id: number };` to `type User = any;` lets callers pass a string where a user object is required. The hosted checker and current source flag new single-line aliases like this. Keep the contract and fix the caller. This check covers direct aliases with simple names. It does not resolve aliases across files or parse generic declarations.
 
@@ -133,7 +136,7 @@ npx hatchlock check               # staged changes
 npx hatchlock check --base main   # everything this branch added
 ```
 
-It prints each new line that hides an error and exits 1. Lines that were already there do not count. Lines with a `hatchlock-allow` reason are listed and pass, unless you add `--strict`. It reads Git objects only: no compilers, no network.
+It prints each new line that hides an error and exits 1. Lines that were already there do not count. Lines with a `hatchlock-allow` reason are listed and pass, unless you add `--strict`. Test files the change deletes are listed too, and fail with `--strict`. If nothing is staged, it says how many changed files it left out. It reads Git objects only: no compilers, no network.
 
 As a GitHub Action, it marks the lines on the pull request:
 

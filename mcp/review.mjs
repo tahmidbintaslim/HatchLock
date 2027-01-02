@@ -23,7 +23,12 @@ export function reviewStaged(cwd, { base, source = false } = {}) {
   const range = base ? [decode(git('merge-base', commit(base), 'HEAD')).trim(), 'HEAD'] : ['--cached'];
   const records = decode(git('diff', ...range, '--raw', '-z', '--no-abbrev',
     '--find-renames=100%', '--no-ext-diff', '--no-textconv', '--diff-filter=d', '--')).split('\0');
-  const report = { checked: 0, skipped: 0, count: 0, findings: [] };
+  const report = { checked: 0, skipped: 0, count: 0, findings: [], deletedTests: [] };
+  // A deleted test hides failures as well as a skipped one does. Default rename
+  // detection here, so a test that moved with edits is not reported.
+  const names = (...args) => decode(git(...args, '-z', '--')).split('\0').filter(Boolean);
+  report.deletedTests = names('diff', ...range, '--name-only', '--find-renames', '--no-ext-diff',
+    '--no-textconv', '--diff-filter=D').filter(path => testFile.test(path)).slice(0, 50);
   let budget = 16 * 1024 * 1024;
   function lines(id) {
     const bytes = git('cat-file', 'blob', id);
@@ -68,8 +73,12 @@ export function reviewStaged(cwd, { base, source = false } = {}) {
       }
     }
   }
+  // Staged-only is easy to miss on a first run: count what was left out.
+  if (!base && report.checked === 0) report.unstaged = names('ls-files', '--modified', '--others', '--exclude-standard').length;
   return report;
 }
+
+const testFile = /(?:^|\/)(?:__tests__|tests?|spec)\/|(?:^|\/)test_[^/]*\.py$|[._-](?:test|spec)\.[^/.]+$|_test\.[^/.]+$|Tests?\.(?:java|kt|cs|swift)$/u;
 
 export const incomplete = 'Review incomplete. Check the repository, the base commit, merge conflicts, UTF-8 encoding and size limits.';
 

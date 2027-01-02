@@ -120,6 +120,14 @@ done
 echo "  [PASS] $(jq '[.[][]] | length' tests/suppression-cases.json) shared rule cases"
 pre 2 "Tab-indented any on its own line blocked" "$(edit_json "$TMP_DIR/a.ts" $'\tlet\tx:\n\t\tany = 1;')"
 grep -q '^2:' "$TMP_DIR/stderr" || fail "Report the line that holds any"
+pre 2 "Emptying a catch block blocked"           "$(edit_json "$TMP_DIR/a.ts" $'try {\n  save()\n} catch (e) {\n}' $'try {\n  save()\n} catch (e) {\n  report(e)\n}')"
+grep -q '^4:' "$TMP_DIR/stderr" || fail "Report the line that closes the empty catch"
+pre 0 "Existing empty catch in Edit context kept" "$(edit_json "$TMP_DIR/a.ts" $'try {\n  save(2)\n} catch (e) {\n}' $'try {\n  save()\n} catch (e) {\n}')"
+printf 'try:\n    load()\nexcept OSError:\n    pass\n' > "$TMP_DIR/quiet.py"
+pre 0 "Write keeping a file's existing except-pass" "$(write_json "$TMP_DIR/quiet.py" $'try:\n    load(1)\nexcept OSError:\n    pass\n')"
+pre 2 "Second except-pass in the same file blocked" "$(write_json "$TMP_DIR/quiet.py" $'try:\n    load()\nexcept OSError:\n    pass\ntry:\n    save()\nexcept OSError:\n    pass\n')"
+pre 0 "Empty catch kept with a reason"            "$(edit_json "$TMP_DIR/a.ts" 'try { rm(tmp) } catch {} // hatchlock-allow: best-effort cleanup')"
+pre 0 "package-lock.json not scanned"             "$(write_json "$TMP_DIR/package-lock.json" '"x": "a || true"')"
 
 # PostToolUse per-file check
 post 0 "Clean TS file passes"         "$TMP_DIR/clean.ts"

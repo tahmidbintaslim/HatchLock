@@ -26,6 +26,10 @@ test("every shared rule case gives the expected result", () => {
       assert.equal(checkSuppressions({ filename: file, proposed: text }).status, status, `${file}: ${text}`);
     }
   }
+  // Other JSON files, lockfiles included, are never read.
+  for (const filename of ["tsconfig.json", "package-lock.json"]) {
+    assert.equal(checkSuppressions({ filename, proposed: '"x": "a || true"' }).status, "unsupported");
+  }
 });
 
 test("initializes and advertises only a bounded, read-only checker", async () => {

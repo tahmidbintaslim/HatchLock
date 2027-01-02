@@ -16,7 +16,7 @@ Usage
 
 Options
   --base <ref>   Compare HEAD with the point where it left <ref>
-  --strict       Also fail on lines with "hatchlock-allow: <reason>"
+  --strict       Also fail on lines with "hatchlock-allow: <reason>" and on deleted test files
   --json         Print the result as JSON
   -v, --version  Print the version
   -h, --help     Print this help
@@ -65,7 +65,7 @@ export function main(args, cwd = process.cwd()) {
   }
   const failing = report.findings.filter(f => values.strict || f.kind === 'suppression');
   // Findings are capped at 50 but counted in full, so a capped report always fails.
-  const failed = failing.length > 0 || report.count > report.findings.length;
+  const failed = failing.length > 0 || report.count > report.findings.length || (values.strict && report.deletedTests.length > 0);
   if (values.json) {
     console.log(JSON.stringify(report));
     return failed ? 1 : 0;
@@ -81,8 +81,13 @@ export function main(args, cwd = process.cwd()) {
     }
   }
   if (report.count > report.findings.length) console.log(`and ${report.count - report.findings.length} more`);
+  for (const path of report.deletedTests) {
+    console.log(`${printable(path)}\n  deleted test file`);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::${values.strict ? 'error' : 'notice'} file=${escapeProperty(path)},title=HatchLock::This change deletes a test file.`);
+  }
   const scope = values.base ? `since ${printable(values.base)}` : 'staged';
-  if (report.checked === 0) console.log(`No supported source files changed (${scope}).`);
+  if (report.unstaged) console.log(`Nothing is staged. ${plural(report.unstaged, 'changed file')} ${report.unstaged === 1 ? 'is' : 'are'} not staged and ${report.unstaged === 1 ? 'was' : 'were'} not checked.\nRun "git add" first, or compare a branch with "npx hatchlock check --base main".`);
+  else if (report.checked === 0) console.log(`No supported source files changed (${scope}).`);
   else console.log(`${report.findings.length ? '\n' : ''}${plural(report.count, 'new suppression')} in ${plural(report.checked, 'file')} (${scope}).`);
   if (failed) console.log('Fix the cause, or keep a line on purpose with "hatchlock-allow: <reason>".');
   return failed ? 1 : 0;

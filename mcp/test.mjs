@@ -383,7 +383,7 @@ test('review_staged distinguishes exact renames from copies and newly checked fi
   git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base');
 
   git('mv', 'old file.ts', 'new file.ts');
-  assert.deepEqual(await review(), { checked: 1, skipped: 0, count: 0, findings: [] });
+  assert.deepEqual(await review(), { checked: 1, skipped: 0, count: 0, findings: [], deletedTests: [] });
   git('mv', 'legacy.d.ts', 'runtime.ts');
   git('mv', 'example.txt', 'example.ts');
   writeFileSync(join(cwd, 'z.ts'), '// @ts-ignore added\n');
@@ -421,7 +421,7 @@ test('review_staged audits the index across languages without returning source',
   assert.deepEqual(result.data, { checked: 2, skipped: 1, count: 2, findings: [
     { path: 'a b.ts', line: 3, kind: 'suppression' },
     { path: 'b.py', line: 1, kind: 'exception' },
-  ] });
+  ], deletedTests: [] });
   assert.doesNotMatch(result.text, /private-reason|legacy/);
   assert.equal(cli().status, 1);
   put('a b.ts', '// @ts-ignore\n'.repeat(55));
@@ -507,4 +507,50 @@ test('the command checks staged changes and branches, and says what it found', (
   git('commit', '-qam', 'fix');
   assert.equal(run(['check', '--base', 'main']).status, 0, 'an exception with a reason passes');
   assert.equal(run(['check', '--base', 'main', '--strict']).status, 1);
+});
+
+test('the command names work that is not staged, and test files a change deletes', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'hatchlock-cli-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { cwd });
+  const bin = install ? [join(install, 'node_modules', '.bin', 'hatchlock')] : [process.execPath, join(here, 'index.mjs')];
+  const run = args => spawnSync(bin[0], [...bin.slice(1), ...args], { cwd, encoding: 'utf8', timeout: 20000, env: { ...process.env, GITHUB_ACTIONS: '' } });
+
+  git('init', '-q', '-b', 'main');
+  writeFileSync(join(cwd, 'cart.ts'), 'export const total = 1;\n');
+  writeFileSync(join(cwd, 'cart.test.ts'), 'import { total } from "./cart";\ntest("total", () => {\n  expect(total).toBe(1);\n});\n');
+  writeFileSync(join(cwd, 'notes.txt'), 'x\n');
+  git('add', '.'); git('commit', '-qm', 'base');
+  assert.doesNotMatch(run(['check']).stdout, /not staged/, 'a clean tree has nothing to add');
+
+  writeFileSync(join(cwd, 'cart.ts'), 'export const total = raw as any;\n');
+  writeFileSync(join(cwd, 'new.ts'), 'try { run() } catch (e) {}\n');
+  const unstaged = run(['check']);
+  assert.equal(unstaged.status, 0);
+  assert.match(unstaged.stdout, /Nothing is staged\. 2 changed files are not staged and were not checked\./);
+  assert.match(unstaged.stdout, /git add/);
+
+  git('add', '.');
+  const staged = run(['check']);
+  assert.equal(staged.status, 1);
+  assert.match(staged.stdout, /new\.ts:1/);
+  assert.doesNotMatch(staged.stdout, /not staged/);
+  git('commit', '-qm', 'work');
+
+  git('switch', '-qc', 'cleanup');
+  git('rm', '-q', 'cart.test.ts', 'notes.txt');
+  const deleted = run(['check']);
+  assert.equal(deleted.status, 0, 'a deleted test is a notice unless --strict');
+  assert.match(deleted.stdout, /cart\.test\.ts\n {2}deleted test file/);
+  assert.doesNotMatch(deleted.stdout, /notes\.txt/);
+  assert.equal(run(['check', '--strict']).status, 1);
+  assert.deepEqual(JSON.parse(run(['check', '--json']).stdout).deletedTests, ['cart.test.ts']);
+  git('commit', '-qm', 'cleanup');
+  assert.equal(run(['check', '--base', 'main', '--strict']).status, 1);
+
+  git('switch', '-q', 'main');
+  git('mv', 'cart.test.ts', 'basket.test.ts');
+  writeFileSync(join(cwd, 'basket.test.ts'), 'import { total } from "./cart";\ntest("total", () => {\n  expect(total).toBe(1);\n  expect(total).not.toBe(2);\n});\n');
+  git('add', '.');
+  assert.doesNotMatch(run(['check']).stdout, /deleted test file/, 'a renamed test is not a deleted one');
 });

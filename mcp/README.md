@@ -13,7 +13,7 @@ For clients that support Streamable HTTP, HatchLock also provides a [hosted snip
 | Tool | When the agent should call it | What it does |
 | :--- | :--- | :--- |
 | `check_suppressions` | Before writing or editing a file | Reports new `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `as any`, `: any`, `# type: ignore`, `# pyright: ignore`, `@phpstan-ignore`, `#[allow(dead_code)]`, `//nolint` |
-| `review_staged` | Before committing | Check staged Git blobs for new suppressions and inline exceptions, including edits made outside the editor. |
+| `review_staged` | Before committing | Check staged Git blobs for new suppressions and inline exceptions, including edits made outside the editor, and list deleted test files. |
 | `verify_file` | After editing a file | Fast check of that file with local tools (pyright, shellcheck, gofmt, `php -l`, ...) |
 | `capture_baseline` | Before the first edit of a task | Records the errors the project compilers report now, in a cache file outside the project |
 | `verify_project` | Before saying the task is done | Project compilers (`tsc`, `cargo check`, `go vet`, ...) for languages with uncommitted changes |
@@ -82,7 +82,7 @@ npx hatchlock check --strict --json
 {"checked":2,"skipped":0,"count":1,"findings":[{"path":"src/api.ts","line":14,"kind":"exception"}]}
 ```
 
-Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding deleted, unstaged and untracked changes. It skips unsupported file types, symlinks and submodules. An exact Git rename keeps existing suppressions when the extension and rules stay the same. Renaming a declaration file to a checked source file triggers a fresh scan. A move with edits or a whitespace change can still surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
+Exit 0 means zero findings, 1 means review required and 2 means incomplete. Check the file counts before relying on the result. The tool emits paths and line numbers without source text. It reads the index against HEAD, excluding unstaged and untracked changes. Deleted files are not scanned; deleted test files are listed in `deletedTests`, and `unstaged` counts the files left out when nothing is staged. It skips unsupported file types, symlinks and submodules. An exact Git rename keeps existing suppressions when the extension and rules stay the same. Renaming a declaration file to a checked source file triggers a fresh scan. A move with edits or a whitespace change can still surface an existing suppression. Copied lines count separately. A new `hatchlock-allow` reason still requires review.
 
 The first 50 locations are shown with the full count. Limits are 2,000 supported files, 1 MiB per Git output, 16 MiB across blobs and a 15-second budget for Git operations (60 seconds for a branch). Invalid UTF-8, binary content in supported files and conflicts can make the review incomplete. The scan uses patterns and can match examples in strings or comments.
 
